@@ -1,0 +1,116 @@
+import type {
+  Customer,
+  CustomerCreate,
+  CustomerListResponse,
+  CustomerStatus,
+  CustomerUpdate,
+} from "@/types/customer";
+
+const API_BASE_URL = (
+  process.env.NEXT_PUBLIC_API_URL ?? "http://127.0.0.1:8000"
+).replace(/\/$/, "");
+
+export class ApiError extends Error {
+  status: number;
+
+  constructor(message: string, status: number) {
+    super(message);
+    this.name = "ApiError";
+    this.status = status;
+  }
+}
+
+async function request<T>(path: string, init?: RequestInit): Promise<T> {
+  const response = await fetch(`${API_BASE_URL}${path}`, {
+    ...init,
+    headers: {
+      "Content-Type": "application/json",
+      ...init?.headers,
+    },
+    cache: "no-store",
+  });
+
+  if (!response.ok) {
+    let message = `Request failed with status ${response.status}`;
+    try {
+      const data = (await response.json()) as {
+        detail?: string | Array<{ msg?: string; loc?: Array<string | number> }>;
+      };
+      if (typeof data.detail === "string") {
+        message = data.detail;
+      } else if (Array.isArray(data.detail) && data.detail.length > 0) {
+        message = data.detail
+          .map((item) => item.msg ?? "Invalid input")
+          .join("; ");
+      }
+    } catch {
+      // Keep fallback status message when response body is not JSON
+    }
+    throw new ApiError(message, response.status);
+  }
+
+  if (response.status === 204) {
+    return undefined as T;
+  }
+
+  return (await response.json()) as T;
+}
+
+export function getApiBaseUrl(): string {
+  return API_BASE_URL;
+}
+
+export async function checkApiHealth(): Promise<{ status: string }> {
+  return request<{ status: string }>("/health");
+}
+
+export async function listCustomers(params?: {
+  search?: string;
+  status?: CustomerStatus | "";
+  limit?: number;
+  offset?: number;
+}): Promise<CustomerListResponse> {
+  const query = new URLSearchParams();
+  if (params?.search?.trim()) {
+    query.set("search", params.search.trim());
+  }
+  if (params?.status) {
+    query.set("status", params.status);
+  }
+  if (params?.limit !== undefined) {
+    query.set("limit", String(params.limit));
+  }
+  if (params?.offset !== undefined) {
+    query.set("offset", String(params.offset));
+  }
+
+  const suffix = query.toString() ? `?${query.toString()}` : "";
+  return request<CustomerListResponse>(`/api/v1/customers${suffix}`);
+}
+
+export async function createCustomer(payload: CustomerCreate): Promise<Customer> {
+  return request<Customer>("/api/v1/customers", {
+    method: "POST",
+    body: JSON.stringify(payload),
+  });
+}
+
+export async function getCustomer(id: number): Promise<Customer> {
+  return request<Customer>(`/api/v1/customers/${id}`);
+}
+
+export async function updateCustomer(
+  id: number,
+  payload: CustomerUpdate,
+): Promise<Customer> {
+  return request<Customer>(`/api/v1/customers/${id}`, {
+    method: "PATCH",
+    body: JSON.stringify(payload),
+  });
+}
+
+export async function deleteCustomer(id: number): Promise<void> {
+  return request<void>(`/api/v1/customers/${id}`, {
+    method: "DELETE",
+  });
+}

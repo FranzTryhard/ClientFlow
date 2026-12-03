@@ -1,0 +1,68 @@
+import type { Metadata } from "next";
+import { Geist, Geist_Mono } from "next/font/google";
+import Link from "next/link";
+import "./globals.css";
+
+const geistSans = Geist({
+  variable: "--font-geist-sans",
+  subsets: ["latin"],
+});
+
+const geistMono = Geist_Mono({
+  variable: "--font-geist-mono",
+  subsets: ["latin"],
+});
+
+export const metadata: Metadata = {
+  title: {
+    default: "ClientFlow CRM",
+    template: "%s | ClientFlow CRM",
+  },
+  description: "Incremental CRM built with Next.js, FastAPI, SQLAlchemy, and PostgreSQL",
+};
+
+export default function RootLayout({
+  children,
+}: Readonly<{
+  children: React.ReactNode;
+}>) {
+  return (
+    <html
+      lang="en"
+      className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
+    >
+      <body className="min-h-full bg-slate-50 font-sans text-slate-900">
+        <header className="border-b border-slate-200 bg-white">
+          <div className="mx-auto flex max-w-5xl items-center justify-between px-4 py-3.5 sm:px-6">
+            <Link
+              href="/"
+              className="flex items-center gap-2 text-base font-semibold tracking-tight text-slate-900"
+            >
+              <span className="inline-flex h-7 w-7 items-center justify-center rounded-lg bg-blue-600 text-xs font-bold text-white">
+                CF
+              </span>
+              ClientFlow
+            </Link>
+
+            <nav className="flex items-center gap-5 text-sm font-medium text-slate-600">
+              <Link href="/" className="hover:text-slate-900">
+                Overview
+              </Link>
+              <Link href="/customers" className="hover:text-slate-900">
+                Customers
+              </Link>
+              <Link
+                href="/customers/new"
+                className="rounded-lg bg-blue-600 px-3 py-1.5 text-white hover:bg-blue-700"
+              >
+                New Customer
+              </Link>
+            </nav>
+          </div>
+        </header>
+
+        <main className="mx-auto max-w-5xl px-4 py-8 sm:px-6">{children}</main>
+      </body>
+    </html>
+  );
+}

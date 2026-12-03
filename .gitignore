@@ -1,0 +1,14 @@
+# Python / Backend
+backend/.venv/
+backend/.env
+backend/__pycache__/
+**/__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+
+# Node / Frontend
+frontend/node_modules/
+frontend/.next/
+frontend/.env*.local
+npm-debug.log*
