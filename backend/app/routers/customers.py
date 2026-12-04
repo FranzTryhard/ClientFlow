@@ -20,7 +20,8 @@ router = APIRouter(prefix="/api/v1/customers", tags=["customers"])
 DbSession = Annotated[Session, Depends(get_db)]
 
 
-def _get_customer_or_404(db: Session, customer_id: int) -> Customer:
+def get_customer_or_404(db: Session, customer_id: int) -> Customer:
+    """Return a customer by ID or raise HTTP 404."""
     customer = db.get(Customer, customer_id)
     if customer is None:
         raise HTTPException(
@@ -104,7 +105,7 @@ def get_customer(
     db: DbSession,
 ) -> CustomerRead:
     """Fetch a single customer by ID."""
-    customer = _get_customer_or_404(db, customer_id)
+    customer = get_customer_or_404(db, customer_id)
     return CustomerRead.model_validate(customer)
 
 
@@ -115,7 +116,7 @@ def update_customer(
     db: DbSession,
 ) -> CustomerRead:
     """Partially update an existing customer."""
-    customer = _get_customer_or_404(db, customer_id)
+    customer = get_customer_or_404(db, customer_id)
     updates = payload.model_dump(exclude_unset=True)
     for field, value in updates.items():
         setattr(customer, field, value)
@@ -139,7 +140,7 @@ def delete_customer(
     db: DbSession,
 ) -> Response:
     """Delete a customer by ID."""
-    customer = _get_customer_or_404(db, customer_id)
+    customer = get_customer_or_404(db, customer_id)
     db.delete(customer)
     db.commit()
     return Response(status_code=status.HTTP_204_NO_CONTENT)

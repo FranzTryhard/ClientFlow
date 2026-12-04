@@ -5,6 +5,12 @@ import type {
   CustomerStatus,
   CustomerUpdate,
 } from "@/types/customer";
+import type {
+  Interaction,
+  InteractionCreate,
+  InteractionListResponse,
+  InteractionType,
+} from "@/types/interaction";
 
 const API_BASE_URL = (
   process.env.NEXT_PUBLIC_API_URL ?? "http://127.0.0.1:8000"
@@ -113,4 +119,51 @@ export async function deleteCustomer(id: number): Promise<void> {
   return request<void>(`/api/v1/customers/${id}`, {
     method: "DELETE",
   });
+}
+
+export async function listInteractions(
+  customerId: number,
+  params?: {
+    type?: InteractionType | "";
+    limit?: number;
+    offset?: number;
+  },
+): Promise<InteractionListResponse> {
+  const query = new URLSearchParams();
+  if (params?.type) {
+    query.set("type", params.type);
+  }
+  if (params?.limit !== undefined) {
+    query.set("limit", String(params.limit));
+  }
+  if (params?.offset !== undefined) {
+    query.set("offset", String(params.offset));
+  }
+
+  const suffix = query.toString() ? `?${query.toString()}` : "";
+  return request<InteractionListResponse>(
+    `/api/v1/customers/${customerId}/interactions${suffix}`,
+  );
+}
+
+export async function createInteraction(
+  customerId: number,
+  payload: InteractionCreate,
+): Promise<Interaction> {
+  return request<Interaction>(`/api/v1/customers/${customerId}/interactions`, {
+    method: "POST",
+    body: JSON.stringify(payload),
+  });
+}
+
+export async function deleteInteraction(
+  customerId: number,
+  interactionId: number,
+): Promise<void> {
+  return request<void>(
+    `/api/v1/customers/${customerId}/interactions/${interactionId}`,
+    {
+      method: "DELETE",
+    },
+  );
 }
