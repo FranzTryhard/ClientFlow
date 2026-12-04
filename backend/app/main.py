@@ -3,6 +3,7 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from app.config import settings
 from app.routers.customers import router as customers_router
+from app.routers.interactions import router as interactions_router
 
 app = FastAPI(
     title=settings.app_name,
@@ -18,6 +19,7 @@ app.add_middleware(
 )
 
 app.include_router(customers_router)
+app.include_router(interactions_router)
 
 
 @app.get("/health", tags=["health"])

@@ -229,9 +229,12 @@ export function CustomerWorkspace() {
                 {customers.map((customer) => (
                   <tr key={customer.id} className="hover:bg-slate-50/70">
                     <td className="px-4 py-3">
-                      <div className="font-medium text-slate-900">
+                      <Link
+                        href={`/customers/${customer.id}`}
+                        className="font-medium text-slate-900 hover:text-blue-600 hover:underline"
+                      >
                         {customer.name}
-                      </div>
+                      </Link>
                       <div className="text-xs text-slate-500">
                         {customer.email}
                       </div>
@@ -251,6 +254,12 @@ export function CustomerWorkspace() {
                     </td>
                     <td className="px-4 py-3 text-right">
                       <div className="inline-flex items-center gap-2">
+                        <Link
+                          href={`/customers/${customer.id}`}
+                          className="rounded-md px-2.5 py-1 text-xs font-medium text-slate-700 hover:bg-slate-100"
+                        >
+                          View
+                        </Link>
                         <button
                           type="button"
                           onClick={() => {

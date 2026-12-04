@@ -102,3 +102,51 @@ class CustomerListResponse(BaseModel):
     total: int
     limit: int
     offset: int
+
+
+InteractionType = Literal["note", "call", "email", "meeting"]
+
+
+class InteractionCreate(BaseModel):
+    """Payload to log a new customer interaction."""
+
+    interaction_type: InteractionType = "note"
+    summary: str = Field(..., min_length=1, max_length=200)
+    details: str | None = Field(default=None, max_length=4000)
+    occurred_at: datetime | None = None
+
+    @field_validator("summary")
+    @classmethod
+    def strip_summary(cls, value: str) -> str:
+        stripped = value.strip()
+        if not stripped:
+            raise ValueError("Summary must not be blank.")
+        return stripped
+
+    @field_validator("details")
+    @classmethod
+    def clean_details(cls, value: str | None) -> str | None:
+        return _strip_optional(value)
+
+
+class InteractionRead(BaseModel):
+    """Serialized interaction returned by the API."""
+
+    id: int
+    customer_id: int
+    interaction_type: InteractionType
+    summary: str
+    details: str | None
+    occurred_at: datetime
+    created_at: datetime
+
+    model_config = ConfigDict(from_attributes=True)
+
+
+class InteractionListResponse(BaseModel):
+    """Paginated list of interactions for a customer."""
+
+    items: list[InteractionRead]
+    total: int
+    limit: int
+    offset: int
