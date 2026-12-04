@@ -4,15 +4,27 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 import { CustomerForm } from "@/components/CustomerForm";
+import { DealForm } from "@/components/DealForm";
 import {
+  createDeal,
   createInteraction,
   deleteCustomer,
+  deleteDeal,
   deleteInteraction,
   getCustomer,
+  listDeals,
   listInteractions,
   updateCustomer,
+  updateDeal,
 } from "@/lib/api";
 import type { Customer, CustomerCreate, CustomerStatus } from "@/types/customer";
+import {
+  DEAL_STAGES,
+  formatCurrency,
+  type Deal,
+  type DealCreate,
+  type DealStage,
+} from "@/types/deal";
 import type { Interaction, InteractionType } from "@/types/interaction";
 
 const STATUS_BADGE: Record<CustomerStatus, string> = {
@@ -48,6 +60,8 @@ export function CustomerDetailView({ customerId }: { customerId: number }) {
   const [customer, setCustomer] = useState<Customer | null>(null);
   const [interactions, setInteractions] = useState<Interaction[]>([]);
   const [totalInteractions, setTotalInteractions] = useState(0);
+  const [deals, setDeals] = useState<Deal[]>([]);
+  const [showDealForm, setShowDealForm] = useState(false);
   const [typeFilter, setTypeFilter] = useState<InteractionType | "">("");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -63,13 +77,15 @@ export function CustomerDetailView({ customerId }: { customerId: number }) {
   const loadData = useCallback(
     async (filter: InteractionType | "" = typeFilter) => {
       try {
-        const [customerData, interactionsData] = await Promise.all([
+        const [customerData, interactionsData, dealsData] = await Promise.all([
           getCustomer(customerId),
           listInteractions(customerId, { type: filter, limit: 50, offset: 0 }),
+          listDeals({ customerId, limit: 50, offset: 0 }),
         ]);
         setCustomer(customerData);
         setInteractions(interactionsData.items);
         setTotalInteractions(interactionsData.total);
+        setDeals(dealsData.items);
         setError(null);
       } catch (err) {
         setError(
@@ -89,12 +105,14 @@ export function CustomerDetailView({ customerId }: { customerId: number }) {
     Promise.all([
       getCustomer(customerId),
       listInteractions(customerId, { type: typeFilter, limit: 50, offset: 0 }),
+      listDeals({ customerId, limit: 50, offset: 0 }),
     ])
-      .then(([customerData, interactionsData]) => {
+      .then(([customerData, interactionsData, dealsData]) => {
         if (!active) return;
         setCustomer(customerData);
         setInteractions(interactionsData.items);
         setTotalInteractions(interactionsData.total);
+        setDeals(dealsData.items);
         setError(null);
       })
       .catch((err) => {
@@ -122,7 +140,7 @@ export function CustomerDetailView({ customerId }: { customerId: number }) {
   async function handleDeleteCustomer() {
     if (!customer) return;
     const confirmed = window.confirm(
-      `Delete "${customer.name}" and all logged interactions?`,
+      `Delete "${customer.name}" and all logged deals and interactions?`,
     );
     if (!confirmed) return;
 
@@ -132,6 +150,32 @@ export function CustomerDetailView({ customerId }: { customerId: number }) {
       router.refresh();
     } catch (err) {
       setError(err instanceof Error ? err.message : "Failed to delete customer.");
+    }
+  }
+
+  async function handleCreateDeal(payload: DealCreate) {
+    await createDeal(payload);
+    setShowDealForm(false);
+    await loadData();
+  }
+
+  async function handleDealStageChange(dealId: number, stage: DealStage) {
+    try {
+      await updateDeal(dealId, { stage });
+      await loadData();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Failed to update deal stage.");
+    }
+  }
+
+  async function handleDeleteDeal(dealId: number, title: string) {
+    const confirmed = window.confirm(`Delete deal "${title}"?`);
+    if (!confirmed) return;
+    try {
+      await deleteDeal(dealId);
+      await loadData();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Failed to delete deal.");
     }
   }
 
@@ -298,6 +342,102 @@ export function CustomerDetailView({ customerId }: { customerId: number }) {
           </dl>
         </section>
       )}
+
+      <section className="rounded-xl border border-slate-200 bg-white p-6 shadow-xs">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-4">
+          <div>
+            <h2 className="text-base font-semibold text-slate-900">Deals</h2>
+            <p className="text-xs text-slate-500">
+              {deals.length} linked {deals.length === 1 ? "deal" : "deals"}
+            </p>
+          </div>
+          <div className="flex items-center gap-2">
+            <Link
+              href="/deals"
+              className="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50"
+            >
+              View Pipeline
+            </Link>
+            <button
+              type="button"
+              onClick={() => setShowDealForm((prev) => !prev)}
+              className="rounded-lg bg-blue-600 px-3 py-1.5 text-xs font-medium text-white hover:bg-blue-700"
+            >
+              {showDealForm ? "Close Form" : "+ New Deal"}
+            </button>
+          </div>
+        </div>
+
+        {showDealForm && (
+          <div className="mt-4 rounded-lg border border-slate-200 bg-slate-50 p-4">
+            <DealForm
+              fixedCustomerId={customerId}
+              submitLabel="Create Deal"
+              onSubmit={handleCreateDeal}
+              onCancel={() => setShowDealForm(false)}
+            />
+          </div>
+        )}
+
+        {deals.length === 0 ? (
+          <p className="mt-4 text-sm text-slate-500">
+            No deals linked to this customer yet.
+          </p>
+        ) : (
+          <div className="mt-4 grid gap-3 sm:grid-cols-2">
+            {deals.map((deal) => (
+              <div
+                key={deal.id}
+                className="flex flex-col justify-between rounded-lg border border-slate-200 p-4"
+              >
+                <div className="flex items-start justify-between gap-3">
+                  <div>
+                    <div className="font-medium text-slate-900">
+                      {deal.title}
+                    </div>
+                    <div className="mt-0.5 text-sm font-semibold text-slate-700">
+                      {formatCurrency(deal.amount)}
+                    </div>
+                    {deal.expected_close_date && (
+                      <div className="mt-1 text-xs text-slate-500">
+                        Expected close: {deal.expected_close_date}
+                      </div>
+                    )}
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => void handleDeleteDeal(deal.id, deal.title)}
+                    className="rounded px-2 py-1 text-xs font-medium text-red-700 hover:bg-red-50"
+                  >
+                    Delete
+                  </button>
+                </div>
+
+                <div className="mt-3 flex items-center justify-between border-t border-slate-100 pt-2.5">
+                  <span className="text-xs text-slate-500">Stage</span>
+                  <select
+                    aria-label={`Stage for ${deal.title}`}
+                    value={deal.stage}
+                    onChange={(e) =>
+                      void handleDealStageChange(
+                        deal.id,
+                        e.target.value as DealStage,
+                      )
+                    }
+                    className="rounded-md border border-slate-300 bg-white px-2 py-1 text-xs text-slate-700 focus:border-blue-600 focus:outline-none"
+                  >
+                    {DEAL_STAGES.map((opt) => (
+                      <option key={opt.value} value={opt.value}>
+                        {opt.label}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
+      </section>
 
       <div className="grid gap-6 lg:grid-cols-5">
         <section className="rounded-xl border border-slate-200 bg-white p-6 shadow-xs lg:col-span-2">

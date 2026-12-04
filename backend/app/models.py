@@ -1,13 +1,16 @@
-from datetime import datetime
+from datetime import date, datetime
+from decimal import Decimal
 
 from sqlalchemy import (
     BigInteger,
     CheckConstraint,
+    Date,
     DateTime,
     ForeignKey,
     Identity,
     Index,
     Integer,
+    Numeric,
     Text,
     func,
     text,
@@ -63,6 +66,12 @@ class Customer(Base):
         passive_deletes=True,
         order_by="Interaction.occurred_at.desc()",
     )
+    deals: Mapped[list["Deal"]] = relationship(
+        back_populates="customer",
+        cascade="all, delete-orphan",
+        passive_deletes=True,
+        order_by="Deal.created_at.desc()",
+    )
 
 
 class Interaction(Base):
@@ -107,3 +116,56 @@ class Interaction(Base):
     )
 
     customer: Mapped[Customer] = relationship(back_populates="interactions")
+
+
+class Deal(Base):
+    """Sales deal / opportunity linked to a customer."""
+
+    __tablename__ = "deals"
+    __table_args__ = (
+        CheckConstraint(
+            "stage IN ('qualified', 'proposal', 'negotiation', 'won', 'lost')",
+            name="ck_deals_stage",
+        ),
+        CheckConstraint("amount >= 0", name="ck_deals_amount_non_negative"),
+        Index("ix_deals_customer_id", "customer_id"),
+        Index("ix_deals_stage", "stage"),
+        Index("ix_deals_created_at", "created_at"),
+    )
+
+    id: Mapped[int] = mapped_column(
+        BigInteger().with_variant(Integer, "sqlite"),
+        Identity(always=True),
+        primary_key=True,
+    )
+    customer_id: Mapped[int] = mapped_column(
+        BigInteger().with_variant(Integer, "sqlite"),
+        ForeignKey("customers.id", ondelete="CASCADE"),
+        nullable=False,
+    )
+    title: Mapped[str] = mapped_column(Text, nullable=False)
+    amount: Mapped[Decimal] = mapped_column(
+        Numeric(12, 2),
+        nullable=False,
+        server_default=text("0.00"),
+    )
+    stage: Mapped[str] = mapped_column(
+        Text,
+        nullable=False,
+        server_default=text("'qualified'"),
+    )
+    expected_close_date: Mapped[date | None] = mapped_column(Date, nullable=True)
+    notes: Mapped[str | None] = mapped_column(Text, nullable=True)
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True),
+        nullable=False,
+        server_default=func.now(),
+    )
+    updated_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True),
+        nullable=False,
+        server_default=func.now(),
+        onupdate=func.now(),
+    )
+
+    customer: Mapped[Customer] = relationship(back_populates="deals")

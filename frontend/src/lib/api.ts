@@ -6,6 +6,13 @@ import type {
   CustomerUpdate,
 } from "@/types/customer";
 import type {
+  Deal,
+  DealCreate,
+  DealListResponse,
+  DealStage,
+  DealUpdate,
+} from "@/types/deal";
+import type {
   Interaction,
   InteractionCreate,
   InteractionListResponse,
@@ -166,4 +173,55 @@ export async function deleteInteraction(
       method: "DELETE",
     },
   );
+}
+
+export async function listDeals(params?: {
+  customerId?: number;
+  stage?: DealStage | "";
+  search?: string;
+  limit?: number;
+  offset?: number;
+}): Promise<DealListResponse> {
+  const query = new URLSearchParams();
+  if (params?.customerId !== undefined) {
+    query.set("customer_id", String(params.customerId));
+  }
+  if (params?.stage) {
+    query.set("stage", params.stage);
+  }
+  if (params?.search?.trim()) {
+    query.set("search", params.search.trim());
+  }
+  if (params?.limit !== undefined) {
+    query.set("limit", String(params.limit));
+  }
+  if (params?.offset !== undefined) {
+    query.set("offset", String(params.offset));
+  }
+
+  const suffix = query.toString() ? `?${query.toString()}` : "";
+  return request<DealListResponse>(`/api/v1/deals${suffix}`);
+}
+
+export async function createDeal(payload: DealCreate): Promise<Deal> {
+  return request<Deal>("/api/v1/deals", {
+    method: "POST",
+    body: JSON.stringify(payload),
+  });
+}
+
+export async function updateDeal(
+  id: number,
+  payload: DealUpdate,
+): Promise<Deal> {
+  return request<Deal>(`/api/v1/deals/${id}`, {
+    method: "PATCH",
+    body: JSON.stringify(payload),
+  });
+}
+
+export async function deleteDeal(id: number): Promise<void> {
+  return request<void>(`/api/v1/deals/${id}`, {
+    method: "DELETE",
+  });
 }
