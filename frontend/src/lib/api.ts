@@ -26,6 +26,7 @@ import type {
   TaskUpdate,
 } from "@/types/task";
 import type { DashboardSummary } from "@/types/dashboard";
+import type { SearchResults } from "@/types/search";
 
 const API_BASE_URL = (
   process.env.NEXT_PUBLIC_API_URL ?? "http://127.0.0.1:8000"
@@ -88,6 +89,7 @@ export async function checkApiHealth(): Promise<{ status: string }> {
 export async function listCustomers(params?: {
   search?: string;
   status?: CustomerStatus | "";
+  sort?: string;
   limit?: number;
   offset?: number;
 }): Promise<CustomerListResponse> {
@@ -97,6 +99,9 @@ export async function listCustomers(params?: {
   }
   if (params?.status) {
     query.set("status", params.status);
+  }
+  if (params?.sort) {
+    query.set("sort", params.sort);
   }
   if (params?.limit !== undefined) {
     query.set("limit", String(params.limit));
@@ -187,6 +192,7 @@ export async function listDeals(params?: {
   customerId?: number;
   stage?: DealStage | "";
   search?: string;
+  sort?: string;
   limit?: number;
   offset?: number;
 }): Promise<DealListResponse> {
@@ -199,6 +205,9 @@ export async function listDeals(params?: {
   }
   if (params?.search?.trim()) {
     query.set("search", params.search.trim());
+  }
+  if (params?.sort) {
+    query.set("sort", params.sort);
   }
   if (params?.limit !== undefined) {
     query.set("limit", String(params.limit));
@@ -239,6 +248,7 @@ export async function listTasks(params?: {
   dealId?: number;
   status?: TaskStatus | "";
   search?: string;
+  sort?: string;
   limit?: number;
   offset?: number;
 }): Promise<TaskListResponse> {
@@ -254,6 +264,9 @@ export async function listTasks(params?: {
   }
   if (params?.search?.trim()) {
     query.set("search", params.search.trim());
+  }
+  if (params?.sort) {
+    query.set("sort", params.sort);
   }
   if (params?.limit !== undefined) {
     query.set("limit", String(params.limit));
@@ -292,4 +305,13 @@ export async function deleteTask(id: number): Promise<void> {
 
 export async function getDashboardSummary(): Promise<DashboardSummary> {
   return request<DashboardSummary>("/api/v1/dashboard/summary");
+}
+
+export async function searchGlobal(q: string, limit?: number): Promise<SearchResults> {
+  const query = new URLSearchParams();
+  query.set("q", q.trim());
+  if (limit !== undefined) {
+    query.set("limit", String(limit));
+  }
+  return request<SearchResults>(`/api/v1/search?${query.toString()}`);
 }

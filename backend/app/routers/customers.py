@@ -20,6 +20,19 @@ router = APIRouter(prefix="/api/v1/customers", tags=["customers"])
 DbSession = Annotated[Session, Depends(get_db)]
 
 
+def _parse_sort(sort, sort_map, *default):
+    if not sort:
+        return list(default)
+    parts = sort.split(":")
+    field = parts[0].strip()
+    direction = parts[1].strip().lower() if len(parts) > 1 else "desc"
+    col = sort_map.get(field)
+    if col is None:
+        return list(default)
+    ordered = col.asc() if direction == "asc" else col.desc()
+    return [ordered]
+
+
 def get_customer_or_404(db: Session, customer_id: int) -> Customer:
     """Return a customer by ID or raise HTTP 404."""
     customer = db.get(Customer, customer_id)
@@ -41,8 +54,9 @@ def list_customers(
     customer_status: Annotated[CustomerStatus | None, Query(alias="status")] = None,
     limit: Annotated[int, Query(ge=1, le=100)] = 50,
     offset: Annotated[int, Query(ge=0)] = 0,
+    sort: Annotated[str | None, Query(description="Sort field:direction, e.g. name:asc")] = None,
 ) -> CustomerListResponse:
-    """List customers with optional search, status filter, and pagination."""
+    """List customers with optional search, status filter, sort, and pagination."""
     filters = []
     if search and search.strip():
         pattern = f"%{search.strip()}%"
@@ -57,9 +71,18 @@ def list_customers(
         filters.append(Customer.status == customer_status)
 
     count_stmt = select(func.count()).select_from(Customer)
+    _sort_map = {
+        "name": Customer.name,
+        "email": Customer.email,
+        "company": Customer.company,
+        "status": Customer.status,
+        "created_at": Customer.created_at,
+        "updated_at": Customer.updated_at,
+    }
+    _order = _parse_sort(sort, _sort_map, Customer.created_at.desc(), Customer.id.desc())
     items_stmt = (
         select(Customer)
-        .order_by(Customer.created_at.desc(), Customer.id.desc())
+        .order_by(*_order)
         .limit(limit)
         .offset(offset)
     )
@@ -75,6 +98,7 @@ def list_customers(
         total=total,
         limit=limit,
         offset=offset,
+        has_more=(offset + len(items)) < total,
     )
 
 

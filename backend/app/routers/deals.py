@@ -5,7 +5,7 @@ from sqlalchemy import func, or_, select
 from sqlalchemy.orm import Session, joinedload
 
 from app.models import Customer, Deal
-from app.routers.customers import DbSession, get_customer_or_404
+from app.routers.customers import DbSession, _parse_sort, get_customer_or_404
 from app.schemas import DealCreate, DealListResponse, DealRead, DealStage, DealUpdate
 
 router = APIRouter(prefix="/api/v1/deals", tags=["deals"])
@@ -30,6 +30,7 @@ def list_deals(
         str | None,
         Query(description="Filter by deal title or customer name"),
     ] = None,
+    sort: Annotated[str | None, Query(description="Sort field:direction, e.g. title:asc")] = None,
     limit: Annotated[int, Query(ge=1, le=100)] = 50,
     offset: Annotated[int, Query(ge=0)] = 0,
 ) -> DealListResponse:
@@ -40,11 +41,20 @@ def list_deals(
     if stage is not None:
         filters.append(Deal.stage == stage)
 
+    _deal_sort_map = {
+        "title": Deal.title,
+        "amount": Deal.amount,
+        "stage": Deal.stage,
+        "expected_close_date": Deal.expected_close_date,
+        "created_at": Deal.created_at,
+        "updated_at": Deal.updated_at,
+    }
+    _deal_order = _parse_sort(sort, _deal_sort_map, Deal.created_at.desc(), Deal.id.desc())
     base_count = select(func.count()).select_from(Deal)
     base_items = (
         select(Deal)
         .options(joinedload(Deal.customer))
-        .order_by(Deal.created_at.desc(), Deal.id.desc())
+        .order_by(*_deal_order)
         .limit(limit)
         .offset(offset)
     )
@@ -73,6 +83,7 @@ def list_deals(
         total=total,
         limit=limit,
         offset=offset,
+        has_more=(offset + len(items)) < total,
     )
 
 

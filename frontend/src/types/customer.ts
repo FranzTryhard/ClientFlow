@@ -33,8 +33,8 @@ export interface CustomerUpdate {
 export interface CustomerListResponse {
   items: Customer[];
   total: number;
-  limit: intOrNumber;
+  limit: number;
   offset: number;
+  has_more?: boolean;
 }
 
-type intOrNumber = number;

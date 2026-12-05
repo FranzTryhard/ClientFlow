@@ -5,7 +5,7 @@ from sqlalchemy import func, or_, select
 from sqlalchemy.orm import Session, joinedload
 
 from app.models import Task
-from app.routers.customers import DbSession, get_customer_or_404
+from app.routers.customers import DbSession, _parse_sort, get_customer_or_404
 from app.routers.deals import _get_deal_or_404 as get_deal_or_404
 from app.schemas import TaskCreate, TaskListResponse, TaskRead, TaskStatus, TaskUpdate
 
@@ -36,6 +36,7 @@ def list_tasks(
         str | None,
         Query(description="Filter by task title or description"),
     ] = None,
+    sort: Annotated[str | None, Query(description="Sort field:direction, e.g. title:asc")] = None,
     limit: Annotated[int, Query(ge=1, le=100)] = 50,
     offset: Annotated[int, Query(ge=0)] = 0,
 ) -> TaskListResponse:
@@ -48,11 +49,25 @@ def list_tasks(
     if status_filter is not None:
         filters.append(Task.status == status_filter)
 
+    _task_sort_map = {
+        "title": Task.title,
+        "status": Task.status,
+        "due_date": Task.due_date,
+        "created_at": Task.created_at,
+        "updated_at": Task.updated_at,
+    }
+    _task_order = _parse_sort(
+        sort,
+        _task_sort_map,
+        Task.due_date.asc().nullslast(),
+        Task.created_at.desc(),
+        Task.id.desc(),
+    )
     base_count = select(func.count()).select_from(Task)
     base_items = (
         select(Task)
         .options(joinedload(Task.customer), joinedload(Task.deal))
-        .order_by(Task.due_date.asc().nullslast(), Task.created_at.desc(), Task.id.desc())
+        .order_by(*_task_order)
         .limit(limit)
         .offset(offset)
     )
@@ -78,6 +93,7 @@ def list_tasks(
         total=total,
         limit=limit,
         offset=offset,
+        has_more=(offset + len(items)) < total,
     )
 
 

@@ -6,6 +6,7 @@ from app.routers.customers import router as customers_router
 from app.routers.dashboard import router as dashboard_router
 from app.routers.deals import router as deals_router
 from app.routers.interactions import router as interactions_router
+from app.routers.search import router as search_router
 from app.routers.tasks import router as tasks_router
 
 app = FastAPI(
@@ -25,6 +26,7 @@ app.include_router(customers_router)
 app.include_router(dashboard_router)
 app.include_router(interactions_router)
 app.include_router(deals_router)
+app.include_router(search_router)
 app.include_router(tasks_router)
 
 

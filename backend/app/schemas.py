@@ -103,6 +103,7 @@ class CustomerListResponse(BaseModel):
     total: int
     limit: int
     offset: int
+    has_more: bool = False
 
 
 InteractionType = Literal["note", "call", "email", "meeting"]
@@ -151,6 +152,7 @@ class InteractionListResponse(BaseModel):
     total: int
     limit: int
     offset: int
+    has_more: bool = False
 
 
 DealStage = Literal["qualified", "proposal", "negotiation", "won", "lost"]
@@ -241,6 +243,7 @@ class DealListResponse(BaseModel):
     total: int
     limit: int
     offset: int
+    has_more: bool = False
 
 
 TaskStatus = Literal["pending", "done"]
@@ -342,6 +345,7 @@ class TaskListResponse(BaseModel):
     total: int
     limit: int
     offset: int
+    has_more: bool = False
 
 
 class DashboardRecentActivity(BaseModel):
@@ -378,3 +382,11 @@ class DashboardSummary(BaseModel):
     tasks: dict
     recent_activity: list[DashboardRecentActivity]
     recent_deals: list[DashboardRecentDeal]
+
+
+class SearchResults(BaseModel):
+    """Cross-entity search results."""
+    query: str
+    customers: list[CustomerRead]
+    deals: list[DealRead]
+    tasks: list[TaskRead]
