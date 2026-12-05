@@ -8,6 +8,7 @@ from app.routers.auth import router as auth_router
 from app.routers.customers import router as customers_router
 from app.routers.dashboard import router as dashboard_router
 from app.routers.deals import router as deals_router
+from app.routers.emails import router as emails_router
 from app.routers.interactions import router as interactions_router
 from app.routers.notifications import router as notifications_router
 from app.routers.reports import router as reports_router
@@ -37,6 +38,7 @@ app.include_router(interactions_router)
 app.include_router(notifications_router)
 app.include_router(reports_router)
 app.include_router(deals_router)
+app.include_router(emails_router)
 app.include_router(search_router)
 app.include_router(tasks_router)
 app.include_router(views_router)
