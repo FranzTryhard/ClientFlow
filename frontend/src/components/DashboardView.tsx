@@ -29,7 +29,7 @@ export function DashboardView() {
 
   useEffect(() => {
     let active = true;
-    (async () => {
+    async function load() {
       try {
         const res = await getDashboardSummary();
         if (active) setData(res);
@@ -38,9 +38,12 @@ export function DashboardView() {
       } finally {
         if (active) setLoading(false);
       }
-    })();
+    }
+    load();
+    const interval = setInterval(load, 60000);
     return () => {
       active = false;
+      clearInterval(interval);
     };
   }, []);
 
