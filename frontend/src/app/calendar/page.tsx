@@ -15,10 +15,12 @@ export default function CalendarPage() {
   const [initialized, setInitialized] = useState(false);
 
   useEffect(() => {
-    const now = new Date();
-    setYear(now.getFullYear());
-    setMonth(now.getMonth());
-    setInitialized(true);
+    queueMicrotask(() => {
+      const now = new Date();
+      setYear(now.getFullYear());
+      setMonth(now.getMonth());
+      setInitialized(true);
+    });
   }, []);
 
   useEffect(() => {

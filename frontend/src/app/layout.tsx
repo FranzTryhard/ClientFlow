@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import Link from "next/link";
 import { GlobalSearch } from "@/components/GlobalSearch";
+import { NotificationBell } from "@/components/NotificationBell";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -46,6 +47,7 @@ export default function RootLayout({
             </Link>
 
             <GlobalSearch />
+            <NotificationBell />
 
             <nav className="flex items-center gap-5 text-sm font-medium text-slate-600">
               <Link href="/" className="hover:text-slate-900">
