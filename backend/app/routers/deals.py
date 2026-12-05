@@ -136,6 +136,7 @@ def update_deal(
     deal = _get_deal_or_404(db, deal_id)
     if current_user.role != "admin" and deal.owner_id not in (None, current_user.id):
         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Not allowed")
+    old_stage = deal.stage
     updates = payload.model_dump(exclude_unset=True)
 
     if "customer_id" in updates and updates["customer_id"] is not None:
@@ -144,6 +145,13 @@ def update_deal(
     for field, value in updates.items():
         setattr(deal, field, value)
 
+    if "stage" in updates and updates.get("stage") != old_stage:
+        from app.routers.activities import log_activity
+
+        log_activity(
+            db, "deal", deal.id, "stage_changed",
+            actor=current_user.email, details=f"{old_stage} -> {deal.stage}",
+        )
     db.commit()
     loaded = _get_deal_or_404(db, deal.id)
     return DealRead.model_validate(loaded)
