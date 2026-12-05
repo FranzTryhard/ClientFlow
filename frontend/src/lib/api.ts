@@ -26,6 +26,7 @@ import type {
   TaskUpdate,
 } from "@/types/task";
 import type { DashboardSummary } from "@/types/dashboard";
+import type { ConversionReport, CustomersReport, PipelineReport, RevenueByMonthReport, TasksReport } from "@/types/report";
 import type { SearchResults } from "@/types/search";
 
 const API_BASE_URL = (
@@ -314,4 +315,28 @@ export async function searchGlobal(q: string, limit?: number): Promise<SearchRes
     query.set("limit", String(limit));
   }
   return request<SearchResults>(`/api/v1/search?${query.toString()}`);
+}
+
+
+export async function getPipelineReport(): Promise<PipelineReport> {
+  return request<PipelineReport>("/api/v1/reports/pipeline");
+}
+
+export async function getConversionReport(): Promise<ConversionReport> {
+  return request<ConversionReport>("/api/v1/reports/conversion");
+}
+
+export async function getRevenueByMonthReport(months?: number): Promise<RevenueByMonthReport> {
+  const query = new URLSearchParams();
+  if (months !== undefined) query.set("months", String(months));
+  const suffix = query.toString() ? `?${query.toString()}` : "";
+  return request<RevenueByMonthReport>(`/api/v1/reports/revenue-by-month${suffix}`);
+}
+
+export async function getTasksReport(): Promise<TasksReport> {
+  return request<TasksReport>("/api/v1/reports/tasks");
+}
+
+export async function getCustomersReport(): Promise<CustomersReport> {
+  return request<CustomersReport>("/api/v1/reports/customers");
 }
