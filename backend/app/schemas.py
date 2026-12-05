@@ -468,3 +468,29 @@ class AttachmentRead(BaseModel):
     created_at: datetime
 
     model_config = ConfigDict(from_attributes=True)
+
+
+class SavedViewCreate(BaseModel):
+    name: str = Field(..., min_length=1, max_length=200)
+    entity_type: Literal["customers", "deals", "tasks"]
+    filters: dict = Field(default_factory=dict)
+    sort: str | None = None
+
+    @field_validator("name")
+    @classmethod
+    def strip_name(cls, value: str) -> str:
+        stripped = value.strip()
+        if not stripped:
+            raise ValueError("Name must not be blank.")
+        return stripped
+
+
+class SavedViewRead(BaseModel):
+    id: int
+    name: str
+    entity_type: str
+    filters: dict
+    sort: str | None
+    created_at: datetime
+
+    model_config = ConfigDict(from_attributes=True)

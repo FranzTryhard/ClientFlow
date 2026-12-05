@@ -12,6 +12,7 @@ from app.routers.interactions import router as interactions_router
 from app.routers.reports import router as reports_router
 from app.routers.search import router as search_router
 from app.routers.tasks import router as tasks_router
+from app.routers.views import router as views_router
 
 app = FastAPI(
     title=settings.app_name,
@@ -36,6 +37,7 @@ app.include_router(reports_router)
 app.include_router(deals_router)
 app.include_router(search_router)
 app.include_router(tasks_router)
+app.include_router(views_router)
 
 
 @app.get("/health", tags=["health"])

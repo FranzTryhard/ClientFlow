@@ -26,6 +26,7 @@ import type {
   TaskUpdate,
 } from "@/types/task";
 import type { DashboardSummary } from "@/types/dashboard";
+import type { SavedView } from "@/types/view";
 import type { Attachment } from "@/types/attachment";
 import type { ActivityListResponse } from "@/types/activity";
 import type { User } from "@/types/user";
@@ -418,4 +419,28 @@ export function attachmentDownloadUrl(id: number): string {
 
 export async function deleteAttachment(id: number): Promise<void> {
   return request<void>(`/api/v1/attachments/${id}`, { method: "DELETE" });
+}
+
+
+export async function listViews(entityType?: string): Promise<SavedView[]> {
+  const query = new URLSearchParams();
+  if (entityType) query.set("entity_type", entityType);
+  const suffix = query.toString() ? `?${query.toString()}` : "";
+  return request<SavedView[]>(`/api/v1/views${suffix}`);
+}
+
+export async function createView(payload: {
+  name: string;
+  entity_type: string;
+  filters?: Record<string, unknown>;
+  sort?: string | null;
+}): Promise<SavedView> {
+  return request<SavedView>("/api/v1/views", {
+    method: "POST",
+    body: JSON.stringify(payload),
+  });
+}
+
+export async function deleteView(id: number): Promise<void> {
+  return request<void>(`/api/v1/views/${id}`, { method: "DELETE" });
 }

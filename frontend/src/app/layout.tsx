@@ -69,6 +69,9 @@ export default function RootLayout({
               <Link href="/attachments" className="hover:text-slate-900">
                 Attachments
               </Link>
+              <Link href="/views" className="hover:text-slate-900">
+                Views
+              </Link>
               <Link href="/login" className="hover:text-slate-900">
                 Sign in
               </Link>
