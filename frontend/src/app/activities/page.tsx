@@ -14,7 +14,7 @@ export default function ActivitiesPage() {
 
   async function refresh() {
     try {
-      const res = await listActivities({ entity_type: entityType || undefined, limit: 50 });
+      const res = await listActivities({ entityType: entityType || undefined, limit: 50 });
       setItems(res.items);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Failed to load");
@@ -23,8 +23,8 @@ export default function ActivitiesPage() {
 
   useEffect(() => {
     let active = true;
-    refresh().then(() => {
-      if (!active) return;
+    queueMicrotask(() => {
+      if (active) refresh();
     });
     return () => {
       active = false;

@@ -4,6 +4,7 @@ import Link from "next/link";
 import { GlobalSearch } from "@/components/GlobalSearch";
 import { NotificationBell } from "@/components/NotificationBell";
 import { ThemeToggle } from "@/components/ThemeToggle";
+import { CommandPalette } from "@/components/CommandPalette";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -96,6 +97,7 @@ export default function RootLayout({
         </header>
 
         <main className="mx-auto max-w-5xl px-4 py-8 sm:px-6">{children}</main>
+        <CommandPalette />
       </body>
     </html>
   );
