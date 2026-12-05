@@ -278,3 +278,30 @@ class User(Base):
         nullable=False,
         server_default=func.now(),
     )
+
+
+class Activity(Base):
+    """Audit log entry for changes to CRM entities."""
+    __tablename__ = "activities"
+    __table_args__ = (
+        Index("ix_activities_entity", "entity_type", "entity_id"),
+        Index("ix_activities_created_at", "created_at"),
+    )
+
+    id: Mapped[int] = mapped_column(
+        BigInteger().with_variant(Integer, "sqlite"),
+        Identity(always=True),
+        primary_key=True,
+    )
+    entity_type: Mapped[str] = mapped_column(Text, nullable=False)
+    entity_id: Mapped[int] = mapped_column(
+        BigInteger().with_variant(Integer, "sqlite"), nullable=False
+    )
+    action: Mapped[str] = mapped_column(Text, nullable=False)
+    actor: Mapped[str | None] = mapped_column(Text, nullable=True)
+    details: Mapped[str | None] = mapped_column(Text, nullable=True)
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True),
+        nullable=False,
+        server_default=func.now(),
+    )

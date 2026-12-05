@@ -26,6 +26,7 @@ import type {
   TaskUpdate,
 } from "@/types/task";
 import type { DashboardSummary } from "@/types/dashboard";
+import type { ActivityListResponse } from "@/types/activity";
 import type { User } from "@/types/user";
 import type { ConversionReport, CustomersReport, PipelineReport, RevenueByMonthReport, TasksReport } from "@/types/report";
 import type { SearchResults } from "@/types/search";
@@ -371,4 +372,20 @@ export async function registerApi(email: string, password: string, name: string)
 
 export async function getMe(): Promise<User> {
   return request<User>("/api/v1/auth/me");
+}
+
+
+export async function listActivities(params?: {
+  entityType?: string;
+  entityId?: number;
+  limit?: number;
+  offset?: number;
+}): Promise<ActivityListResponse> {
+  const query = new URLSearchParams();
+  if (params?.entityType) query.set("entity_type", params.entityType);
+  if (params?.entityId !== undefined) query.set("entity_id", String(params.entityId));
+  if (params?.limit !== undefined) query.set("limit", String(params.limit));
+  if (params?.offset !== undefined) query.set("offset", String(params.offset));
+  const suffix = query.toString() ? `?${query.toString()}` : "";
+  return request<ActivityListResponse>(`/api/v1/activities${suffix}`);
 }

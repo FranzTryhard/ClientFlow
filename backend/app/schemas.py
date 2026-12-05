@@ -436,3 +436,23 @@ class LoginRequest(BaseModel):
     @classmethod
     def normalize_email(cls, value: EmailStr) -> str:
         return str(value).strip().lower()
+
+
+class ActivityRead(BaseModel):
+    id: int
+    entity_type: str
+    entity_id: int
+    action: str
+    actor: str | None
+    details: str | None
+    created_at: datetime
+
+    model_config = ConfigDict(from_attributes=True)
+
+
+class ActivityListResponse(BaseModel):
+    items: list[ActivityRead]
+    total: int
+    limit: int
+    offset: int
+    has_more: bool = False

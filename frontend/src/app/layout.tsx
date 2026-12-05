@@ -63,6 +63,9 @@ export default function RootLayout({
               <Link href="/reports" className="hover:text-slate-900">
                 Reports
               </Link>
+              <Link href="/activities" className="hover:text-slate-900">
+                Activity
+              </Link>
               <Link href="/login" className="hover:text-slate-900">
                 Sign in
               </Link>
