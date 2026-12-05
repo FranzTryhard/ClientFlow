@@ -3,6 +3,7 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from app.config import settings
 from app.routers.activities import router as activities_router
+from app.routers.attachments import router as attachments_router
 from app.routers.auth import router as auth_router
 from app.routers.customers import router as customers_router
 from app.routers.dashboard import router as dashboard_router
@@ -26,6 +27,7 @@ app.add_middleware(
 )
 
 app.include_router(activities_router)
+app.include_router(attachments_router)
 app.include_router(auth_router)
 app.include_router(customers_router)
 app.include_router(dashboard_router)

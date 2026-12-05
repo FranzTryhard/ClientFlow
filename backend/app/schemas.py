@@ -456,3 +456,15 @@ class ActivityListResponse(BaseModel):
     limit: int
     offset: int
     has_more: bool = False
+
+
+class AttachmentRead(BaseModel):
+    id: int
+    entity_type: str
+    entity_id: int
+    filename: str
+    content_type: str | None
+    size_bytes: int
+    created_at: datetime
+
+    model_config = ConfigDict(from_attributes=True)

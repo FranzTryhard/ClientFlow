@@ -26,6 +26,7 @@ import type {
   TaskUpdate,
 } from "@/types/task";
 import type { DashboardSummary } from "@/types/dashboard";
+import type { Attachment } from "@/types/attachment";
 import type { ActivityListResponse } from "@/types/activity";
 import type { User } from "@/types/user";
 import type { ConversionReport, CustomersReport, PipelineReport, RevenueByMonthReport, TasksReport } from "@/types/report";
@@ -388,4 +389,33 @@ export async function listActivities(params?: {
   if (params?.offset !== undefined) query.set("offset", String(params.offset));
   const suffix = query.toString() ? `?${query.toString()}` : "";
   return request<ActivityListResponse>(`/api/v1/activities${suffix}`);
+}
+
+
+export async function listAttachments(entityType: string, entityId: number): Promise<Attachment[]> {
+  const query = new URLSearchParams();
+  query.set("entity_type", entityType);
+  query.set("entity_id", String(entityId));
+  return request<Attachment[]>(`/api/v1/attachments?${query.toString()}`);
+}
+
+export async function uploadAttachment(entityType: string, entityId: number, file: File): Promise<Attachment> {
+  const form = new FormData();
+  form.append("file", file);
+  const token = getAuthToken();
+  const response = await fetch(`${API_BASE_URL}/api/v1/attachments?entity_type=${encodeURIComponent(entityType)}&entity_id=${entityId}`, {
+    method: "POST",
+    headers: token ? { Authorization: `Bearer ${token}` } : {},
+    body: form,
+  });
+  if (!response.ok) throw new Error("Upload failed");
+  return (await response.json()) as Attachment;
+}
+
+export function attachmentDownloadUrl(id: number): string {
+  return `${API_BASE_URL}/api/v1/attachments/${id}/download`;
+}
+
+export async function deleteAttachment(id: number): Promise<void> {
+  return request<void>(`/api/v1/attachments/${id}`, { method: "DELETE" });
 }
