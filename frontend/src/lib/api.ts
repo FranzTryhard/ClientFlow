@@ -26,8 +26,14 @@ import type {
   TaskUpdate,
 } from "@/types/task";
 import type { DashboardSummary } from "@/types/dashboard";
+import type { User } from "@/types/user";
 import type { ConversionReport, CustomersReport, PipelineReport, RevenueByMonthReport, TasksReport } from "@/types/report";
 import type { SearchResults } from "@/types/search";
+
+let authToken: string | null = null;
+export function setAuthToken(token: string | null) { authToken = token; if (token) localStorage.setItem("cf_token", token); else localStorage.removeItem("cf_token"); }
+export function loadAuthToken() { authToken = localStorage.getItem("cf_token"); return authToken; }
+export function getAuthToken() { return authToken; }
 
 const API_BASE_URL = (
   process.env.NEXT_PUBLIC_API_URL ?? "http://127.0.0.1:8000"
@@ -48,6 +54,7 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
     ...init,
     headers: {
       "Content-Type": "application/json",
+      ...(authToken ? { Authorization: `Bearer ${authToken}` } : {}),
       ...init?.headers,
     },
     cache: "no-store",
@@ -339,4 +346,29 @@ export async function getTasksReport(): Promise<TasksReport> {
 
 export async function getCustomersReport(): Promise<CustomersReport> {
   return request<CustomersReport>("/api/v1/reports/customers");
+}
+
+
+export interface AuthResponse {
+  access_token: string;
+  token_type: string;
+  user: User;
+}
+
+export async function loginApi(email: string, password: string): Promise<AuthResponse> {
+  return request<AuthResponse>("/api/v1/auth/login", {
+    method: "POST",
+    body: JSON.stringify({ email, password }),
+  });
+}
+
+export async function registerApi(email: string, password: string, name: string): Promise<AuthResponse> {
+  return request<AuthResponse>("/api/v1/auth/register", {
+    method: "POST",
+    body: JSON.stringify({ email, password, name }),
+  });
+}
+
+export async function getMe(): Promise<User> {
+  return request<User>("/api/v1/auth/me");
 }

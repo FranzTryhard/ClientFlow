@@ -1,11 +1,16 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState } from "react";
+
+import { loadAuthToken } from "@/lib/api";
 
 export function GlobalSearch() {
   const router = useRouter();
   const [value, setValue] = useState("");
+  useEffect(() => {
+    loadAuthToken();
+  }, []);
 
   function handleSubmit(event: React.FormEvent) {
     event.preventDefault();
