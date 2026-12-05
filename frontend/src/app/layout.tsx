@@ -72,6 +72,9 @@ export default function RootLayout({
               <Link href="/views" className="hover:text-slate-900">
                 Views
               </Link>
+              <Link href="/calendar" className="hover:text-slate-900">
+                Calendar
+              </Link>
               <Link href="/login" className="hover:text-slate-900">
                 Sign in
               </Link>
