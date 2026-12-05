@@ -1,11 +1,14 @@
+import csv
+import io
 from typing import Annotated
 
-from fastapi import APIRouter, HTTPException, Query, Response, status
+from fastapi import APIRouter, File, HTTPException, Query, Response, UploadFile, status
+from fastapi.responses import StreamingResponse
 from sqlalchemy import func, or_, select
 from sqlalchemy.orm import Session, joinedload
 
 from app.models import Customer, Deal
-from app.routers.customers import DbSession, _parse_sort, get_customer_or_404
+from app.routers.customers import DbSession, _parse_sort, _strip_optional, get_customer_or_404
 from app.schemas import DealCreate, DealListResponse, DealRead, DealStage, DealUpdate
 
 router = APIRouter(prefix="/api/v1/deals", tags=["deals"])
@@ -143,3 +146,103 @@ def delete_deal(
     db.delete(deal)
     db.commit()
     return Response(status_code=status.HTTP_204_NO_CONTENT)
+
+
+@router.get("/export")
+def export_deals(db: DbSession) -> StreamingResponse:
+    stmt = (
+        select(Deal)
+        .options(joinedload(Deal.customer))
+        .order_by(Deal.id.asc())
+    )
+    items = list(db.scalars(stmt).all())
+
+    def generate():
+        buf = io.StringIO()
+        writer = csv.writer(buf)
+        writer.writerow(
+            [
+                "id",
+                "customer_id",
+                "title",
+                "amount",
+                "stage",
+                "expected_close_date",
+                "notes",
+                "created_at",
+            ]
+        )
+        yield buf.getvalue()
+        buf.seek(0)
+        buf.truncate(0)
+        for d in items:
+            writer.writerow(
+                [
+                    d.id,
+                    d.customer_id,
+                    d.title,
+                    str(d.amount),
+                    d.stage,
+                    d.expected_close_date.isoformat() if d.expected_close_date else "",
+                    d.notes,
+                    d.created_at.isoformat(),
+                ]
+            )
+            yield buf.getvalue()
+            buf.seek(0)
+            buf.truncate(0)
+
+    return StreamingResponse(
+        generate(),
+        media_type="text/csv",
+        headers={"Content-Disposition": 'attachment; filename="deals.csv"'},
+    )
+
+
+@router.post("/import")
+async def import_deals(
+    db: DbSession,
+    file: UploadFile = File(...),  # noqa: B008
+) -> dict:
+    content = (await file.read()).decode("utf-8-sig")
+    reader = csv.DictReader(io.StringIO(content))
+    created = 0
+    skipped = 0
+    errors = []
+    for idx, row in enumerate(reader, start=2):
+        try:
+            cid = int((row.get("customer_id") or "").strip())
+        except ValueError:
+            errors.append({"row": idx, "message": "Invalid customer_id"})
+            skipped += 1
+            continue
+        try:
+            get_customer_or_404(db, cid)
+        except HTTPException:
+            errors.append({"row": idx, "message": f"Customer {cid} not found"})
+            skipped += 1
+            continue
+        try:
+            from decimal import Decimal
+
+            payload = DealCreate(
+                customer_id=cid,
+                title=(row.get("title") or "").strip(),
+                amount=Decimal((row.get("amount") or "0").strip() or "0"),
+                stage=(row.get("stage") or "qualified").strip(),
+                expected_close_date=(row.get("expected_close_date") or "").strip() or None,
+                notes=_strip_optional(row.get("notes")),
+            )
+        except Exception as exc:  # noqa: BLE001
+            errors.append({"row": idx, "message": str(exc)})
+            skipped += 1
+            continue
+        if payload.expected_close_date:
+            from datetime import date
+
+            payload.expected_close_date = date.fromisoformat(payload.expected_close_date)
+        deal = Deal(**payload.model_dump())
+        db.add(deal)
+        db.commit()
+        created += 1
+    return {"created": created, "skipped": skipped, "errors": errors}

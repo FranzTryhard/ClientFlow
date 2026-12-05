@@ -1,11 +1,14 @@
+import csv
+import io
 from typing import Annotated
 
-from fastapi import APIRouter, HTTPException, Query, Response, status
+from fastapi import APIRouter, File, HTTPException, Query, Response, UploadFile, status
+from fastapi.responses import StreamingResponse
 from sqlalchemy import func, or_, select
 from sqlalchemy.orm import Session, joinedload
 
 from app.models import Task
-from app.routers.customers import DbSession, _parse_sort, get_customer_or_404
+from app.routers.customers import DbSession, _parse_sort, _strip_optional, get_customer_or_404
 from app.routers.deals import _get_deal_or_404 as get_deal_or_404
 from app.schemas import TaskCreate, TaskListResponse, TaskRead, TaskStatus, TaskUpdate
 
@@ -158,3 +161,105 @@ def delete_task(
     db.delete(task)
     db.commit()
     return Response(status_code=status.HTTP_204_NO_CONTENT)
+
+@router.get("/export")
+def export_tasks(db: DbSession) -> StreamingResponse:
+    stmt = (
+        select(Task)
+        .options(joinedload(Task.customer), joinedload(Task.deal))
+        .order_by(Task.id.asc())
+    )
+    items = list(db.scalars(stmt).all())
+
+    def generate():
+        buf = io.StringIO()
+        writer = csv.writer(buf)
+        writer.writerow(
+            [
+                "id",
+                "title",
+                "description",
+                "due_date",
+                "status",
+                "customer_id",
+                "deal_id",
+                "created_at",
+            ]
+        )
+        yield buf.getvalue()
+        buf.seek(0)
+        buf.truncate(0)
+        for t in items:
+            writer.writerow(
+                [
+                    t.id,
+                    t.title,
+                    t.description,
+                    t.due_date.isoformat() if t.due_date else "",
+                    t.status,
+                    t.customer_id if t.customer_id is not None else "",
+                    t.deal_id if t.deal_id is not None else "",
+                    t.created_at.isoformat(),
+                ]
+            )
+            yield buf.getvalue()
+            buf.seek(0)
+            buf.truncate(0)
+
+    return StreamingResponse(
+        generate(),
+        media_type="text/csv",
+        headers={"Content-Disposition": 'attachment; filename="tasks.csv"'},
+    )
+
+
+@router.post("/import")
+async def import_tasks(
+    db: DbSession,
+    file: UploadFile = File(...),  # noqa: B008
+) -> dict:
+    content = (await file.read()).decode("utf-8-sig")
+    reader = csv.DictReader(io.StringIO(content))
+    created = 0
+    skipped = 0
+    errors = []
+    for idx, row in enumerate(reader, start=2):
+        cid_raw = (row.get("customer_id") or "").strip()
+        did_raw = (row.get("deal_id") or "").strip()
+        cid = int(cid_raw) if cid_raw else None
+        did = int(did_raw) if did_raw else None
+        if cid is not None:
+            try:
+                get_customer_or_404(db, cid)
+            except HTTPException:
+                errors.append({"row": idx, "message": f"Customer {cid} not found"})
+                skipped += 1
+                continue
+        if did is not None:
+            try:
+                get_deal_or_404(db, did)
+            except HTTPException:
+                errors.append({"row": idx, "message": f"Deal {did} not found"})
+                skipped += 1
+                continue
+        due = (row.get("due_date") or "").strip()
+        try:
+            from datetime import date
+
+            payload = TaskCreate(
+                title=(row.get("title") or "").strip(),
+                description=_strip_optional(row.get("description")),
+                due_date=date.fromisoformat(due) if due else None,
+                status=(row.get("status") or "pending").strip(),
+                customer_id=cid,
+                deal_id=did,
+            )
+        except Exception as exc:  # noqa: BLE001
+            errors.append({"row": idx, "message": str(exc)})
+            skipped += 1
+            continue
+        task = Task(**payload.model_dump())
+        db.add(task)
+        db.commit()
+        created += 1
+    return {"created": created, "skipped": skipped, "errors": errors}

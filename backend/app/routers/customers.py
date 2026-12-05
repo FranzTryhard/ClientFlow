@@ -1,6 +1,9 @@
+import csv
+import io
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, HTTPException, Query, Response, status
+from fastapi import APIRouter, Depends, File, HTTPException, Query, Response, UploadFile, status
+from fastapi.responses import StreamingResponse
 from sqlalchemy import func, or_, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
@@ -13,6 +16,7 @@ from app.schemas import (
     CustomerRead,
     CustomerStatus,
     CustomerUpdate,
+    _strip_optional,
 )
 
 router = APIRouter(prefix="/api/v1/customers", tags=["customers"])
@@ -168,3 +172,98 @@ def delete_customer(
     db.delete(customer)
     db.commit()
     return Response(status_code=status.HTTP_204_NO_CONTENT)
+
+
+@router.get("/export")
+def export_customers(
+    db: DbSession,
+    search: Annotated[str | None, Query()] = None,
+    customer_status: Annotated[CustomerStatus | None, Query(alias="status")] = None,
+) -> StreamingResponse:
+    """Export customers as CSV."""
+    filters = []
+    if search and search.strip():
+        pattern = f"%{search.strip()}%"
+        filters.append(
+            or_(
+                Customer.name.ilike(pattern),
+                Customer.email.ilike(pattern),
+                Customer.company.ilike(pattern),
+            )
+        )
+    if customer_status is not None:
+        filters.append(Customer.status == customer_status)
+
+    stmt = select(Customer).order_by(Customer.id.asc())
+    if filters:
+        stmt = stmt.where(*filters)
+    items = list(db.scalars(stmt).all())
+
+    def generate():
+        buf = io.StringIO()
+        writer = csv.writer(buf)
+        writer.writerow(
+            ["id", "name", "email", "phone", "company", "status", "notes", "created_at"]
+        )
+        yield buf.getvalue()
+        buf.seek(0)
+        buf.truncate(0)
+        for c in items:
+            writer.writerow(
+                [
+                    c.id,
+                    c.name,
+                    c.email,
+                    c.phone,
+                    c.company,
+                    c.status,
+                    c.notes,
+                    c.created_at.isoformat(),
+                ]
+            )
+            yield buf.getvalue()
+            buf.seek(0)
+            buf.truncate(0)
+
+    return StreamingResponse(
+        generate(),
+        media_type="text/csv",
+        headers={"Content-Disposition": 'attachment; filename="customers.csv"'},
+    )
+
+
+@router.post("/import")
+async def import_customers(
+    db: DbSession,
+    file: UploadFile = File(...),  # noqa: B008
+) -> dict:
+    """Import customers from a CSV file."""
+    content = (await file.read()).decode("utf-8-sig")
+    reader = csv.DictReader(io.StringIO(content))
+    created = 0
+    skipped = 0
+    errors: list[dict] = []
+    for idx, row in enumerate(reader, start=2):
+        try:
+            payload = CustomerCreate(
+                name=(row.get("name") or "").strip(),
+                email=(row.get("email") or "").strip(),
+                phone=_strip_optional(row.get("phone")),
+                company=_strip_optional(row.get("company")),
+                status=(row.get("status") or "lead").strip(),
+                notes=_strip_optional(row.get("notes")),
+            )
+        except Exception as exc:  # noqa: BLE001
+            errors.append({"row": idx, "message": str(exc)})
+            skipped += 1
+            continue
+        try:
+            customer = Customer(**payload.model_dump())
+            db.add(customer)
+            db.commit()
+            created += 1
+        except IntegrityError:
+            db.rollback()
+            errors.append({"row": idx, "message": "A customer with this email already exists."})
+            skipped += 1
+    return {"created": created, "skipped": skipped, "errors": errors}
