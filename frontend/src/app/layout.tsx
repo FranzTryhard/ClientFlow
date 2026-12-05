@@ -54,6 +54,9 @@ export default function RootLayout({
               <Link href="/deals" className="hover:text-slate-900">
                 Deals
               </Link>
+              <Link href="/tasks" className="hover:text-slate-900">
+                Tasks
+              </Link>
               <Link
                 href="/customers/new"
                 className="rounded-lg bg-blue-600 px-3 py-1.5 text-white hover:bg-blue-700"

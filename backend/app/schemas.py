@@ -241,3 +241,104 @@ class DealListResponse(BaseModel):
     total: int
     limit: int
     offset: int
+
+
+TaskStatus = Literal["pending", "done"]
+
+
+class TaskCustomerSummary(BaseModel):
+    """Lightweight customer info embedded in task responses."""
+
+    id: int
+    name: str
+    email: str
+    company: str | None
+
+    model_config = ConfigDict(from_attributes=True)
+
+
+class TaskDealSummary(BaseModel):
+    """Lightweight deal info embedded in task responses."""
+
+    id: int
+    title: str
+    stage: DealStage
+
+    model_config = ConfigDict(from_attributes=True)
+
+
+class TaskCreate(BaseModel):
+    """Payload to create a new task."""
+
+    title: str = Field(..., min_length=1, max_length=200)
+    description: str | None = Field(default=None, max_length=4000)
+    due_date: date | None = None
+    status: TaskStatus = "pending"
+    customer_id: int | None = Field(default=None, ge=1)
+    deal_id: int | None = Field(default=None, ge=1)
+
+    @field_validator("title")
+    @classmethod
+    def strip_title(cls, value: str) -> str:
+        stripped = value.strip()
+        if not stripped:
+            raise ValueError("Title must not be blank.")
+        return stripped
+
+    @field_validator("description")
+    @classmethod
+    def clean_description(cls, value: str | None) -> str | None:
+        return _strip_optional(value)
+
+
+class TaskUpdate(BaseModel):
+    """Payload for partial task updates."""
+
+    title: str | None = Field(default=None, min_length=1, max_length=200)
+    description: str | None = Field(default=None, max_length=4000)
+    due_date: date | None = None
+    status: TaskStatus | None = None
+    customer_id: int | None = Field(default=None, ge=1)
+    deal_id: int | None = Field(default=None, ge=1)
+
+    @field_validator("title")
+    @classmethod
+    def strip_title(cls, value: str | None) -> str | None:
+        if value is None:
+            return None
+        stripped = value.strip()
+        if not stripped:
+            raise ValueError("Title must not be blank.")
+        return stripped
+
+    @field_validator("description")
+    @classmethod
+    def clean_description(cls, value: str | None) -> str | None:
+        return _strip_optional(value)
+
+
+class TaskRead(BaseModel):
+    """Serialized task returned by the API."""
+
+    id: int
+    title: str
+    description: str | None
+    due_date: date | None
+    status: TaskStatus
+    customer_id: int | None
+    deal_id: int | None
+    created_at: datetime
+    updated_at: datetime
+    customer: TaskCustomerSummary | None = None
+    deal: TaskDealSummary | None = None
+
+    model_config = ConfigDict(from_attributes=True)
+
+
+class TaskListResponse(BaseModel):
+    """Paginated list of tasks."""
+
+    items: list[TaskRead]
+    total: int
+    limit: int
+    offset: int

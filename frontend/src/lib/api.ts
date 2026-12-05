@@ -18,6 +18,13 @@ import type {
   InteractionListResponse,
   InteractionType,
 } from "@/types/interaction";
+import type {
+  Task,
+  TaskCreate,
+  TaskListResponse,
+  TaskStatus,
+  TaskUpdate,
+} from "@/types/task";
 
 const API_BASE_URL = (
   process.env.NEXT_PUBLIC_API_URL ?? "http://127.0.0.1:8000"
@@ -222,6 +229,62 @@ export async function updateDeal(
 
 export async function deleteDeal(id: number): Promise<void> {
   return request<void>(`/api/v1/deals/${id}`, {
+    method: "DELETE",
+  });
+}
+
+export async function listTasks(params?: {
+  customerId?: number;
+  dealId?: number;
+  status?: TaskStatus | "";
+  search?: string;
+  limit?: number;
+  offset?: number;
+}): Promise<TaskListResponse> {
+  const query = new URLSearchParams();
+  if (params?.customerId !== undefined) {
+    query.set("customer_id", String(params.customerId));
+  }
+  if (params?.dealId !== undefined) {
+    query.set("deal_id", String(params.dealId));
+  }
+  if (params?.status) {
+    query.set("status", params.status);
+  }
+  if (params?.search?.trim()) {
+    query.set("search", params.search.trim());
+  }
+  if (params?.limit !== undefined) {
+    query.set("limit", String(params.limit));
+  }
+  if (params?.offset !== undefined) {
+    query.set("offset", String(params.offset));
+  }
+
+  const suffix = query.toString() ? `?${query.toString()}` : "";
+  return request<TaskListResponse>(`/api/v1/tasks${suffix}`);
+}
+
+export async function createTask(payload: TaskCreate): Promise<Task> {
+  return request<Task>("/api/v1/tasks", {
+    method: "POST",
+    body: JSON.stringify(payload),
+  });
+}
+
+export async function getTask(id: number): Promise<Task> {
+  return request<Task>(`/api/v1/tasks/${id}`);
+}
+
+export async function updateTask(id: number, payload: TaskUpdate): Promise<Task> {
+  return request<Task>(`/api/v1/tasks/${id}`, {
+    method: "PATCH",
+    body: JSON.stringify(payload),
+  });
+}
+
+export async function deleteTask(id: number): Promise<void> {
+  return request<void>(`/api/v1/tasks/${id}`, {
     method: "DELETE",
   });
 }

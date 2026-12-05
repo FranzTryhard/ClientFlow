@@ -72,6 +72,12 @@ class Customer(Base):
         passive_deletes=True,
         order_by="Deal.created_at.desc()",
     )
+    tasks: Mapped[list["Task"]] = relationship(
+        back_populates="customer",
+        cascade="all, delete-orphan",
+        passive_deletes=True,
+        order_by="Task.due_date.asc().nullslast(), Task.created_at.desc()",
+    )
 
 
 class Interaction(Base):
@@ -169,3 +175,64 @@ class Deal(Base):
     )
 
     customer: Mapped[Customer] = relationship(back_populates="deals")
+
+    tasks: Mapped[list["Task"]] = relationship(
+        back_populates="deal",
+        cascade="all, delete-orphan",
+        passive_deletes=True,
+        order_by="Task.due_date.asc().nullslast(), Task.created_at.desc()",
+    )
+
+
+class Task(Base):
+    """Follow-up task / to-do, optionally linked to a customer and/or deal."""
+
+    __tablename__ = "tasks"
+    __table_args__ = (
+        CheckConstraint(
+            "status IN ('pending', 'done')",
+            name="ck_tasks_status",
+        ),
+        Index("ix_tasks_customer_id", "customer_id"),
+        Index("ix_tasks_deal_id", "deal_id"),
+        Index("ix_tasks_due_date", "due_date"),
+        Index("ix_tasks_status", "status"),
+    )
+
+    id: Mapped[int] = mapped_column(
+        BigInteger().with_variant(Integer, "sqlite"),
+        Identity(always=True),
+        primary_key=True,
+    )
+    title: Mapped[str] = mapped_column(Text, nullable=False)
+    description: Mapped[str | None] = mapped_column(Text, nullable=True)
+    due_date: Mapped[date | None] = mapped_column(Date, nullable=True)
+    status: Mapped[str] = mapped_column(
+        Text,
+        nullable=False,
+        server_default=text("'pending'"),
+    )
+    customer_id: Mapped[int | None] = mapped_column(
+        BigInteger().with_variant(Integer, "sqlite"),
+        ForeignKey("customers.id", ondelete="CASCADE"),
+        nullable=True,
+    )
+    deal_id: Mapped[int | None] = mapped_column(
+        BigInteger().with_variant(Integer, "sqlite"),
+        ForeignKey("deals.id", ondelete="CASCADE"),
+        nullable=True,
+    )
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True),
+        nullable=False,
+        server_default=func.now(),
+    )
+    updated_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True),
+        nullable=False,
+        server_default=func.now(),
+        onupdate=func.now(),
+    )
+
+    customer: Mapped[Customer | None] = relationship(back_populates="tasks")
+    deal: Mapped[Deal | None] = relationship(back_populates="tasks")
