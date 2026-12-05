@@ -342,3 +342,39 @@ class TaskListResponse(BaseModel):
     total: int
     limit: int
     offset: int
+
+
+class DashboardRecentActivity(BaseModel):
+    """Lightweight recent interaction entry for the dashboard."""
+
+    id: int
+    customer_id: int
+    customer_name: str | None
+    interaction_type: str
+    summary: str
+    occurred_at: datetime
+
+    model_config = ConfigDict(from_attributes=True)
+
+
+class DashboardRecentDeal(BaseModel):
+    """Lightweight recent deal entry for the dashboard."""
+
+    id: int
+    title: str
+    amount: str
+    stage: DealStage
+    customer_name: str | None
+    created_at: datetime
+
+    model_config = ConfigDict(from_attributes=True)
+
+
+class DashboardSummary(BaseModel):
+    """Aggregated metrics for the CRM dashboard."""
+
+    customers: dict
+    deals: dict
+    tasks: dict
+    recent_activity: list[DashboardRecentActivity]
+    recent_deals: list[DashboardRecentDeal]

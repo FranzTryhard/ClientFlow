@@ -46,6 +46,7 @@ export function TasksBoard() {
   }, [filter, search]);
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     setToday(new Date().toISOString().slice(0, 10));
   }, []);
 

@@ -25,6 +25,7 @@ import type {
   TaskStatus,
   TaskUpdate,
 } from "@/types/task";
+import type { DashboardSummary } from "@/types/dashboard";
 
 const API_BASE_URL = (
   process.env.NEXT_PUBLIC_API_URL ?? "http://127.0.0.1:8000"
@@ -287,4 +288,8 @@ export async function deleteTask(id: number): Promise<void> {
   return request<void>(`/api/v1/tasks/${id}`, {
     method: "DELETE",
   });
+}
+
+export async function getDashboardSummary(): Promise<DashboardSummary> {
+  return request<DashboardSummary>("/api/v1/dashboard/summary");
 }
