@@ -7,7 +7,7 @@ export default function HomePage() {
     <div className="space-y-8">
       <section className="rounded-2xl border border-slate-200 bg-white p-8 shadow-xs">
         <span className="inline-flex items-center rounded-full bg-blue-50 px-3 py-1 text-xs font-medium text-blue-700">
-          Milestone 1 · Customer Core
+          Milestone 3 · Customers, Interactions & Deals Pipeline
         </span>
         <h1 className="mt-4 text-3xl font-semibold tracking-tight text-slate-900">
           Welcome to ClientFlow
@@ -24,6 +24,12 @@ export default function HomePage() {
             className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white shadow-xs hover:bg-blue-700"
           >
             Open Customers
+          </Link>
+          <Link
+            href="/deals"
+            className="rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50"
+          >
+            Sales Pipeline
           </Link>
           <Link
             href="/customers/new"

@@ -1,4 +1,5 @@
-from datetime import datetime
+from datetime import date, datetime
+from decimal import Decimal
 from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, EmailStr, Field, field_validator
@@ -147,6 +148,96 @@ class InteractionListResponse(BaseModel):
     """Paginated list of interactions for a customer."""
 
     items: list[InteractionRead]
+    total: int
+    limit: int
+    offset: int
+
+
+DealStage = Literal["qualified", "proposal", "negotiation", "won", "lost"]
+
+
+class DealCustomerSummary(BaseModel):
+    """Lightweight customer info embedded in deal responses."""
+
+    id: int
+    name: str
+    email: str
+    company: str | None
+
+    model_config = ConfigDict(from_attributes=True)
+
+
+class DealCreate(BaseModel):
+    """Payload to create a new deal linked to a customer."""
+
+    customer_id: int = Field(..., ge=1)
+    title: str = Field(..., min_length=1, max_length=200)
+    amount: Decimal = Field(default=Decimal("0.00"), ge=0, max_digits=12, decimal_places=2)
+    stage: DealStage = "qualified"
+    expected_close_date: date | None = None
+    notes: str | None = Field(default=None, max_length=4000)
+
+    @field_validator("title")
+    @classmethod
+    def strip_title(cls, value: str) -> str:
+        stripped = value.strip()
+        if not stripped:
+            raise ValueError("Title must not be blank.")
+        return stripped
+
+    @field_validator("notes")
+    @classmethod
+    def clean_notes(cls, value: str | None) -> str | None:
+        return _strip_optional(value)
+
+
+class DealUpdate(BaseModel):
+    """Payload for partial deal updates."""
+
+    customer_id: int | None = Field(default=None, ge=1)
+    title: str | None = Field(default=None, min_length=1, max_length=200)
+    amount: Decimal | None = Field(default=None, ge=0, max_digits=12, decimal_places=2)
+    stage: DealStage | None = None
+    expected_close_date: date | None = None
+    notes: str | None = Field(default=None, max_length=4000)
+
+    @field_validator("title")
+    @classmethod
+    def strip_title(cls, value: str | None) -> str | None:
+        if value is None:
+            return None
+        stripped = value.strip()
+        if not stripped:
+            raise ValueError("Title must not be blank.")
+        return stripped
+
+    @field_validator("notes")
+    @classmethod
+    def clean_notes(cls, value: str | None) -> str | None:
+        return _strip_optional(value)
+
+
+class DealRead(BaseModel):
+    """Serialized deal returned by the API."""
+
+    id: int
+    customer_id: int
+    title: str
+    amount: Decimal
+    stage: DealStage
+    expected_close_date: date | None
+    notes: str | None
+    created_at: datetime
+    updated_at: datetime
+    customer: DealCustomerSummary
+
+    model_config = ConfigDict(from_attributes=True)
+
+
+class DealListResponse(BaseModel):
+    """Paginated list of deals."""
+
+    items: list[DealRead]
     total: int
     limit: int
     offset: int
