@@ -8,6 +8,7 @@ from sqlalchemy import func, or_, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
+from app.auth import CurrentUser
 from app.database import get_db
 from app.models import Customer
 from app.schemas import (
@@ -51,6 +52,7 @@ def get_customer_or_404(db: Session, customer_id: int) -> Customer:
 @router.get("", response_model=CustomerListResponse)
 def list_customers(
     db: DbSession,
+    current_user: CurrentUser,
     search: Annotated[
         str | None,
         Query(description="Filter by name, email, or company"),
@@ -110,9 +112,12 @@ def list_customers(
 def create_customer(
     payload: CustomerCreate,
     db: DbSession,
+    current_user: CurrentUser,
 ) -> CustomerRead:
     """Create a new customer record."""
-    customer = Customer(**payload.model_dump())
+    data = payload.model_dump()
+    data["owner_id"] = current_user.id
+    customer = Customer(**data)
     db.add(customer)
     try:
         db.commit()
@@ -131,9 +136,12 @@ def create_customer(
 def get_customer(
     customer_id: int,
     db: DbSession,
+    current_user: CurrentUser,
 ) -> CustomerRead:
     """Fetch a single customer by ID."""
     customer = get_customer_or_404(db, customer_id)
+    if current_user.role != "admin" and customer.owner_id not in (None, current_user.id):
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Not allowed")
     return CustomerRead.model_validate(customer)
 
 
@@ -142,9 +150,12 @@ def update_customer(
     customer_id: int,
     payload: CustomerUpdate,
     db: DbSession,
+    current_user: CurrentUser,
 ) -> CustomerRead:
     """Partially update an existing customer."""
     customer = get_customer_or_404(db, customer_id)
+    if current_user.role != "admin" and customer.owner_id not in (None, current_user.id):
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Not allowed")
     updates = payload.model_dump(exclude_unset=True)
     for field, value in updates.items():
         setattr(customer, field, value)
@@ -166,9 +177,12 @@ def update_customer(
 def delete_customer(
     customer_id: int,
     db: DbSession,
+    current_user: CurrentUser,
 ) -> Response:
     """Delete a customer by ID."""
     customer = get_customer_or_404(db, customer_id)
+    if current_user.role != "admin" and customer.owner_id not in (None, current_user.id):
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Not allowed")
     db.delete(customer)
     db.commit()
     return Response(status_code=status.HTTP_204_NO_CONTENT)

@@ -41,6 +41,17 @@ def client() -> Generator[TestClient]:
 
     app.dependency_overrides[get_db] = override_get_db
     with TestClient(app) as test_client:
+        test_client.post(
+            "/api/v1/auth/register",
+            json={"email": "tester@example.com", "password": "password123", "name": "Tester"},
+        )
+        login = test_client.post(
+            "/api/v1/auth/login",
+            json={"email": "tester@example.com", "password": "password123"},
+        )
+        token = login.json().get("access_token")
+        if token:
+            test_client.headers.update({"Authorization": f"Bearer {token}"})
         yield test_client
     app.dependency_overrides.clear()
     Base.metadata.drop_all(bind=engine)

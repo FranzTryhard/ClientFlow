@@ -7,6 +7,7 @@ from fastapi.responses import StreamingResponse
 from sqlalchemy import func, or_, select
 from sqlalchemy.orm import Session, joinedload
 
+from app.auth import CurrentUser
 from app.models import Customer, Deal
 from app.routers.customers import DbSession, _parse_sort, _strip_optional, get_customer_or_404
 from app.schemas import DealCreate, DealListResponse, DealRead, DealStage, DealUpdate
@@ -27,6 +28,7 @@ def _get_deal_or_404(db: Session, deal_id: int) -> Deal:
 @router.get("", response_model=DealListResponse)
 def list_deals(
     db: DbSession,
+    current_user: CurrentUser,
     customer_id: Annotated[int | None, Query(ge=1)] = None,
     stage: Annotated[DealStage | None, Query()] = None,
     search: Annotated[
@@ -39,6 +41,8 @@ def list_deals(
 ) -> DealListResponse:
     """List deals with optional customer, stage, search filters, and pagination."""
     filters = []
+    if current_user.role != "admin":
+        filters.append(Deal.owner_id == current_user.id)
     if customer_id is not None:
         filters.append(Deal.customer_id == customer_id)
     if stage is not None:
@@ -94,11 +98,14 @@ def list_deals(
 def create_deal(
     payload: DealCreate,
     db: DbSession,
+    current_user: CurrentUser,
 ) -> DealRead:
     """Create a new deal linked to an existing customer."""
     get_customer_or_404(db, payload.customer_id)
 
-    deal = Deal(**payload.model_dump())
+    data = payload.model_dump()
+    data["owner_id"] = current_user.id
+    deal = Deal(**data)
     db.add(deal)
     db.commit()
     loaded = _get_deal_or_404(db, deal.id)
@@ -109,9 +116,12 @@ def create_deal(
 def get_deal(
     deal_id: int,
     db: DbSession,
+    current_user: CurrentUser,
 ) -> DealRead:
     """Fetch a single deal by ID."""
     deal = _get_deal_or_404(db, deal_id)
+    if current_user.role != "admin" and deal.owner_id not in (None, current_user.id):
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Not allowed")
     return DealRead.model_validate(deal)
 
 
@@ -120,9 +130,12 @@ def update_deal(
     deal_id: int,
     payload: DealUpdate,
     db: DbSession,
+    current_user: CurrentUser,
 ) -> DealRead:
     """Partially update an existing deal."""
     deal = _get_deal_or_404(db, deal_id)
+    if current_user.role != "admin" and deal.owner_id not in (None, current_user.id):
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Not allowed")
     updates = payload.model_dump(exclude_unset=True)
 
     if "customer_id" in updates and updates["customer_id"] is not None:
@@ -140,9 +153,12 @@ def update_deal(
 def delete_deal(
     deal_id: int,
     db: DbSession,
+    current_user: CurrentUser,
 ) -> Response:
     """Delete a deal by ID."""
     deal = _get_deal_or_404(db, deal_id)
+    if current_user.role != "admin" and deal.owner_id not in (None, current_user.id):
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Not allowed")
     db.delete(deal)
     db.commit()
     return Response(status_code=status.HTTP_204_NO_CONTENT)

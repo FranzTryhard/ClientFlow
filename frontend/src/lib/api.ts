@@ -63,6 +63,9 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
     cache: "no-store",
   });
 
+  if (response.status === 401 && typeof window !== "undefined") {
+    window.location.href = "/login";
+  }
   if (!response.ok) {
     let message = `Request failed with status ${response.status}`;
     try {

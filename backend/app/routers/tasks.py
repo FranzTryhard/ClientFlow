@@ -7,6 +7,7 @@ from fastapi.responses import StreamingResponse
 from sqlalchemy import func, or_, select
 from sqlalchemy.orm import Session, joinedload
 
+from app.auth import CurrentUser
 from app.models import Task
 from app.routers.customers import DbSession, _parse_sort, _strip_optional, get_customer_or_404
 from app.routers.deals import _get_deal_or_404 as get_deal_or_404
@@ -32,6 +33,7 @@ def _get_task_or_404(db: Session, task_id: int) -> Task:
 @router.get("", response_model=TaskListResponse)
 def list_tasks(
     db: DbSession,
+    current_user: CurrentUser,
     customer_id: Annotated[int | None, Query(ge=1)] = None,
     deal_id: Annotated[int | None, Query(ge=1)] = None,
     status_filter: Annotated[TaskStatus | None, Query(alias="status")] = None,
@@ -45,6 +47,8 @@ def list_tasks(
 ) -> TaskListResponse:
     """List tasks with optional customer, deal, status, search filters, and pagination."""
     filters = []
+    if current_user.role != "admin":
+        filters.append(Task.owner_id == current_user.id)
     if customer_id is not None:
         filters.append(Task.customer_id == customer_id)
     if deal_id is not None:
@@ -104,6 +108,7 @@ def list_tasks(
 def create_task(
     payload: TaskCreate,
     db: DbSession,
+    current_user: CurrentUser,
 ) -> TaskRead:
     """Create a new task, optionally linked to a customer and/or deal."""
     if payload.customer_id is not None:
@@ -111,7 +116,9 @@ def create_task(
     if payload.deal_id is not None:
         get_deal_or_404(db, payload.deal_id)
 
-    task = Task(**payload.model_dump())
+    data = payload.model_dump()
+    data["owner_id"] = current_user.id
+    task = Task(**data)
     db.add(task)
     db.commit()
     loaded = _get_task_or_404(db, task.id)
@@ -122,9 +129,12 @@ def create_task(
 def get_task(
     task_id: int,
     db: DbSession,
+    current_user: CurrentUser,
 ) -> TaskRead:
     """Fetch a single task by ID."""
     task = _get_task_or_404(db, task_id)
+    if current_user.role != "admin" and task.owner_id not in (None, current_user.id):
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Not allowed")
     return TaskRead.model_validate(task)
 
 
@@ -133,9 +143,12 @@ def update_task(
     task_id: int,
     payload: TaskUpdate,
     db: DbSession,
+    current_user: CurrentUser,
 ) -> TaskRead:
     """Partially update an existing task."""
     task = _get_task_or_404(db, task_id)
+    if current_user.role != "admin" and task.owner_id not in (None, current_user.id):
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Not allowed")
     updates = payload.model_dump(exclude_unset=True)
 
     if "customer_id" in updates and updates["customer_id"] is not None:
@@ -155,9 +168,12 @@ def update_task(
 def delete_task(
     task_id: int,
     db: DbSession,
+    current_user: CurrentUser,
 ) -> Response:
     """Delete a task by ID."""
     task = _get_task_or_404(db, task_id)
+    if current_user.role != "admin" and task.owner_id not in (None, current_user.id):
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Not allowed")
     db.delete(task)
     db.commit()
     return Response(status_code=status.HTTP_204_NO_CONTENT)
