@@ -1,4 +1,4 @@
-"""add password reset token columns to users
+"""create users table (auth)
 
 Revision ID: 0006
 Revises: 0005
@@ -6,23 +6,33 @@ Create Date: 2026-12-06
 """
 
 import sqlalchemy as sa
-
 from alembic import op
 
-revision = "0006"
-down_revision = "0005"
+revision = "0007_add_reset_token"
+down_revision = "0006_add_deleted_at"
 branch_labels = None
 depends_on = None
 
 
 def upgrade() -> None:
-    op.add_column("users", sa.Column("reset_token", sa.Text(), nullable=True))
-    op.add_column(
+    op.create_table(
         "users",
+        sa.Column("id", sa.BigInteger(), sa.Identity(always=True), nullable=False),
+        sa.Column("email", sa.Text(), nullable=False),
+        sa.Column("password_hash", sa.Text(), nullable=False),
+        sa.Column("name", sa.Text(), nullable=False),
+        sa.Column("role", sa.Text(), nullable=False, server_default=sa.text("'member'")),
+        sa.Column("created_at", sa.DateTime(timezone=True), server_default=sa.func.now(), nullable=False),
+        sa.Column("reset_token", sa.Text(), nullable=True),
         sa.Column("reset_token_expires", sa.DateTime(timezone=True), nullable=True),
+        sa.Column("is_verified", sa.Boolean(), nullable=False, server_default=sa.text("false")),
+        sa.Column("verification_token", sa.Text(), nullable=True),
+        sa.Column("verification_token_expires", sa.DateTime(timezone=True), nullable=True),
+        sa.PrimaryKeyConstraint("id"),
+        sa.UniqueConstraint("email"),
     )
+    op.create_index("ix_users_email", "users", ["email"], unique=True, if_not_exists=True)
 
 
 def downgrade() -> None:
-    op.drop_column("users", "reset_token_expires")
-    op.drop_column("users", "reset_token")
+    op.drop_table("users")
