@@ -23,6 +23,7 @@ from app.routers.views import router as views_router
 app = FastAPI(
     title=settings.app_name,
     version="0.1.0",
+    description="ClientFlow CRM REST API",
 )
 
 app.add_middleware(
