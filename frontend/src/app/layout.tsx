@@ -3,7 +3,6 @@ import { Geist, Geist_Mono } from "next/font/google";
 import Link from "next/link";
 import { GlobalSearch } from "@/components/GlobalSearch";
 import { NotificationBell } from "@/components/NotificationBell";
-import { ThemeToggle } from "@/components/ThemeToggle";
 import { CommandPalette } from "@/components/CommandPalette";
 import { HelpModal } from "@/components/HelpModal";
 import { ToasterProvider } from "@/components/Toaster";
@@ -55,7 +54,7 @@ export default function RootLayout({
       lang="en"
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
     >
-      <body className="min-h-full bg-slate-50 dark:bg-slate-800 font-sans text-slate-900 dark:text-slate-100">
+      <body className="min-h-full bg-slate-50 font-sans text-slate-900">
         <header className="border-b border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900">
           <div className="mx-auto flex max-w-7xl items-center gap-6 px-6 py-3">
             <Link
@@ -99,8 +98,7 @@ export default function RootLayout({
             <div className="ml-auto flex items-center gap-3">
               <GlobalSearch />
               <NotificationBell />
-              <ThemeToggle />
-              <Link
+                  <Link
                 href="/login"
                 className="text-sm font-medium text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-100"
               >
