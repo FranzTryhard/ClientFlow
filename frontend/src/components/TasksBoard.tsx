@@ -8,6 +8,7 @@ import {
   listTasks,
   updateTask,
 } from "@/lib/api";
+import { useConfirm } from "@/components/ConfirmDialog";
 import type { Task, TaskCreate, TaskStatus } from "@/types/task";
 
 const STATUS_FILTERS: Array<{ value: "" | TaskStatus; label: string }> = [
@@ -17,6 +18,7 @@ const STATUS_FILTERS: Array<{ value: "" | TaskStatus; label: string }> = [
 ];
 
 export function TasksBoard() {
+  const confirmDialog = useConfirm();
   const [tasks, setTasks] = useState<Task[]>([]);
   const [filter, setFilter] = useState<"" | TaskStatus>("");
   const [search, setSearch] = useState("");
@@ -95,7 +97,13 @@ export function TasksBoard() {
   }
 
   async function handleDelete(task: Task) {
-    if (!window.confirm(`Delete task "${task.title}"?`)) return;
+    const ok = await confirmDialog.confirm({
+      title: "Delete task",
+      message: `Delete task "${task.title}"?`,
+      confirmLabel: "Delete",
+      destructive: true,
+    });
+    if (!ok) return;
     try {
       await deleteTask(task.id);
       await load();
