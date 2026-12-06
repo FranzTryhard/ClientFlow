@@ -67,6 +67,7 @@ export function DealsPipeline() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [showCreateForm, setShowCreateForm] = useState(false);
+  const [customersLoading, setCustomersLoading] = useState(false);
   const [editingDeal, setEditingDeal] = useState<Deal | null>(null);
 
   const refresh = useCallback(async () => {
@@ -194,7 +195,7 @@ export function DealsPipeline() {
               </select>
             </label>
             <input type="search" placeholder="Search deals or accounts..." value={search} onChange={(e) => setSearch(e.target.value)} className="h-9 w-56 pl-3 pr-3 rounded bg-light-surface-container-low dark:bg-dark-surface-container-high border border-light-outline-variant dark:border-dark-outline-variant font-body text-body-md text-light-on-surface dark:text-dark-on-surface placeholder:text-light-on-surface-variant dark:placeholder:text-dark-on-surface-variant focus:outline-none focus:border-brand-blue focus:ring-2 focus:ring-brand-blue/20 transition-colors duration-state-change" />
-            <button onClick={() => setShowCreateForm(true)} className="inline-flex items-center justify-center gap-gutter-xs h-9 px-gutter-md rounded bg-brand-blue text-light-on-primary shadow-[0_1px_2px_rgba(17,19,27,0.08)] hover:bg-light-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-blue focus-visible:ring-offset-2 transition-colors duration-state-change">
+            <button onClick={async () => { setCustomersLoading(true); try { const c = await listCustomers({ limit: 200 }); setCustomers(c.items); } catch {} finally { setCustomersLoading(false); setShowCreateForm(true); } }} className="inline-flex items-center justify-center gap-gutter-xs h-9 px-gutter-md rounded bg-brand-blue text-light-on-primary shadow-[0_1px_2px_rgba(17,19,27,0.08)] hover:bg-light-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-blue focus-visible:ring-offset-2 transition-colors duration-state-change">
               <span className="font-label text-label-lg">+ New deal</span>
             </button>
           </div>
