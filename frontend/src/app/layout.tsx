@@ -56,6 +56,8 @@ export default function RootLayout({
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
     >
       <body className="min-h-full bg-slate-50 font-sans text-slate-900">
+        <ConfirmDialogProvider>
+        <ToasterProvider>
         <header className="border-b border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900">
           <div className="mx-auto flex max-w-7xl items-center gap-6 px-6 py-3">
             <Link
@@ -110,8 +112,6 @@ export default function RootLayout({
           </div>
         </header>
 
-        <ConfirmDialogProvider>
-        <ToasterProvider>
           <main className="mx-auto max-w-7xl px-6 py-8">{children}</main>
           <CommandPalette />
           <HelpModal />
