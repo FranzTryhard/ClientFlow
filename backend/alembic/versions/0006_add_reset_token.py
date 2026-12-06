@@ -34,6 +34,10 @@ def upgrade() -> None:
     op.create_index("ix_users_email", "users", ["email"], unique=True, if_not_exists=True)
     op.add_column("customers", sa.Column("owner_id", sa.BigInteger(), nullable=True))
     op.create_foreign_key("fk_customers_owner_id", "customers", "users", ["owner_id"], ["id"], ondelete="SET NULL")
+    op.add_column("deals", sa.Column("owner_id", sa.BigInteger(), nullable=True))
+    op.create_foreign_key("fk_deals_owner_id", "deals", "users", ["owner_id"], ["id"], ondelete="SET NULL")
+    op.add_column("tasks", sa.Column("owner_id", sa.BigInteger(), nullable=True))
+    op.create_foreign_key("fk_tasks_owner_id", "tasks", "users", ["owner_id"], ["id"], ondelete="SET NULL")
 
 
 def downgrade() -> None:
