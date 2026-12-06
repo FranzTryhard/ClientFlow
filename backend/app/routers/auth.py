@@ -2,7 +2,7 @@ import secrets
 from datetime import UTC, datetime, timedelta
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi import APIRouter, Depends, HTTPException, Request, status
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from pydantic import BaseModel
 from sqlalchemy import func, select
@@ -11,6 +11,7 @@ from sqlalchemy.orm import Session
 from app.auth import create_access_token, decode_token, hash_password, verify_password
 from app.database import get_db
 from app.models import User
+from app.rate_limit import limiter
 from app.schemas import LoginRequest, TokenResponse, UserCreate, UserRead
 
 router = APIRouter(prefix="/api/v1/auth", tags=["auth"])
@@ -46,8 +47,9 @@ def get_current_user(
 CurrentUser = Annotated[User, Depends(get_current_user)]
 
 
+@limiter.limit("5/minute")
 @router.post("/register", response_model=TokenResponse, status_code=status.HTTP_201_CREATED)
-def register(payload: UserCreate, db: DbSession) -> TokenResponse:
+def register(request: Request, payload: UserCreate, db: DbSession) -> TokenResponse:
     from app.models import User as _User
 
     existing_count = db.scalar(select(func.count()).select_from(_User)) or 0
@@ -71,8 +73,9 @@ def register(payload: UserCreate, db: DbSession) -> TokenResponse:
     return TokenResponse(access_token=token, user=UserRead.model_validate(user))
 
 
+@limiter.limit("10/minute")
 @router.post("/login", response_model=TokenResponse)
-def login(payload: LoginRequest, db: DbSession) -> TokenResponse:
+def login(request: Request, payload: LoginRequest, db: DbSession) -> TokenResponse:
     user = db.scalar(select(User).where(User.email == payload.email))
     if user is None or not verify_password(payload.password, user.password_hash):
         raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Invalid credentials")
@@ -85,8 +88,9 @@ def me(current_user: CurrentUser) -> UserRead:
     return UserRead.model_validate(current_user)
 
 
+@limiter.limit("5/minute")
 @router.post("/forgot-password")
-def forgot_password(payload: ForgotPasswordRequest, db: DbSession) -> dict:
+def forgot_password(request: Request, payload: ForgotPasswordRequest, db: DbSession) -> dict:
     user = db.scalar(select(User).where(User.email == payload.email.strip().lower()))
     if user is None:
         return {"status": "ok", "message": "If the email exists, a reset token has been generated."}
