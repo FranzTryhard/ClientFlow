@@ -32,7 +32,6 @@ export function CustomerWorkspace() {
   const [offset, setOffset] = useState(0);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const [showCreateForm, setShowCreateForm] = useState(false);
   const [editingCustomer, setEditingCustomer] = useState<Customer | null>(null);
 
   const fetchCustomers = useCallback(async () => {
@@ -68,12 +67,6 @@ export function CustomerWorkspace() {
     }, 150);
     return () => clearTimeout(timer);
   }, [fetchCustomers]);
-
-  async function handleCreate(payload: CustomerCreate) {
-    await createCustomer(payload);
-    setShowCreateForm(false);
-    await fetchCustomers();
-  }
 
   async function handleUpdate(payload: CustomerCreate) {
     if (!editingCustomer) return;
@@ -112,35 +105,12 @@ export function CustomerWorkspace() {
         <div className="flex items-center gap-3">
           <Link
             href="/customers/new"
-            className="rounded-lg border border-slate-300 bg-white dark:bg-slate-900 px-3.5 py-2 text-sm font-medium text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:bg-slate-800"
-          >
-            Dedicated Form
-          </Link>
-          <button
-            type="button"
-            onClick={() => {
-              setEditingCustomer(null);
-              setShowCreateForm((prev) => !prev);
-            }}
             className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white shadow-xs hover:bg-blue-700"
           >
-            {showCreateForm ? "Close Form" : "+ New Customer"}
-          </button>
+            + New Customer
+          </Link>
         </div>
       </div>
-
-      {showCreateForm && (
-        <section className="rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 p-6 shadow-xs">
-          <h2 className="mb-4 text-lg font-medium text-slate-900 dark:text-slate-100">
-            Create Customer
-          </h2>
-          <CustomerForm
-            submitLabel="Create Customer"
-            onSubmit={handleCreate}
-            onCancel={() => setShowCreateForm(false)}
-          />
-        </section>
-      )}
 
       {editingCustomer && (
         <section className="rounded-xl border border-blue-200 bg-white dark:bg-slate-900 p-6 shadow-xs">
@@ -289,7 +259,6 @@ export function CustomerWorkspace() {
                         <button
                           type="button"
                           onClick={() => {
-                            setShowCreateForm(false);
                             setEditingCustomer(customer);
                           }}
                           className="rounded-md px-2.5 py-1 text-xs font-medium text-blue-700 hover:bg-blue-50"
