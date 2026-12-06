@@ -64,6 +64,7 @@ def list_customers(
 ) -> CustomerListResponse:
     """List customers with optional search, status filter, sort, and pagination."""
     filters = []
+    filters.append(Customer.deleted_at.is_(None))
     if search and search.strip():
         pattern = f"%{search.strip()}%"
         filters.append(
@@ -140,6 +141,8 @@ def get_customer(
 ) -> CustomerRead:
     """Fetch a single customer by ID."""
     customer = get_customer_or_404(db, customer_id)
+    if customer.deleted_at is not None:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Customer not found")
     if current_user.role != "admin" and customer.owner_id not in (None, current_user.id):
         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Not allowed")
     return CustomerRead.model_validate(customer)
@@ -173,6 +176,21 @@ def update_customer(
     return CustomerRead.model_validate(customer)
 
 
+@router.post("/{customer_id}/restore", response_model=CustomerRead)
+def restore_customer(
+    customer_id: int,
+    db: DbSession,
+    current_user: CurrentUser,
+) -> CustomerRead:
+    customer = get_customer_or_404(db, customer_id)
+    if current_user.role != "admin" and customer.owner_id not in (None, current_user.id):
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Not allowed")
+    customer.deleted_at = None
+    db.commit()
+    db.refresh(customer)
+    return CustomerRead.model_validate(customer)
+
+
 @router.delete("/{customer_id}", status_code=status.HTTP_204_NO_CONTENT)
 def delete_customer(
     customer_id: int,
@@ -196,6 +214,7 @@ def export_customers(
 ) -> StreamingResponse:
     """Export customers as CSV."""
     filters = []
+    filters.append(Customer.deleted_at.is_(None))
     if search and search.strip():
         pattern = f"%{search.strip()}%"
         filters.append(

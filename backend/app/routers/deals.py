@@ -43,6 +43,7 @@ def list_deals(
     filters = []
     if current_user.role != "admin":
         filters.append(Deal.owner_id == current_user.id)
+    filters.append(Deal.deleted_at.is_(None))
     if customer_id is not None:
         filters.append(Deal.customer_id == customer_id)
     if stage is not None:
@@ -120,6 +121,8 @@ def get_deal(
 ) -> DealRead:
     """Fetch a single deal by ID."""
     deal = _get_deal_or_404(db, deal_id)
+    if deal.deleted_at is not None:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Deal not found")
     if current_user.role != "admin" and deal.owner_id not in (None, current_user.id):
         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Not allowed")
     return DealRead.model_validate(deal)
@@ -153,6 +156,22 @@ def update_deal(
             actor=current_user.email, details=f"{old_stage} -> {deal.stage}",
         )
     db.commit()
+    loaded = _get_deal_or_404(db, deal.id)
+    return DealRead.model_validate(loaded)
+
+
+@router.post("/{deal_id}/restore", response_model=DealRead)
+def restore_deal(
+    deal_id: int,
+    db: DbSession,
+    current_user: CurrentUser,
+) -> DealRead:
+    deal = _get_deal_or_404(db, deal_id)
+    if current_user.role != "admin" and deal.owner_id not in (None, current_user.id):
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Not allowed")
+    deal.deleted_at = None
+    db.commit()
+    db.refresh(deal)
     loaded = _get_deal_or_404(db, deal.id)
     return DealRead.model_validate(loaded)
 

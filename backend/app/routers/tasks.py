@@ -49,6 +49,7 @@ def list_tasks(
     filters = []
     if current_user.role != "admin":
         filters.append(Task.owner_id == current_user.id)
+    filters.append(Task.deleted_at.is_(None))
     if customer_id is not None:
         filters.append(Task.customer_id == customer_id)
     if deal_id is not None:
@@ -133,6 +134,8 @@ def get_task(
 ) -> TaskRead:
     """Fetch a single task by ID."""
     task = _get_task_or_404(db, task_id)
+    if task.deleted_at is not None:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Task not found")
     if current_user.role != "admin" and task.owner_id not in (None, current_user.id):
         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Not allowed")
     return TaskRead.model_validate(task)
@@ -162,6 +165,21 @@ def update_task(
     db.commit()
     loaded = _get_task_or_404(db, task.id)
     return TaskRead.model_validate(loaded)
+
+
+@router.post("/{task_id}/restore", response_model=TaskRead)
+def restore_task(
+    task_id: int,
+    db: DbSession,
+    current_user: CurrentUser,
+) -> TaskRead:
+    task = _get_task_or_404(db, task_id)
+    if current_user.role != "admin" and task.owner_id not in (None, current_user.id):
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Not allowed")
+    task.deleted_at = None
+    db.commit()
+    db.refresh(task)
+    return TaskRead.model_validate(task)
 
 
 @router.delete("/{task_id}", status_code=status.HTTP_204_NO_CONTENT)

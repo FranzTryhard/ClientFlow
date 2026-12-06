@@ -65,6 +65,9 @@ class Customer(Base):
         server_default=func.now(),
         onupdate=func.now(),
     )
+    deleted_at: Mapped[datetime | None] = mapped_column(
+        DateTime(timezone=True), nullable=True, default=None
+    )
 
     interactions: Mapped[list["Interaction"]] = relationship(
         back_populates="customer",
@@ -184,6 +187,9 @@ class Deal(Base):
         server_default=func.now(),
         onupdate=func.now(),
     )
+    deleted_at: Mapped[datetime | None] = mapped_column(
+        DateTime(timezone=True), nullable=True, default=None
+    )
 
     customer: Mapped[Customer] = relationship(back_populates="deals")
 
@@ -248,6 +254,9 @@ class Task(Base):
         nullable=False,
         server_default=func.now(),
         onupdate=func.now(),
+    )
+    deleted_at: Mapped[datetime | None] = mapped_column(
+        DateTime(timezone=True), nullable=True, default=None
     )
 
     customer: Mapped[Customer | None] = relationship(back_populates="tasks")
