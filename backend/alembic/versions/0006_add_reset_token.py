@@ -27,11 +27,13 @@ def upgrade() -> None:
         sa.Column("reset_token_expires", sa.DateTime(timezone=True), nullable=True),
         sa.Column("is_verified", sa.Boolean(), nullable=False, server_default=sa.text("false")),
         sa.Column("verification_token", sa.Text(), nullable=True),
-        sa.Column("verification_token_expires", sa.DateTime(timezone=True), nullable=True),
+        sa.Column("verification_expires", sa.DateTime(timezone=True), nullable=True),
         sa.PrimaryKeyConstraint("id"),
         sa.UniqueConstraint("email"),
     )
     op.create_index("ix_users_email", "users", ["email"], unique=True, if_not_exists=True)
+    op.add_column("customers", sa.Column("owner_id", sa.BigInteger(), nullable=True))
+    op.create_foreign_key("fk_customers_owner_id", "customers", "users", ["owner_id"], ["id"], ondelete="SET NULL")
 
 
 def downgrade() -> None:
