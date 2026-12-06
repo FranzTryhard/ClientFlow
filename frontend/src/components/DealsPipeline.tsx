@@ -19,18 +19,28 @@ import {
   type DealStage,
 } from "@/types/deal";
 
-const STAGE_META: Record<DealStage, { label: string; color: string; dot: string }> = {
-  qualified: { label: "Qualified", color: "bg-light-outline dark:bg-dark-outline", dot: "bg-light-outline dark:bg-dark-outline" },
-  proposal: { label: "Proposal sent", color: "bg-brand-blue", dot: "bg-brand-blue" },
-  negotiation: { label: "Negotiation", color: "bg-light-warning dark:bg-dark-warning", dot: "bg-light-warning dark:bg-dark-warning" },
-  won: { label: "Closed won", color: "bg-light-success dark:bg-dark-success", dot: "bg-light-success dark:bg-dark-success" },
-  lost: { label: "Lost", color: "bg-light-error dark:bg-dark-error", dot: "bg-light-error dark:bg-dark-error" },
-};
-
 function ownerInitials(name?: string | null) {
   if (!name) return "?";
   return name.split(" ").map((n) => n[0]).join("").slice(0, 2).toUpperCase();
 }
+
+const STAGE_ORDER: DealStage[] = ["qualified", "proposal", "negotiation", "won"];
+
+const STAGE_LABEL: Record<DealStage, string> = {
+  qualified: "Qualified",
+  proposal: "Proposal sent",
+  negotiation: "Negotiation",
+  won: "Closed won",
+  lost: "Lost",
+};
+
+const STAGE_DOT: Record<DealStage, string> = {
+  qualified: "bg-light-outline dark:bg-dark-outline",
+  proposal: "bg-brand-blue",
+  negotiation: "bg-light-warning dark:bg-dark-warning",
+  won: "bg-light-success dark:bg-dark-success",
+  lost: "bg-light-error dark:bg-dark-error",
+};
 
 export function DealsPipeline() {
   const [deals, setDeals] = useState<Deal[]>([]);
@@ -91,173 +101,195 @@ export function DealsPipeline() {
     await refresh();
   }
 
-  const stages: DealStage[] = ["qualified", "proposal", "negotiation", "won"];
+  const lostDeals = filtered.filter((d) => d.stage === "lost");
 
   return (
-    <div className="flex flex-col gap-6">
-      {/* KPI strip */}
-      <section aria-label="Pipeline metrics" className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <article className="p-4 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 shadow-sm flex flex-col justify-between gap-2">
-          <div className="flex items-center justify-between">
-            <span className="text-sm text-slate-500 dark:text-slate-400">Total pipeline</span>
-            <span className="material-symbols-outlined text-blue-600">account_balance_wallet</span>
-          </div>
-          <div className="flex items-center justify-between">
-            <span className="text-2xl font-semibold tabular-nums">{formatCurrency(String(totalPipeline))}</span>
-          </div>
-        </article>
-        <article className="p-4 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 shadow-sm flex flex-col justify-between gap-2">
-          <div className="flex items-center justify-between">
-            <span className="text-sm text-slate-500 dark:text-slate-400">Deals</span>
-            <span className="material-symbols-outlined text-blue-600">handshake</span>
-          </div>
-          <span className="text-2xl font-semibold tabular-nums">{filtered.length}</span>
-        </article>
-        <article className="p-4 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 shadow-sm flex flex-col justify-between gap-2">
-          <div className="flex items-center justify-between">
-            <span className="text-sm text-slate-500 dark:text-slate-400">Won</span>
-            <span className="material-symbols-outlined text-emerald-600">verified</span>
-          </div>
-          <span className="text-2xl font-semibold tabular-nums">{filtered.filter((d) => d.stage === "won").length}</span>
-        </article>
-        <article className="p-4 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 shadow-sm flex flex-col justify-between gap-2">
-          <div className="flex items-center justify-between">
-            <span className="text-sm text-slate-500 dark:text-slate-400">Open tasks</span>
-            <span className="material-symbols-outlined text-amber-600">check_box</span>
-          </div>
-          <span className="text-2xl font-semibold tabular-nums">—</span>
-        </article>
-      </section>
+    <div className="flex-1 flex flex-col min-w-0">
+      <main className="flex-1 p-gutter-lg pb-24 flex flex-col gap-gutter-lg max-w-[1440px] w-full mx-auto">
+        {/* KPI Summary Strip */}
+        <section aria-label="Pipeline metrics" className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-gutter-md items-stretch">
+          <article className="h-full p-gutter-md rounded-lg bg-light-surface-container-lowest dark:bg-dark-surface-container-high border border-light-outline-variant dark:border-dark-outline-variant shadow-[0_1px_3px_rgba(17,19,27,0.06),0_1px_2px_rgba(17,19,27,0.04)] flex flex-col justify-between gap-gutter-sm">
+            <div className="flex items-center justify-between gap-gutter-sm">
+              <span className="font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant">Total pipeline</span>
+              <span className="material-symbols-outlined text-[18px] text-light-primary dark:text-dark-primary" aria-hidden="true">account_balance_wallet</span>
+            </div>
+            <div className="flex items-center justify-between gap-gutter-sm min-w-0">
+              <span className="font-headline text-headline-md text-light-on-surface dark:text-dark-on-surface tabular-nums">{formatCurrency(String(totalPipeline))}</span>
+            </div>
+          </article>
+          <article className="h-full p-gutter-md rounded-lg bg-light-surface-container-lowest dark:bg-dark-surface-container-high border border-light-outline-variant dark:border-dark-outline-variant shadow-[0_1px_3px_rgba(17,19,27,0.06),0_1px_2px_rgba(17,19,27,0.04)] flex flex-col justify-between gap-gutter-sm">
+            <div className="flex items-center justify-between gap-gutter-sm">
+              <span className="font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant">Deals</span>
+              <span className="material-symbols-outlined text-[18px] text-light-primary dark:text-dark-primary" aria-hidden="true">handshake</span>
+            </div>
+            <div className="flex items-center justify-between gap-gutter-sm min-w-0">
+              <span className="font-headline text-headline-md text-light-on-surface dark:text-dark-on-surface tabular-nums">{filtered.length}</span>
+            </div>
+          </article>
+          <article className="h-full p-gutter-md rounded-lg bg-light-surface-container-lowest dark:bg-dark-surface-container-high border border-light-outline-variant dark:border-dark-outline-variant shadow-[0_1px_3px_rgba(17,19,27,0.06),0_1px_2px_rgba(17,19,27,0.04)] flex flex-col justify-between gap-gutter-sm">
+            <div className="flex items-center justify-between gap-gutter-sm">
+              <span className="font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant">Closing this month</span>
+              <span className="material-symbols-outlined text-[18px] text-light-warning dark:text-dark-warning" aria-hidden="true">event</span>
+            </div>
+            <div className="flex items-center justify-between gap-gutter-sm min-w-0">
+              <span className="font-headline text-headline-md text-light-on-surface dark:text-dark-on-surface tabular-nums">
+                {filtered.filter((d) => d.expected_close_date && new Date(d.expected_close_date) <= new Date(new Date().getFullYear(), new Date().getMonth() + 1, 0)).length} deals
+              </span>
+            </div>
+          </article>
+          <article className="h-full p-gutter-md rounded-lg bg-light-surface-container-lowest dark:bg-dark-surface-container-high border border-light-outline-variant dark:border-dark-outline-variant shadow-[0_1px_3px_rgba(17,19,27,0.06),0_1px_2px_rgba(17,19,27,0.04)] flex flex-col justify-between gap-gutter-sm">
+            <div className="flex items-center justify-between gap-gutter-sm">
+              <span className="font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant">Win rate</span>
+              <span className="material-symbols-outlined text-[18px] text-light-success dark:text-dark-success" aria-hidden="true">verified</span>
+            </div>
+            <div className="flex items-center justify-between gap-gutter-sm min-w-0">
+              <span className="font-headline text-headline-md text-light-on-surface dark:text-dark-on-surface tabular-nums">
+                {filtered.length ? Math.round((filtered.filter((d) => d.stage === "won").length / filtered.length) * 1000) / 10 : 0}%
+              </span>
+            </div>
+          </article>
+        </section>
 
-      {/* Toolbar */}
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex items-center gap-2">
-          <input
-            type="search"
-            placeholder="Search deals or accounts..."
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            className="h-9 w-64 pl-3 pr-3 rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/20"
-          />
+        {/* Toolbar */}
+        <div className="flex flex-wrap items-center justify-between gap-gutter-md">
+          <div role="tablist" aria-label="Pipeline views" className="inline-flex items-center gap-gutter-xs p-1 rounded bg-light-surface-container dark:bg-dark-surface-container-high">
+            <button role="tab" aria-selected="true" className="inline-flex items-center gap-gutter-xs px-3 py-1.5 rounded-sm bg-light-surface-container-lowest dark:bg-dark-surface-container-highest text-light-on-surface dark:text-dark-on-surface shadow-[0_1px_2px_rgba(17,19,27,0.06)]">
+              <span className="material-symbols-outlined text-[18px] text-brand-blue dark:text-dark-primary" aria-hidden="true">view_kanban</span>
+              <span className="font-label text-label-lg">Board</span>
+            </button>
+          </div>
+          <div className="flex items-center gap-gutter-sm">
+            <input
+              type="search"
+              placeholder="Search deals or accounts..."
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              className="h-9 w-64 pl-3 pr-3 rounded bg-light-surface-container-low dark:bg-dark-surface-container-high border border-light-outline-variant dark:border-dark-outline-variant font-body text-body-md text-light-on-surface dark:text-dark-on-surface placeholder:text-light-on-surface-variant dark:placeholder:text-dark-on-surface-variant focus:outline-none focus:border-brand-blue focus:ring-2 focus:ring-brand-blue/20 transition-colors duration-state-change"
+            />
+            <button
+              onClick={() => setShowCreateForm(true)}
+              className="inline-flex items-center justify-center gap-gutter-xs h-9 px-gutter-md rounded bg-brand-blue text-light-on-primary shadow-[0_1px_2px_rgba(17,19,27,0.08)] hover:bg-light-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-blue focus-visible:ring-offset-2 transition-colors duration-state-change"
+            >
+              <span className="material-symbols-outlined text-[18px]" aria-hidden="true">add</span>
+              <span className="font-label text-label-lg">New deal</span>
+            </button>
+          </div>
         </div>
-        <button
-          onClick={() => setShowCreateForm(true)}
-          className="inline-flex items-center gap-1 h-9 px-4 rounded bg-blue-600 text-white text-sm font-medium hover:bg-blue-700"
-        >
-          <span className="material-symbols-outlined text-[18px]">add</span>
-          New deal
-        </button>
-      </div>
 
-      {error && <div className="rounded-lg bg-red-50 dark:bg-red-900/30 px-3 py-2 text-sm text-red-600">{error}</div>}
+        {error && <div className="rounded-lg bg-light-error-container dark:bg-dark-error-container px-3 py-2 text-sm text-light-on-error-container dark:text-dark-on-error-container">{error}</div>}
 
-      {loading ? (
-        <p className="text-sm text-slate-500">Loading deals…</p>
-      ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 items-start">
-          {stages.map((stage) => {
-            const stageDeals = filtered.filter((d) => d.stage === stage);
-            const stageTotal = stageDeals.reduce((s, d) => s + Number(d.amount), 0);
-            return (
-              <div key={stage} className="flex flex-col gap-2 p-2 rounded-lg bg-slate-50 dark:bg-slate-900/40 border border-slate-200 dark:border-slate-700">
-                <div className="flex items-center justify-between px-1 py-1">
-                  <div className="flex items-center gap-2">
-                    <span className={`w-2 h-2 rounded-full ${STAGE_META[stage].dot}`} />
-                    <h2 className="text-sm font-semibold">{STAGE_META[stage].label}</h2>
+        {loading ? (
+          <p className="text-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Loading deals…</p>
+        ) : (
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-gutter-md items-start">
+            {STAGE_ORDER.map((stage) => {
+              const stageDeals = filtered.filter((d) => d.stage === stage);
+              const stageTotal = stageDeals.reduce((s, d) => s + Number(d.amount), 0);
+              return (
+                <div key={stage} className="flex flex-col gap-gutter-sm p-gutter-sm rounded-lg bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant">
+                  <div className="flex items-center justify-between px-gutter-xs py-1">
+                    <div className="flex items-center gap-gutter-xs">
+                      <span className={`w-2 h-2 rounded-full ${STAGE_DOT[stage]}`} aria-hidden="true"></span>
+                      <h2 className="font-label text-label-lg text-light-on-surface dark:text-dark-on-surface">{STAGE_LABEL[stage]}</h2>
+                    </div>
+                    <span className="font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums">
+                      {stageDeals.length} • {formatCurrency(String(stageTotal))}
+                    </span>
                   </div>
-                  <span className="text-xs text-slate-500 tabular-nums">
-                    {stageDeals.length} • {formatCurrency(String(stageTotal))}
-                  </span>
-                </div>
-                <div className="flex flex-col gap-2">
-                  {stageDeals.map((deal) => (
-                    <article
-                      key={deal.id}
-                      className="p-3 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 shadow-sm hover:border-blue-500/50 transition-colors flex flex-col gap-2"
-                    >
-                      <div className="flex items-start justify-between gap-2">
-                        <div>
-                          <h3 className="text-sm font-semibold">{deal.title}</h3>
-                          <p className="text-xs text-slate-500">{customerName(deal.customer_id)}</p>
+                  <div className="flex flex-col gap-gutter-sm">
+                    {stageDeals.map((deal) => (
+                      <article
+                        key={deal.id}
+                        className="p-gutter-md rounded-lg bg-light-surface-container-lowest dark:bg-dark-surface-container-high border border-light-outline-variant dark:border-dark-outline-variant shadow-[0_1px_3px_rgba(17,19,27,0.06)] hover:border-brand-blue/50 hover:shadow-[0_6px_16px_rgba(17,19,27,0.08)] transition-colors duration-state-change flex flex-col gap-gutter-sm"
+                      >
+                        <div className="flex items-start justify-between gap-gutter-xs">
+                          <div>
+                            <h3 className="font-title text-title-md text-light-on-surface dark:text-dark-on-surface">{deal.title}</h3>
+                            <p className="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">{customerName(deal.customer_id)}</p>
+                          </div>
+                          <span className="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">#{deal.id}</span>
                         </div>
-                        <span className="text-xs text-slate-400 font-mono">#{deal.id}</span>
-                      </div>
-                      <div className="flex items-center justify-between pt-2 border-t border-slate-200 dark:border-slate-700">
-                        <span className="text-sm font-medium tabular-nums">{formatCurrency(deal.amount)}</span>
-                        <div className="flex items-center gap-2">
-                          {deal.expected_close_date && (
-                            <span className="text-xs text-slate-500">{deal.expected_close_date}</span>
-                          )}
-                          <div className="w-6 h-6 rounded-full bg-blue-100 dark:bg-blue-900 text-blue-700 dark:text-blue-300 flex items-center justify-center text-xs font-medium">
-                            {ownerInitials(customerName(deal.customer_id))}
+                        <div className="flex items-center justify-between pt-gutter-xs border-t border-light-outline-variant dark:border-dark-outline-variant">
+                          <span className="font-label text-label-lg text-light-on-surface dark:text-dark-on-surface tabular-nums">{formatCurrency(deal.amount)}</span>
+                          <div className="flex items-center gap-gutter-xs">
+                            {deal.expected_close_date && (
+                              <span className="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">{deal.expected_close_date}</span>
+                            )}
+                            <div role="img" aria-label={customerName(deal.customer_id)} className="w-6 h-6 rounded-full bg-light-primary-container text-light-on-primary-container flex items-center justify-center">
+                              <span className="font-label text-label-md">{ownerInitials(customerName(deal.customer_id))}</span>
+                            </div>
                           </div>
                         </div>
-                      </div>
-                      <div className="flex gap-1 flex-wrap">
-                        {DEAL_STAGES.filter((s) => s.value !== deal.stage).map((s) => (
+                        <div className="flex gap-1 flex-wrap">
+                          {DEAL_STAGES.filter((s) => s.value !== deal.stage).map((s) => (
+                            <button
+                              key={s.value}
+                              onClick={() => moveStage(deal, s.value)}
+                              className="text-[10px] px-2 py-0.5 rounded border border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container dark:hover:bg-dark-surface-container-high"
+                            >
+                              → {s.label}
+                            </button>
+                          ))}
                           <button
-                            key={s.value}
-                            onClick={() => moveStage(deal, s.value as DealStage)}
-                            className="text-[10px] px-2 py-0.5 rounded border border-slate-200 dark:border-slate-700 text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-700"
+                            onClick={() => setEditingDeal(deal)}
+                            className="text-[10px] px-2 py-0.5 rounded border border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container dark:hover:bg-dark-surface-container-high"
                           >
-                            → {STAGE_META[s.value as DealStage].label}
+                            Edit
                           </button>
-                        ))}
-                        <button
-                          onClick={() => setEditingDeal(deal)}
-                          className="text-[10px] px-2 py-0.5 rounded border border-slate-200 dark:border-slate-700 text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-700"
-                        >
-                          Edit
-                        </button>
-                        <button
-                          onClick={() => handleDelete(deal.id)}
-                          className="text-[10px] px-2 py-0.5 rounded border border-red-200 dark:border-red-900 text-red-500 hover:bg-red-50 dark:hover:bg-red-900/30"
-                        >
-                          Delete
-                        </button>
+                          <button
+                            onClick={() => handleDelete(deal.id)}
+                            className="text-[10px] px-2 py-0.5 rounded border border-light-error-container dark:border-dark-error-container text-light-error dark:text-dark-error hover:bg-light-error-container dark:hover:bg-dark-error-container"
+                          >
+                            Delete
+                          </button>
+                        </div>
+                      </article>
+                    ))}
+                    {stageDeals.length === 0 && (
+                      <div className="text-xs text-light-on-surface-variant dark:text-dark-on-surface-variant text-center py-6 border border-dashed border-light-outline-variant dark:border-dark-outline-variant rounded-lg">
+                        No deals
                       </div>
-                    </article>
-                  ))}
-                  {stageDeals.length === 0 && (
-                    <div className="text-xs text-slate-400 text-center py-6 border border-dashed border-slate-200 dark:border-slate-700 rounded-lg">
-                      No deals
-                    </div>
-                  )}
+                    )}
+                  </div>
                 </div>
-              </div>
-            );
-          })}
-        </div>
-      )}
-
-      {showCreateForm && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40">
-          <div className="w-full max-w-md p-6 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 shadow-xl">
-            <h2 className="text-lg font-semibold mb-4">Create deal</h2>
-            <DealForm
-              customers={customers}
-              submitLabel="Create deal"
-              onSubmit={handleCreate}
-              onCancel={() => setShowCreateForm(false)}
-            />
+              );
+            })}
           </div>
-        </div>
-      )}
+        )}
 
-      {editingDeal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40">
-          <div className="w-full max-w-md p-6 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 shadow-xl">
-            <h2 className="text-lg font-semibold mb-4">Edit deal</h2>
-            <DealForm
-              customers={customers}
-              initialDeal={editingDeal}
-              submitLabel="Save changes"
-              onSubmit={(p) => handleUpdate(editingDeal.id, p)}
-              onCancel={() => setEditingDeal(null)}
-            />
+        {lostDeals.length > 0 && (
+          <section className="mt-2">
+            <h2 className="font-label text-label-lg text-light-on-surface dark:text-dark-on-surface mb-2">Lost</h2>
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-gutter-md">
+              {lostDeals.map((deal) => (
+                <article key={deal.id} className="p-gutter-md rounded-lg bg-light-surface-container-lowest dark:bg-dark-surface-container-high border border-light-outline-variant dark:border-dark-outline-variant shadow-[0_1px_3px_rgba(17,19,27,0.06)] flex flex-col gap-gutter-sm opacity-60">
+                  <h3 className="font-title text-title-md text-light-on-surface dark:text-dark-on-surface">{deal.title}</h3>
+                  <p className="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">{customerName(deal.customer_id)}</p>
+                  <span className="font-label text-label-lg text-light-on-surface dark:text-dark-on-surface tabular-nums">{formatCurrency(deal.amount)}</span>
+                </article>
+              ))}
+            </div>
+          </section>
+        )}
+
+        {showCreateForm && (
+          <div className="fixed inset-0 z-50 flex items-center justify-center bg-light-scrim/40 dark:bg-dark-scrim/40">
+            <div className="w-full max-w-md p-6 rounded-lg bg-light-surface-container-lowest dark:bg-dark-surface-container-high text-light-on-surface dark:text-dark-on-surface border border-light-outline-variant dark:border-dark-outline-variant shadow-[0_20px_40px_-8px_rgba(17,19,27,0.20)]">
+              <h2 className="font-headline text-title-lg text-light-on-surface dark:text-dark-on-surface mb-4">Create deal</h2>
+              <DealForm customers={customers} submitLabel="Save deal" onSubmit={handleCreate} onCancel={() => setShowCreateForm(false)} />
+            </div>
           </div>
-        </div>
-      )}
+        )}
+
+        {editingDeal && (
+          <div className="fixed inset-0 z-50 flex items-center justify-center bg-light-scrim/40 dark:bg-dark-scrim/40">
+            <div className="w-full max-w-md p-6 rounded-lg bg-light-surface-container-lowest dark:bg-dark-surface-container-high text-light-on-surface dark:text-dark-on-surface border border-light-outline-variant dark:border-dark-outline-variant shadow-[0_20px_40px_-8px_rgba(17,19,27,0.20)]">
+              <h2 className="font-headline text-title-lg text-light-on-surface dark:text-dark-on-surface mb-4">Edit deal</h2>
+              <DealForm customers={customers} initialDeal={editingDeal} submitLabel="Save changes" onSubmit={(p) => handleUpdate(editingDeal.id, p)} onCancel={() => setEditingDeal(null)} />
+            </div>
+          </div>
+        )}
+      </main>
     </div>
   );
 }
