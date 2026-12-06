@@ -42,13 +42,13 @@ export function CommandPalette() {
 
   return (
     <div className="fixed inset-0 z-50 flex items-start justify-center bg-black/40 p-4 pt-24">
-      <div className="w-full max-w-md rounded-lg bg-white shadow-xl">
+      <div className="w-full max-w-md rounded-lg bg-white dark:bg-slate-900 shadow-xl">
         <input
           autoFocus
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           placeholder="Type a command..."
-          className="w-full border-b border-slate-200 px-4 py-3 text-sm outline-none"
+          className="w-full border-b border-slate-200 dark:border-slate-700 px-4 py-3 text-sm outline-none"
         />
         <ul className="max-h-72 overflow-y-auto p-2">
           {filtered.map((c) => (

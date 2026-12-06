@@ -38,10 +38,10 @@ export default function ViewsPage() {
       {error && <p className="text-sm text-red-600">{error}</p>}
       <ul className="space-y-2">
         {items.map((v) => (
-          <li key={v.id} className="flex items-center justify-between rounded-lg border border-slate-200 bg-white p-3">
+          <li key={v.id} className="flex items-center justify-between rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 p-3">
             <div>
               <div className="font-medium">{v.name}</div>
-              <div className="text-xs text-slate-500">
+              <div className="text-xs text-slate-500 dark:text-slate-400">
                 {v.entity_type} · {v.sort ?? "default sort"}
               </div>
             </div>

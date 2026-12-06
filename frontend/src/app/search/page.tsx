@@ -49,12 +49,12 @@ function SearchContent() {
     <div className="space-y-6">
       <h1 className="text-2xl font-semibold tracking-tight">Search</h1>
       {q.trim() ? (
-        <p className="text-sm text-slate-500">Results for &ldquo;{q}&rdquo;</p>
+        <p className="text-sm text-slate-500 dark:text-slate-400">Results for &ldquo;{q}&rdquo;</p>
       ) : (
-        <p className="text-sm text-slate-500">Enter a query in the search bar.</p>
+        <p className="text-sm text-slate-500 dark:text-slate-400">Enter a query in the search bar.</p>
       )}
 
-      {loading && <p className="text-sm text-slate-500">Searching...</p>}
+      {loading && <p className="text-sm text-slate-500 dark:text-slate-400">Searching...</p>}
       {error && <p className="text-sm text-red-600">{error}</p>}
 
       {results && fetchedQuery === q && (
@@ -69,10 +69,10 @@ function SearchContent() {
                   <li key={c.id}>
                     <Link
                       href={`/customers/${c.id}`}
-                      className="block rounded-lg border border-slate-200 bg-white p-3 hover:border-blue-300"
+                      className="block rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 p-3 hover:border-blue-300"
                     >
                       <div className="font-medium">{c.name}</div>
-                      <div className="text-xs text-slate-500">
+                      <div className="text-xs text-slate-500 dark:text-slate-400">
                         {c.email}
                         {c.company ? ` - ${c.company}` : ""}
                       </div>
@@ -93,10 +93,10 @@ function SearchContent() {
                   <li key={d.id}>
                     <Link
                       href={`/deals`}
-                      className="block rounded-lg border border-slate-200 bg-white p-3 hover:border-blue-300"
+                      className="block rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 p-3 hover:border-blue-300"
                     >
                       <div className="font-medium">{d.title}</div>
-                      <div className="text-xs text-slate-500">
+                      <div className="text-xs text-slate-500 dark:text-slate-400">
                         {d.customer?.name ?? "—"} - {d.stage}
                       </div>
                     </Link>
@@ -114,9 +114,9 @@ function SearchContent() {
               <ul className="space-y-2">
                 {results.tasks.map((t) => (
                   <li key={t.id}>
-                    <div className="rounded-lg border border-slate-200 bg-white p-3">
+                    <div className="rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 p-3">
                       <div className="font-medium">{t.title}</div>
-                      <div className="text-xs text-slate-500">
+                      <div className="text-xs text-slate-500 dark:text-slate-400">
                         {t.status}
                         {t.customer ? ` - ${t.customer.name}` : ""}
                       </div>
@@ -134,7 +134,7 @@ function SearchContent() {
 
 export default function SearchPage() {
   return (
-    <Suspense fallback={<p className="text-sm text-slate-500">Loading search...</p>}>
+    <Suspense fallback={<p className="text-sm text-slate-500 dark:text-slate-400">Loading search...</p>}>
       <SearchContent />
     </Suspense>
   );

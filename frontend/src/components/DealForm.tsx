@@ -79,7 +79,7 @@ export function DealForm({
         <div className={fixedCustomerId ? "sm:col-span-2" : ""}>
           <label
             htmlFor="deal-title"
-            className="mb-1 block text-sm font-medium text-slate-700"
+            className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-300"
           >
             Deal Title <span className="text-red-500">*</span>
           </label>
@@ -91,7 +91,7 @@ export function DealForm({
             value={title}
             onChange={(e) => setTitle(e.target.value)}
             placeholder="Annual SaaS Subscription"
-            className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 shadow-xs focus:border-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-600/20"
+            className="w-full rounded-lg border border-slate-300 bg-white dark:bg-slate-900 px-3 py-2 text-sm text-slate-900 dark:text-slate-100 shadow-xs focus:border-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-600/20"
           />
         </div>
 
@@ -99,7 +99,7 @@ export function DealForm({
           <div>
             <label
               htmlFor="deal-customer"
-              className="mb-1 block text-sm font-medium text-slate-700"
+              className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-300"
             >
               Customer <span className="text-red-500">*</span>
             </label>
@@ -108,7 +108,7 @@ export function DealForm({
               required
               value={customerId}
               onChange={(e) => setCustomerId(Number(e.target.value))}
-              className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 shadow-xs focus:border-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-600/20"
+              className="w-full rounded-lg border border-slate-300 bg-white dark:bg-slate-900 px-3 py-2 text-sm text-slate-900 dark:text-slate-100 shadow-xs focus:border-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-600/20"
             >
               {customers.length === 0 ? (
                 <option value={0}>No customers available</option>
@@ -127,7 +127,7 @@ export function DealForm({
         <div>
           <label
             htmlFor="deal-amount"
-            className="mb-1 block text-sm font-medium text-slate-700"
+            className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-300"
           >
             Value (USD) <span className="text-red-500">*</span>
           </label>
@@ -140,14 +140,14 @@ export function DealForm({
             value={amount}
             onChange={(e) => setAmount(e.target.value)}
             placeholder="5000.00"
-            className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 shadow-xs focus:border-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-600/20"
+            className="w-full rounded-lg border border-slate-300 bg-white dark:bg-slate-900 px-3 py-2 text-sm text-slate-900 dark:text-slate-100 shadow-xs focus:border-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-600/20"
           />
         </div>
 
         <div>
           <label
             htmlFor="deal-stage"
-            className="mb-1 block text-sm font-medium text-slate-700"
+            className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-300"
           >
             Stage
           </label>
@@ -155,7 +155,7 @@ export function DealForm({
             id="deal-stage"
             value={stage}
             onChange={(e) => setStage(e.target.value as DealStage)}
-            className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 shadow-xs focus:border-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-600/20"
+            className="w-full rounded-lg border border-slate-300 bg-white dark:bg-slate-900 px-3 py-2 text-sm text-slate-900 dark:text-slate-100 shadow-xs focus:border-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-600/20"
           >
             {DEAL_STAGES.map((item) => (
               <option key={item.value} value={item.value}>
@@ -168,7 +168,7 @@ export function DealForm({
         <div>
           <label
             htmlFor="deal-close-date"
-            className="mb-1 block text-sm font-medium text-slate-700"
+            className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-300"
           >
             Expected Close Date
           </label>
@@ -177,7 +177,7 @@ export function DealForm({
             type="date"
             value={expectedCloseDate}
             onChange={(e) => setExpectedCloseDate(e.target.value)}
-            className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 shadow-xs focus:border-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-600/20"
+            className="w-full rounded-lg border border-slate-300 bg-white dark:bg-slate-900 px-3 py-2 text-sm text-slate-900 dark:text-slate-100 shadow-xs focus:border-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-600/20"
           />
         </div>
       </div>
@@ -185,7 +185,7 @@ export function DealForm({
       <div>
         <label
           htmlFor="deal-notes"
-          className="mb-1 block text-sm font-medium text-slate-700"
+          className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-300"
         >
           Notes
         </label>
@@ -196,7 +196,7 @@ export function DealForm({
           value={notes}
           onChange={(e) => setNotes(e.target.value)}
           placeholder="Scope, key stakeholders, or blockers..."
-          className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 shadow-xs focus:border-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-600/20"
+          className="w-full rounded-lg border border-slate-300 bg-white dark:bg-slate-900 px-3 py-2 text-sm text-slate-900 dark:text-slate-100 shadow-xs focus:border-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-600/20"
         />
       </div>
 
@@ -206,7 +206,7 @@ export function DealForm({
             type="button"
             onClick={onCancel}
             disabled={submitting}
-            className="rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50 disabled:opacity-50"
+            className="rounded-lg border border-slate-300 bg-white dark:bg-slate-900 px-4 py-2 text-sm font-medium text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:bg-slate-800 disabled:opacity-50"
           >
             Cancel
           </button>

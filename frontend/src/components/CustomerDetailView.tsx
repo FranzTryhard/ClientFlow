@@ -31,11 +31,11 @@ import type { Interaction, InteractionType } from "@/types/interaction";
 const STATUS_BADGE: Record<CustomerStatus, string> = {
   lead: "bg-amber-50 text-amber-700 ring-amber-600/20",
   active: "bg-emerald-50 text-emerald-700 ring-emerald-600/20",
-  inactive: "bg-slate-100 text-slate-600 ring-slate-500/20",
+  inactive: "bg-slate-100 text-slate-600 dark:text-slate-400 ring-slate-500/20",
 };
 
 const INTERACTION_BADGE: Record<InteractionType, string> = {
-  note: "bg-slate-100 text-slate-700 ring-slate-500/20",
+  note: "bg-slate-100 text-slate-700 dark:text-slate-300 ring-slate-500/20",
   call: "bg-blue-50 text-blue-700 ring-blue-600/20",
   email: "bg-violet-50 text-violet-700 ring-violet-600/20",
   meeting: "bg-emerald-50 text-emerald-700 ring-emerald-600/20",
@@ -224,7 +224,7 @@ export function CustomerDetailView({ customerId }: { customerId: number }) {
 
   if (loading && !customer) {
     return (
-      <div className="rounded-xl border border-slate-200 bg-white p-8 text-center text-sm text-slate-500">
+      <div className="rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 p-8 text-center text-sm text-slate-500 dark:text-slate-400">
         Loading customer profile...
       </div>
     );
@@ -235,7 +235,7 @@ export function CustomerDetailView({ customerId }: { customerId: number }) {
       <div className="space-y-4">
         <Link
           href="/customers"
-          className="inline-block text-sm font-medium text-slate-600 hover:text-slate-900"
+          className="inline-block text-sm font-medium text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:text-slate-100"
         >
           ← Back to Customers
         </Link>
@@ -256,7 +256,7 @@ export function CustomerDetailView({ customerId }: { customerId: number }) {
       <div className="flex items-center justify-between">
         <Link
           href="/customers"
-          className="text-sm font-medium text-slate-600 hover:text-slate-900"
+          className="text-sm font-medium text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:text-slate-100"
         >
           ← Back to Customers
         </Link>
@@ -265,7 +265,7 @@ export function CustomerDetailView({ customerId }: { customerId: number }) {
           <button
             type="button"
             onClick={() => setEditing((prev) => !prev)}
-            className="rounded-lg border border-slate-300 bg-white px-3.5 py-1.5 text-sm font-medium text-slate-700 hover:bg-slate-50"
+            className="rounded-lg border border-slate-300 bg-white dark:bg-slate-900 px-3.5 py-1.5 text-sm font-medium text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:bg-slate-800"
           >
             {editing ? "Close Edit" : "Edit Profile"}
           </button>
@@ -289,8 +289,8 @@ export function CustomerDetailView({ customerId }: { customerId: number }) {
       )}
 
       {editing ? (
-        <section className="rounded-xl border border-blue-200 bg-white p-6 shadow-xs">
-          <h2 className="mb-4 text-lg font-medium text-slate-900">
+        <section className="rounded-xl border border-blue-200 bg-white dark:bg-slate-900 p-6 shadow-xs">
+          <h2 className="mb-4 text-lg font-medium text-slate-900 dark:text-slate-100">
             Edit Customer Profile
           </h2>
           <CustomerForm
@@ -302,11 +302,11 @@ export function CustomerDetailView({ customerId }: { customerId: number }) {
           />
         </section>
       ) : (
-        <section className="rounded-xl border border-slate-200 bg-white p-6 shadow-xs">
+        <section className="rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 p-6 shadow-xs">
           <div className="flex flex-wrap items-start justify-between gap-4">
             <div>
               <div className="flex items-center gap-3">
-                <h1 className="text-2xl font-semibold tracking-tight text-slate-900">
+                <h1 className="text-2xl font-semibold tracking-tight text-slate-900 dark:text-slate-100">
                   {customer.name}
                 </h1>
                 <span
@@ -315,10 +315,10 @@ export function CustomerDetailView({ customerId }: { customerId: number }) {
                   {customer.status}
                 </span>
               </div>
-              <p className="mt-1 text-sm text-slate-600">{customer.email}</p>
+              <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">{customer.email}</p>
             </div>
 
-            <div className="text-right text-xs text-slate-500">
+            <div className="text-right text-xs text-slate-500 dark:text-slate-400">
               <div>Created {formatDateTime(customer.created_at)}</div>
               <div>Updated {formatDateTime(customer.updated_at)}</div>
             </div>
@@ -326,39 +326,39 @@ export function CustomerDetailView({ customerId }: { customerId: number }) {
 
           <dl className="mt-6 grid gap-4 border-t border-slate-100 pt-4 text-sm sm:grid-cols-3">
             <div>
-              <dt className="text-xs font-medium uppercase tracking-wide text-slate-500">
+              <dt className="text-xs font-medium uppercase tracking-wide text-slate-500 dark:text-slate-400">
                 Company
               </dt>
-              <dd className="mt-1 text-slate-900">{customer.company ?? "—"}</dd>
+              <dd className="mt-1 text-slate-900 dark:text-slate-100">{customer.company ?? "—"}</dd>
             </div>
             <div>
-              <dt className="text-xs font-medium uppercase tracking-wide text-slate-500">
+              <dt className="text-xs font-medium uppercase tracking-wide text-slate-500 dark:text-slate-400">
                 Phone
               </dt>
-              <dd className="mt-1 text-slate-900">{customer.phone ?? "—"}</dd>
+              <dd className="mt-1 text-slate-900 dark:text-slate-100">{customer.phone ?? "—"}</dd>
             </div>
             <div>
-              <dt className="text-xs font-medium uppercase tracking-wide text-slate-500">
+              <dt className="text-xs font-medium uppercase tracking-wide text-slate-500 dark:text-slate-400">
                 Notes
               </dt>
-              <dd className="mt-1 text-slate-900">{customer.notes ?? "—"}</dd>
+              <dd className="mt-1 text-slate-900 dark:text-slate-100">{customer.notes ?? "—"}</dd>
             </div>
           </dl>
         </section>
       )}
 
-      <section className="rounded-xl border border-slate-200 bg-white p-6 shadow-xs">
+      <section className="rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 p-6 shadow-xs">
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-4">
           <div>
-            <h2 className="text-base font-semibold text-slate-900">Deals</h2>
-            <p className="text-xs text-slate-500">
+            <h2 className="text-base font-semibold text-slate-900 dark:text-slate-100">Deals</h2>
+            <p className="text-xs text-slate-500 dark:text-slate-400">
               {deals.length} linked {deals.length === 1 ? "deal" : "deals"}
             </p>
           </div>
           <div className="flex items-center gap-2">
             <Link
               href="/deals"
-              className="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50"
+              className="rounded-lg border border-slate-300 bg-white dark:bg-slate-900 px-3 py-1.5 text-xs font-medium text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:bg-slate-800"
             >
               View Pipeline
             </Link>
@@ -373,7 +373,7 @@ export function CustomerDetailView({ customerId }: { customerId: number }) {
         </div>
 
         {showDealForm && (
-          <div className="mt-4 rounded-lg border border-slate-200 bg-slate-50 p-4">
+          <div className="mt-4 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 p-4">
             <DealForm
               fixedCustomerId={customerId}
               submitLabel="Create Deal"
@@ -384,7 +384,7 @@ export function CustomerDetailView({ customerId }: { customerId: number }) {
         )}
 
         {deals.length === 0 ? (
-          <p className="mt-4 text-sm text-slate-500">
+          <p className="mt-4 text-sm text-slate-500 dark:text-slate-400">
             No deals linked to this customer yet.
           </p>
         ) : (
@@ -392,18 +392,18 @@ export function CustomerDetailView({ customerId }: { customerId: number }) {
             {deals.map((deal) => (
               <div
                 key={deal.id}
-                className="flex flex-col justify-between rounded-lg border border-slate-200 p-4"
+                className="flex flex-col justify-between rounded-lg border border-slate-200 dark:border-slate-700 p-4"
               >
                 <div className="flex items-start justify-between gap-3">
                   <div>
-                    <div className="font-medium text-slate-900">
+                    <div className="font-medium text-slate-900 dark:text-slate-100">
                       {deal.title}
                     </div>
-                    <div className="mt-0.5 text-sm font-semibold text-slate-700">
+                    <div className="mt-0.5 text-sm font-semibold text-slate-700 dark:text-slate-300">
                       {formatCurrency(deal.amount)}
                     </div>
                     {deal.expected_close_date && (
-                      <div className="mt-1 text-xs text-slate-500">
+                      <div className="mt-1 text-xs text-slate-500 dark:text-slate-400">
                         Expected close: {deal.expected_close_date}
                       </div>
                     )}
@@ -418,7 +418,7 @@ export function CustomerDetailView({ customerId }: { customerId: number }) {
                 </div>
 
                 <div className="mt-3 flex items-center justify-between border-t border-slate-100 pt-2.5">
-                  <span className="text-xs text-slate-500">Stage</span>
+                  <span className="text-xs text-slate-500 dark:text-slate-400">Stage</span>
                   <select
                     aria-label={`Stage for ${deal.title}`}
                     value={deal.stage}
@@ -428,7 +428,7 @@ export function CustomerDetailView({ customerId }: { customerId: number }) {
                         e.target.value as DealStage,
                       )
                     }
-                    className="rounded-md border border-slate-300 bg-white px-2 py-1 text-xs text-slate-700 focus:border-blue-600 focus:outline-none"
+                    className="rounded-md border border-slate-300 bg-white dark:bg-slate-900 px-2 py-1 text-xs text-slate-700 dark:text-slate-300 focus:border-blue-600 focus:outline-none"
                   >
                     {DEAL_STAGES.map((opt) => (
                       <option key={opt.value} value={opt.value}>
@@ -444,11 +444,11 @@ export function CustomerDetailView({ customerId }: { customerId: number }) {
       </section>
 
       <div className="grid gap-6 lg:grid-cols-5">
-        <section className="rounded-xl border border-slate-200 bg-white p-6 shadow-xs lg:col-span-2">
-          <h2 className="text-base font-semibold text-slate-900">
+        <section className="rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 p-6 shadow-xs lg:col-span-2">
+          <h2 className="text-base font-semibold text-slate-900 dark:text-slate-100">
             Log Interaction
           </h2>
-          <p className="mt-1 text-xs text-slate-500">
+          <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
             Record a call, email, meeting, or note linked to this customer.
           </p>
 
@@ -465,7 +465,7 @@ export function CustomerDetailView({ customerId }: { customerId: number }) {
             <div>
               <label
                 htmlFor="interaction-type"
-                className="mb-1 block text-sm font-medium text-slate-700"
+                className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-300"
               >
                 Type
               </label>
@@ -475,7 +475,7 @@ export function CustomerDetailView({ customerId }: { customerId: number }) {
                 onChange={(e) =>
                   setInteractionType(e.target.value as InteractionType)
                 }
-                className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-600/20"
+                className="w-full rounded-lg border border-slate-300 bg-white dark:bg-slate-900 px-3 py-2 text-sm text-slate-900 dark:text-slate-100 focus:border-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-600/20"
               >
                 <option value="note">Note</option>
                 <option value="call">Call</option>
@@ -487,7 +487,7 @@ export function CustomerDetailView({ customerId }: { customerId: number }) {
             <div>
               <label
                 htmlFor="interaction-summary"
-                className="mb-1 block text-sm font-medium text-slate-700"
+                className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-300"
               >
                 Summary <span className="text-red-500">*</span>
               </label>
@@ -499,14 +499,14 @@ export function CustomerDetailView({ customerId }: { customerId: number }) {
                 value={summary}
                 onChange={(e) => setSummary(e.target.value)}
                 placeholder="Intro call about Q1 rollout"
-                className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-600/20"
+                className="w-full rounded-lg border border-slate-300 bg-white dark:bg-slate-900 px-3 py-2 text-sm text-slate-900 dark:text-slate-100 focus:border-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-600/20"
               />
             </div>
 
             <div>
               <label
                 htmlFor="interaction-occurred-at"
-                className="mb-1 block text-sm font-medium text-slate-700"
+                className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-300"
               >
                 Date & Time (optional)
               </label>
@@ -515,14 +515,14 @@ export function CustomerDetailView({ customerId }: { customerId: number }) {
                 type="datetime-local"
                 value={occurredAt}
                 onChange={(e) => setOccurredAt(e.target.value)}
-                className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-600/20"
+                className="w-full rounded-lg border border-slate-300 bg-white dark:bg-slate-900 px-3 py-2 text-sm text-slate-900 dark:text-slate-100 focus:border-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-600/20"
               />
             </div>
 
             <div>
               <label
                 htmlFor="interaction-details"
-                className="mb-1 block text-sm font-medium text-slate-700"
+                className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-300"
               >
                 Details
               </label>
@@ -533,7 +533,7 @@ export function CustomerDetailView({ customerId }: { customerId: number }) {
                 value={details}
                 onChange={(e) => setDetails(e.target.value)}
                 placeholder="Key takeaways, commitments, or follow-up items..."
-                className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-600/20"
+                className="w-full rounded-lg border border-slate-300 bg-white dark:bg-slate-900 px-3 py-2 text-sm text-slate-900 dark:text-slate-100 focus:border-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-600/20"
               />
             </div>
 
@@ -547,13 +547,13 @@ export function CustomerDetailView({ customerId }: { customerId: number }) {
           </form>
         </section>
 
-        <section className="rounded-xl border border-slate-200 bg-white p-6 shadow-xs lg:col-span-3">
+        <section className="rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 p-6 shadow-xs lg:col-span-3">
           <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-4">
             <div>
-              <h2 className="text-base font-semibold text-slate-900">
+              <h2 className="text-base font-semibold text-slate-900 dark:text-slate-100">
                 Activity Timeline
               </h2>
-              <p className="text-xs text-slate-500">
+              <p className="text-xs text-slate-500 dark:text-slate-400">
                 {totalInteractions} logged{" "}
                 {totalInteractions === 1 ? "interaction" : "interactions"}
               </p>
@@ -570,7 +570,7 @@ export function CustomerDetailView({ customerId }: { customerId: number }) {
                     className={`rounded-lg px-2.5 py-1 text-xs font-medium transition ${
                       active
                         ? "bg-slate-900 text-white"
-                        : "bg-slate-100 text-slate-700 hover:bg-slate-200"
+                        : "bg-slate-100 text-slate-700 dark:text-slate-300 hover:bg-slate-200"
                     }`}
                   >
                     {tab.label}
@@ -581,7 +581,7 @@ export function CustomerDetailView({ customerId }: { customerId: number }) {
           </div>
 
           {interactions.length === 0 ? (
-            <div className="py-10 text-center text-sm text-slate-500">
+            <div className="py-10 text-center text-sm text-slate-500 dark:text-slate-400">
               No interactions logged yet. Use the form on the left to add one.
             </div>
           ) : (
@@ -589,7 +589,7 @@ export function CustomerDetailView({ customerId }: { customerId: number }) {
               {interactions.map((item) => (
                 <li
                   key={item.id}
-                  className="rounded-lg border border-slate-200 p-4"
+                  className="rounded-lg border border-slate-200 dark:border-slate-700 p-4"
                 >
                   <div className="flex items-start justify-between gap-3">
                     <div className="space-y-1">
@@ -599,11 +599,11 @@ export function CustomerDetailView({ customerId }: { customerId: number }) {
                         >
                           {item.interaction_type}
                         </span>
-                        <span className="text-sm font-medium text-slate-900">
+                        <span className="text-sm font-medium text-slate-900 dark:text-slate-100">
                           {item.summary}
                         </span>
                       </div>
-                      <div className="text-xs text-slate-500">
+                      <div className="text-xs text-slate-500 dark:text-slate-400">
                         {item.occurred_at ? formatDateTime(item.occurred_at) : "—"}
                       </div>
                     </div>
@@ -618,7 +618,7 @@ export function CustomerDetailView({ customerId }: { customerId: number }) {
                   </div>
 
                   {item.details && (
-                    <p className="mt-2 whitespace-pre-wrap text-sm text-slate-700">
+                    <p className="mt-2 whitespace-pre-wrap text-sm text-slate-700 dark:text-slate-300">
                       {item.details}
                     </p>
                   )}

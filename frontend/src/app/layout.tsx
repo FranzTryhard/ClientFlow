@@ -36,12 +36,12 @@ export default function RootLayout({
       lang="en"
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
     >
-      <body className="min-h-full bg-slate-50 font-sans text-slate-900">
-        <header className="border-b border-slate-200 bg-white">
+      <body className="min-h-full bg-slate-50 dark:bg-slate-800 font-sans text-slate-900 dark:text-slate-100">
+        <header className="border-b border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900">
           <div className="mx-auto flex max-w-5xl items-center justify-between px-4 py-3.5 sm:px-6">
             <Link
               href="/"
-              className="flex items-center gap-2 text-base font-semibold tracking-tight text-slate-900"
+              className="flex items-center gap-2 text-base font-semibold tracking-tight text-slate-900 dark:text-slate-100"
             >
               <span className="inline-flex h-7 w-7 items-center justify-center rounded-lg bg-blue-600 text-xs font-bold text-white">
                 CF
@@ -53,41 +53,41 @@ export default function RootLayout({
             <NotificationBell />
             <ThemeToggle />
 
-            <nav className="flex items-center gap-5 text-sm font-medium text-slate-600">
-              <Link href="/" className="hover:text-slate-900">
+            <nav className="flex items-center gap-5 text-sm font-medium text-slate-600 dark:text-slate-400">
+              <Link href="/" className="hover:text-slate-900 dark:text-slate-100">
                 Overview
               </Link>
-              <Link href="/customers" className="hover:text-slate-900">
+              <Link href="/customers" className="hover:text-slate-900 dark:text-slate-100">
                 Customers
               </Link>
-              <Link href="/deals" className="hover:text-slate-900">
+              <Link href="/deals" className="hover:text-slate-900 dark:text-slate-100">
                 Deals
               </Link>
-              <Link href="/tasks" className="hover:text-slate-900">
+              <Link href="/tasks" className="hover:text-slate-900 dark:text-slate-100">
                 Tasks
               </Link>
-              <Link href="/reports" className="hover:text-slate-900">
+              <Link href="/reports" className="hover:text-slate-900 dark:text-slate-100">
                 Reports
               </Link>
-              <Link href="/activities" className="hover:text-slate-900">
+              <Link href="/activities" className="hover:text-slate-900 dark:text-slate-100">
                 Activity
               </Link>
-              <Link href="/attachments" className="hover:text-slate-900">
+              <Link href="/attachments" className="hover:text-slate-900 dark:text-slate-100">
                 Attachments
               </Link>
-              <Link href="/views" className="hover:text-slate-900">
+              <Link href="/views" className="hover:text-slate-900 dark:text-slate-100">
                 Views
               </Link>
-              <Link href="/calendar" className="hover:text-slate-900">
+              <Link href="/calendar" className="hover:text-slate-900 dark:text-slate-100">
                 Calendar
               </Link>
-              <Link href="/emails" className="hover:text-slate-900">
+              <Link href="/emails" className="hover:text-slate-900 dark:text-slate-100">
                 Email
               </Link>
-              <Link href="/import" className="hover:text-slate-900">
+              <Link href="/import" className="hover:text-slate-900 dark:text-slate-100">
                 Import
               </Link>
-              <Link href="/login" className="hover:text-slate-900">
+              <Link href="/login" className="hover:text-slate-900 dark:text-slate-100">
                 Sign in
               </Link>
               <Link

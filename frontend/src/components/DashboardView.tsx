@@ -48,7 +48,7 @@ export function DashboardView() {
   }, []);
 
   if (loading) {
-    return <p className="text-sm text-slate-500">Loading dashboard…</p>;
+    return <p className="text-sm text-slate-500 dark:text-slate-400">Loading dashboard…</p>;
   }
   if (error) {
     return <p className="rounded bg-rose-50 px-3 py-2 text-sm text-rose-700">{error}</p>;
@@ -73,13 +73,13 @@ export function DashboardView() {
           </Link>
           <Link
             href="/deals"
-            className="rounded-lg border border-slate-300 px-3 py-1.5 text-sm font-medium text-slate-700 hover:bg-slate-100"
+            className="rounded-lg border border-slate-300 px-3 py-1.5 text-sm font-medium text-slate-700 dark:text-slate-300 hover:bg-slate-100"
           >
             New Deal
           </Link>
           <Link
             href="/tasks"
-            className="rounded-lg border border-slate-300 px-3 py-1.5 text-sm font-medium text-slate-700 hover:bg-slate-100"
+            className="rounded-lg border border-slate-300 px-3 py-1.5 text-sm font-medium text-slate-700 dark:text-slate-300 hover:bg-slate-100"
           >
             New Task
           </Link>
@@ -100,12 +100,12 @@ export function DashboardView() {
 
       <section className="grid grid-cols-1 gap-6 lg:grid-cols-2">
         {/* Pipeline funnel */}
-        <div className="rounded-lg border border-slate-200 bg-white p-4 shadow-sm">
-          <h2 className="mb-3 text-sm font-semibold text-slate-700">Sales Pipeline</h2>
+        <div className="rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 p-4 shadow-sm">
+          <h2 className="mb-3 text-sm font-semibold text-slate-700 dark:text-slate-300">Sales Pipeline</h2>
           <ul className="space-y-2">
             {Object.entries(data.deals.by_stage).map(([stage, count]) => (
               <li key={stage} className="flex items-center gap-3">
-                <span className="w-24 text-xs font-medium text-slate-600">
+                <span className="w-24 text-xs font-medium text-slate-600 dark:text-slate-400">
                   {STAGE_LABELS[stage] ?? stage}
                 </span>
                 <div className="flex-1 h-5 rounded bg-slate-100 overflow-hidden">
@@ -114,31 +114,31 @@ export function DashboardView() {
                     style={{ width: `${(count / maxStageCount) * 100}%` }}
                   />
                 </div>
-                <span className="w-8 text-right text-xs font-medium text-slate-700">{count}</span>
+                <span className="w-8 text-right text-xs font-medium text-slate-700 dark:text-slate-300">{count}</span>
               </li>
             ))}
           </ul>
-          <p className="mt-3 text-xs text-slate-500">
+          <p className="mt-3 text-xs text-slate-500 dark:text-slate-400">
             {data.deals.open_count} open · {data.deals.won_count} won · {data.deals.lost_count} lost
           </p>
         </div>
 
         {/* Recent deals */}
-        <div className="rounded-lg border border-slate-200 bg-white p-4 shadow-sm">
-          <h2 className="mb-3 text-sm font-semibold text-slate-700">Recent Deals</h2>
+        <div className="rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 p-4 shadow-sm">
+          <h2 className="mb-3 text-sm font-semibold text-slate-700 dark:text-slate-300">Recent Deals</h2>
           {data.recent_deals.length === 0 ? (
-            <p className="text-xs text-slate-500">No deals yet.</p>
+            <p className="text-xs text-slate-500 dark:text-slate-400">No deals yet.</p>
           ) : (
             <ul className="space-y-2">
               {data.recent_deals.map((deal) => (
                 <li key={deal.id} className="flex items-center justify-between text-sm">
                   <div>
-                    <p className="font-medium text-slate-900">{deal.title}</p>
-                    <p className="text-xs text-slate-500">
+                    <p className="font-medium text-slate-900 dark:text-slate-100">{deal.title}</p>
+                    <p className="text-xs text-slate-500 dark:text-slate-400">
                       {deal.customer_name ?? "—"} · {deal.stage}
                     </p>
                   </div>
-                  <span className="text-xs font-medium text-slate-700">
+                  <span className="text-xs font-medium text-slate-700 dark:text-slate-300">
                     ${Number(deal.amount).toLocaleString(undefined, { minimumFractionDigits: 2 })}
                   </span>
                 </li>
@@ -149,20 +149,20 @@ export function DashboardView() {
       </section>
 
       {/* Recent activity */}
-      <section className="rounded-lg border border-slate-200 bg-white p-4 shadow-sm">
-        <h2 className="mb-3 text-sm font-semibold text-slate-700">Recent Activity</h2>
+      <section className="rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 p-4 shadow-sm">
+        <h2 className="mb-3 text-sm font-semibold text-slate-700 dark:text-slate-300">Recent Activity</h2>
         {data.recent_activity.length === 0 ? (
-          <p className="text-xs text-slate-500">No activity yet.</p>
+          <p className="text-xs text-slate-500 dark:text-slate-400">No activity yet.</p>
         ) : (
           <ul className="space-y-2">
             {data.recent_activity.map((item) => (
               <li key={item.id} className="flex items-start gap-3 text-sm">
-                <span className="mt-0.5 rounded bg-slate-100 px-2 py-0.5 text-xs font-medium text-slate-600">
+                <span className="mt-0.5 rounded bg-slate-100 px-2 py-0.5 text-xs font-medium text-slate-600 dark:text-slate-400">
                   {item.interaction_type}
                 </span>
                 <div>
-                  <p className="text-slate-900">{item.summary}</p>
-                  <p className="text-xs text-slate-500">
+                  <p className="text-slate-900 dark:text-slate-100">{item.summary}</p>
+                  <p className="text-xs text-slate-500 dark:text-slate-400">
                     {item.customer_name ?? "—"} · {new Date(item.occurred_at).toLocaleString()}
                   </p>
                 </div>
@@ -185,9 +185,9 @@ function KpiCard({
   accent?: string;
 }) {
   return (
-    <div className="rounded-lg border border-slate-200 bg-white p-4 shadow-sm">
-      <p className="text-xs font-medium text-slate-500">{label}</p>
-      <p className={`mt-1 text-2xl font-semibold ${accent ?? "text-slate-900"}`}>
+    <div className="rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 p-4 shadow-sm">
+      <p className="text-xs font-medium text-slate-500 dark:text-slate-400">{label}</p>
+      <p className={`mt-1 text-2xl font-semibold ${accent ?? "text-slate-900 dark:text-slate-100"}`}>
         {value}
       </p>
     </div>

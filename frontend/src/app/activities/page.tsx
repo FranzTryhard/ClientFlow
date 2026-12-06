@@ -47,7 +47,7 @@ export default function ActivitiesPage() {
         <select
           value={entityType}
           onChange={(e) => setEntityType(e.target.value)}
-          className="rounded-lg border border-slate-200 px-3 py-1 text-sm"
+          className="rounded-lg border border-slate-200 dark:border-slate-700 px-3 py-1 text-sm"
         >
           {ENTITY_TYPES.map((t) => (
             <option key={t} value={t}>
@@ -59,16 +59,16 @@ export default function ActivitiesPage() {
       {error && <p className="text-sm text-red-600">{error}</p>}
       <ul className="space-y-2">
         {items.map((a) => (
-          <li key={a.id} className="flex gap-3 rounded-lg border border-slate-200 bg-white p-3">
+          <li key={a.id} className="flex gap-3 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 p-3">
             <span className="text-lg">{iconFor(a.action)}</span>
             <div className="flex-1">
               <div className="text-sm font-medium">
                 {a.entity_type} #{a.entity_id} — {a.action}
               </div>
-              <div className="text-xs text-slate-500">
+              <div className="text-xs text-slate-500 dark:text-slate-400">
                 {a.actor ?? "system"} · {new Date(a.created_at).toLocaleString()}
               </div>
-              {a.details && <div className="mt-1 text-xs text-slate-600">{a.details}</div>}
+              {a.details && <div className="mt-1 text-xs text-slate-600 dark:text-slate-400">{a.details}</div>}
             </div>
           </li>
         ))}

@@ -112,7 +112,7 @@ export function TasksBoard() {
 
       <form
         onSubmit={handleCreate}
-        className="space-y-3 rounded-lg border border-slate-200 bg-white p-4 shadow-sm"
+        className="space-y-3 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 p-4 shadow-sm"
       >
         <div className="flex flex-col gap-2 sm:flex-row">
           <input
@@ -156,7 +156,7 @@ export function TasksBoard() {
               className={`rounded-full px-3 py-1 text-sm ${
                 filter === option.value
                   ? "bg-slate-900 text-white"
-                  : "bg-slate-100 text-slate-700 hover:bg-slate-200"
+                  : "bg-slate-100 text-slate-700 dark:text-slate-300 hover:bg-slate-200"
               }`}
             >
               {option.label}
@@ -177,9 +177,9 @@ export function TasksBoard() {
       ) : null}
 
       {loading ? (
-        <p className="text-sm text-slate-500">Loading…</p>
+        <p className="text-sm text-slate-500 dark:text-slate-400">Loading…</p>
       ) : tasks.length === 0 ? (
-        <p className="text-sm text-slate-500">No tasks yet.</p>
+        <p className="text-sm text-slate-500 dark:text-slate-400">No tasks yet.</p>
       ) : (
         <ul className="space-y-2">
           {tasks.map((task) => {
@@ -191,7 +191,7 @@ export function TasksBoard() {
             return (
               <li
                 key={task.id}
-                className="flex items-start gap-3 rounded-lg border border-slate-200 bg-white p-3 shadow-sm"
+                className="flex items-start gap-3 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 p-3 shadow-sm"
               >
                 <input
                   type="checkbox"
@@ -204,15 +204,15 @@ export function TasksBoard() {
                     className={`text-sm font-medium ${
                       task.status === "done"
                         ? "text-slate-400 line-through"
-                        : "text-slate-900"
+                        : "text-slate-900 dark:text-slate-100"
                     }`}
                   >
                     {task.title}
                   </p>
                   {task.description ? (
-                    <p className="text-xs text-slate-500">{task.description}</p>
+                    <p className="text-xs text-slate-500 dark:text-slate-400">{task.description}</p>
                   ) : null}
-                  <div className="mt-1 flex flex-wrap gap-2 text-xs text-slate-500">
+                  <div className="mt-1 flex flex-wrap gap-2 text-xs text-slate-500 dark:text-slate-400">
                     {task.due_date ? (
                       <span
                         className={

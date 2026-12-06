@@ -32,7 +32,7 @@ export function NotificationBell() {
     <div className="relative">
       <button
         onClick={() => setOpen((o) => !o)}
-        className="relative rounded-lg border border-slate-200 px-2 py-1 text-sm"
+        className="relative rounded-lg border border-slate-200 dark:border-slate-700 px-2 py-1 text-sm"
         aria-label="Notifications"
       >
         🔔
@@ -43,7 +43,7 @@ export function NotificationBell() {
         )}
       </button>
       {open && (
-        <div className="absolute right-0 z-10 mt-2 w-72 rounded-lg border border-slate-200 bg-white p-2 shadow-lg">
+        <div className="absolute right-0 z-10 mt-2 w-72 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 p-2 shadow-lg">
           {items.length === 0 ? (
             <p className="text-sm text-slate-400">No notifications.</p>
           ) : (
@@ -52,7 +52,7 @@ export function NotificationBell() {
                 <li key={`${n.type}-${n.id}`}>
                   <Link
                     href="/tasks"
-                    className="block rounded px-2 py-1 text-sm hover:bg-slate-50"
+                    className="block rounded px-2 py-1 text-sm hover:bg-slate-50 dark:bg-slate-800"
                     onClick={() => setOpen(false)}
                   >
                     {n.title}

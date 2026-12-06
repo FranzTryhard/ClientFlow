@@ -59,34 +59,34 @@ export default function ReportsPage() {
       {error && <p className="text-sm text-red-600">{error}</p>}
 
       {conversion && (
-        <section className="rounded-xl border border-slate-200 bg-white p-5">
+        <section className="rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 p-5">
           <h2 className="text-lg font-medium">Deal conversion</h2>
           <div className="mt-3 grid grid-cols-3 gap-4 text-center">
             <div>
               <div className="text-2xl font-semibold">{conversion.total}</div>
-              <div className="text-xs text-slate-500">Total deals</div>
+              <div className="text-xs text-slate-500 dark:text-slate-400">Total deals</div>
             </div>
             <div>
               <div className="text-2xl font-semibold">{conversion.won}</div>
-              <div className="text-xs text-slate-500">Won</div>
+              <div className="text-xs text-slate-500 dark:text-slate-400">Won</div>
             </div>
             <div>
               <div className="text-2xl font-semibold">{(conversion.win_rate * 100).toFixed(1)}%</div>
-              <div className="text-xs text-slate-500">Win rate</div>
+              <div className="text-xs text-slate-500 dark:text-slate-400">Win rate</div>
             </div>
           </div>
         </section>
       )}
 
       {pipeline && (
-        <section className="rounded-xl border border-slate-200 bg-white p-5">
+        <section className="rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 p-5">
           <h2 className="text-lg font-medium">Pipeline by stage</h2>
           <div className="mt-4 space-y-3">
             {pipeline.stages.map((s) => (
               <div key={s.stage}>
                 <div className="flex justify-between text-sm">
                   <span className="capitalize">{s.stage}</span>
-                  <span className="text-slate-500">
+                  <span className="text-slate-500 dark:text-slate-400">
                     {s.count} deals · ${s.total_amount.toFixed(2)}
                   </span>
                 </div>
@@ -99,21 +99,21 @@ export default function ReportsPage() {
               </div>
             ))}
           </div>
-          <div className="mt-4 text-sm text-slate-600">
+          <div className="mt-4 text-sm text-slate-600 dark:text-slate-400">
             Total: {pipeline.total_count} deals · ${pipeline.total_amount.toFixed(2)}
           </div>
         </section>
       )}
 
       {revenue && (
-        <section className="rounded-xl border border-slate-200 bg-white p-5">
+        <section className="rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 p-5">
           <h2 className="text-lg font-medium">Won revenue by month</h2>
           <div className="mt-4 space-y-2">
             {revenue.items.map((m) => (
               <div key={m.month}>
                 <div className="flex justify-between text-sm">
                   <span>{m.month}</span>
-                  <span className="text-slate-500">${m.amount.toFixed(2)}</span>
+                  <span className="text-slate-500 dark:text-slate-400">${m.amount.toFixed(2)}</span>
                 </div>
                 <div className="mt-1 h-2 rounded bg-slate-100">
                   <div
@@ -131,42 +131,42 @@ export default function ReportsPage() {
       )}
 
       {tasks && (
-        <section className="rounded-xl border border-slate-200 bg-white p-5">
+        <section className="rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 p-5">
           <h2 className="text-lg font-medium">Task health</h2>
           <div className="mt-3 grid grid-cols-4 gap-4 text-center">
             <div>
               <div className="text-2xl font-semibold">{tasks.total}</div>
-              <div className="text-xs text-slate-500">Total</div>
+              <div className="text-xs text-slate-500 dark:text-slate-400">Total</div>
             </div>
             <div>
               <div className="text-2xl font-semibold">{tasks.pending}</div>
-              <div className="text-xs text-slate-500">Pending</div>
+              <div className="text-xs text-slate-500 dark:text-slate-400">Pending</div>
             </div>
             <div>
               <div className="text-2xl font-semibold">{tasks.done}</div>
-              <div className="text-xs text-slate-500">Done</div>
+              <div className="text-xs text-slate-500 dark:text-slate-400">Done</div>
             </div>
             <div>
               <div className="text-2xl font-semibold">{tasks.overdue}</div>
-              <div className="text-xs text-slate-500">Overdue</div>
+              <div className="text-xs text-slate-500 dark:text-slate-400">Overdue</div>
             </div>
           </div>
-          <p className="mt-3 text-sm text-slate-600">Due this week: {tasks.due_this_week}</p>
+          <p className="mt-3 text-sm text-slate-600 dark:text-slate-400">Due this week: {tasks.due_this_week}</p>
         </section>
       )}
 
       {customers && (
-        <section className="rounded-xl border border-slate-200 bg-white p-5">
+        <section className="rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 p-5">
           <h2 className="text-lg font-medium">Customers by status</h2>
           <div className="mt-3 space-y-2">
             {Object.entries(customers.by_status).map(([status, count]) => (
               <div key={status} className="flex justify-between text-sm">
                 <span className="capitalize">{status}</span>
-                <span className="text-slate-500">{count}</span>
+                <span className="text-slate-500 dark:text-slate-400">{count}</span>
               </div>
             ))}
           </div>
-          <p className="mt-3 text-sm text-slate-600">Total: {customers.total}</p>
+          <p className="mt-3 text-sm text-slate-600 dark:text-slate-400">Total: {customers.total}</p>
         </section>
       )}
     </div>

@@ -24,7 +24,7 @@ export function ThemeToggle() {
   return (
     <button
       onClick={toggle}
-      className="rounded-lg border border-slate-200 px-2 py-1 text-sm"
+      className="rounded-lg border border-slate-200 dark:border-slate-700 px-2 py-1 text-sm"
       aria-label="Toggle theme"
     >
       {dark ? "☀️" : "🌙"}

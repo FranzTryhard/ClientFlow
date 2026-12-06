@@ -26,7 +26,7 @@ export function GlobalSearch() {
         value={value}
         onChange={(e) => setValue(e.target.value)}
         placeholder="Search…"
-        className="w-48 rounded-lg border border-slate-200 bg-slate-50 px-3 py-1.5 text-sm outline-none focus:border-blue-400 focus:bg-white"
+        className="w-48 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-1.5 text-sm outline-none focus:border-blue-400 focus:bg-white dark:bg-slate-900"
       />
     </form>
   );

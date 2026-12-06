@@ -57,21 +57,21 @@ function AttachmentsContent() {
   return (
     <div className="space-y-6">
       <h1 className="text-2xl font-semibold tracking-tight">Attachments</h1>
-      <p className="text-sm text-slate-500">
+      <p className="text-sm text-slate-500 dark:text-slate-400">
         {entityType} #{entityId}
       </p>
       {error && <p className="text-sm text-red-600">{error}</p>}
       <input ref={fileRef} type="file" onChange={handleUpload} className="text-sm" />
       <ul className="space-y-2">
         {items.map((a) => (
-          <li key={a.id} className="flex items-center justify-between rounded-lg border border-slate-200 bg-white p-3">
+          <li key={a.id} className="flex items-center justify-between rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 p-3">
             <a
               href={`/api/v1/attachments/${a.id}/download`}
               className="text-sm font-medium text-blue-600 hover:underline"
             >
               {a.filename}
             </a>
-            <div className="flex items-center gap-3 text-xs text-slate-500">
+            <div className="flex items-center gap-3 text-xs text-slate-500 dark:text-slate-400">
               <span>{(a.size_bytes / 1024).toFixed(1)} KB</span>
               <button onClick={() => handleDelete(a.id)} className="text-red-600 hover:underline">
                 Delete
@@ -87,7 +87,7 @@ function AttachmentsContent() {
 
 export default function AttachmentsPage() {
   return (
-    <Suspense fallback={<p className="text-sm text-slate-500">Loading...</p>}>
+    <Suspense fallback={<p className="text-sm text-slate-500 dark:text-slate-400">Loading...</p>}>
       <AttachmentsContent />
     </Suspense>
   );
