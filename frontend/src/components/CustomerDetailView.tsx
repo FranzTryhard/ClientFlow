@@ -600,7 +600,7 @@ export function CustomerDetailView({ customerId }: { customerId: number }) {
                         </span>
                       </div>
                       <div className="text-xs text-slate-500">
-                        {formatDateTime(item.occurred_at)}
+                        {item.occurred_at ? formatDateTime(item.occurred_at) : "—"}
                       </div>
                     </div>
 
