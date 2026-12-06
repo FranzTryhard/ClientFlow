@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 import { CustomerForm } from "@/components/CustomerForm";
+import { useToast } from "@/components/Toaster";
 import { DealForm } from "@/components/DealForm";
 import {
   createDeal,
@@ -57,6 +58,7 @@ function formatDateTime(iso: string): string {
 
 export function CustomerDetailView({ customerId }: { customerId: number }) {
   const router = useRouter();
+  const toast = useToast();
   const [customer, setCustomer] = useState<Customer | null>(null);
   const [interactions, setInteractions] = useState<Interaction[]>([]);
   const [totalInteractions, setTotalInteractions] = useState(0);
@@ -146,6 +148,7 @@ export function CustomerDetailView({ customerId }: { customerId: number }) {
 
     try {
       await deleteCustomer(customerId);
+      toast.show("Customer deleted", "success");
       router.push("/customers");
       router.refresh();
     } catch (err) {
@@ -173,6 +176,7 @@ export function CustomerDetailView({ customerId }: { customerId: number }) {
     if (!confirmed) return;
     try {
       await deleteDeal(dealId);
+      toast.show("Deal deleted", "success");
       await loadData();
     } catch (err) {
       setError(err instanceof Error ? err.message : "Failed to delete deal.");
