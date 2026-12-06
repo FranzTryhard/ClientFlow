@@ -5,6 +5,7 @@ import { GlobalSearch } from "@/components/GlobalSearch";
 import { NotificationBell } from "@/components/NotificationBell";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { CommandPalette } from "@/components/CommandPalette";
+import { HelpModal } from "@/components/HelpModal";
 import { ToasterProvider } from "@/components/Toaster";
 import "./globals.css";
 
@@ -103,6 +104,7 @@ export default function RootLayout({
         <ToasterProvider>
           <main className="mx-auto max-w-5xl px-4 py-8 sm:px-6">{children}</main>
           <CommandPalette />
+          <HelpModal />
         </ToasterProvider>
       </body>
     </html>
