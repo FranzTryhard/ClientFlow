@@ -336,10 +336,15 @@ export function DealsPipeline() {
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-light-scrim/40 dark:bg-dark-scrim/40 p-4">
           <div className="w-full max-w-md p-6 rounded-lg bg-light-surface-container-lowest dark:bg-dark-surface-container-high text-light-on-surface dark:text-dark-on-surface border border-light-outline-variant dark:border-dark-outline-variant shadow-[0_20px_40px_-8px_rgba(17,19,27,0.20)]">
             <h2 className="font-headline text-title-lg text-light-on-surface dark:text-dark-on-surface mb-4">Create deal</h2>
-            {customers.length === 0 ? (
+            {customersLoading ? (
+              <p className="text-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Loading customers…</p>
+            ) : customers.length === 0 ? (
               <div className="space-y-3">
-                <p className="text-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">No customers found ({customers.length}). Create a customer first, then come back to add a deal.</p>
-                <a href="/customers/new" className="inline-flex items-center justify-center h-9 px-gutter-md rounded bg-brand-blue text-light-on-primary text-sm font-medium hover:bg-light-primary">Create customer</a>
+                <p className="text-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">No customers found. Make sure you are logged in and have created at least one customer.</p>
+                <div className="flex gap-2">
+                  <button onClick={async () => { setCustomersLoading(true); loadAuthToken(); try { const c = await listCustomers({ limit: 200 }); setCustomers(c.items || []); } catch (e) { console.error(e); } finally { setCustomersLoading(false); } }} className="inline-flex items-center justify-center h-9 px-gutter-md rounded border border-light-outline-variant dark:border-dark-outline-variant text-sm font-medium hover:bg-light-surface-container dark:hover:bg-dark-surface-container-high">Retry</button>
+                  <a href="/customers/new" className="inline-flex items-center justify-center h-9 px-gutter-md rounded bg-brand-blue text-light-on-primary text-sm font-medium hover:bg-light-primary">Create customer</a>
+                </div>
               </div>
             ) : (
               <DealForm customers={customers} submitLabel="Save deal" onSubmit={handleCreate} onCancel={() => setShowCreateForm(false)} />
