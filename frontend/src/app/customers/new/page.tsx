@@ -4,12 +4,20 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { CustomerForm } from "@/components/CustomerForm";
 import { createCustomer } from "@/lib/api";
+import { useConfirm } from "@/components/ConfirmDialog";
 import type { CustomerCreate } from "@/types/customer";
 
 export default function NewCustomerPage() {
   const router = useRouter();
+  const confirmDialog = useConfirm();
 
   async function handleCreate(payload: CustomerCreate) {
+    const ok = await confirmDialog.confirm({
+      title: "Add customer",
+      message: `Add "${payload.name}" as a new customer?`,
+      confirmLabel: "Add",
+    });
+    if (!ok) return;
     await createCustomer(payload);
     router.push("/customers");
     router.refresh();

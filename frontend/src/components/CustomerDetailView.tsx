@@ -182,7 +182,12 @@ const confirmDialog = useConfirm();
   }
 
   async function handleDeleteDeal(dealId: number, title: string) {
-    const confirmed = window.confirm(`Delete deal "${title}"?`);
+    const confirmed = await confirmDialog.confirm({
+      title: "Delete deal",
+      message: `Delete deal "${title}"?`,
+      confirmLabel: "Delete",
+      destructive: true,
+    });
     if (!confirmed) return;
     try {
       await deleteDeal(dealId);
@@ -218,7 +223,12 @@ const confirmDialog = useConfirm();
   }
 
   async function handleDeleteInteraction(interactionId: number) {
-    const confirmed = window.confirm("Delete this interaction entry?");
+    const confirmed = await confirmDialog.confirm({
+      title: "Delete interaction",
+      message: "Delete this interaction entry?",
+      confirmLabel: "Delete",
+      destructive: true,
+    });
     if (!confirmed) return;
 
     try {

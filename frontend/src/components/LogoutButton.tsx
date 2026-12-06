@@ -1,12 +1,19 @@
 "use client";
 
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { setAuthToken } from "@/lib/api";
+import { setAuthToken, getAuthToken } from "@/lib/api";
 import { useConfirm } from "@/components/ConfirmDialog";
 
 export function LogoutButton() {
   const router = useRouter();
   const confirmDialog = useConfirm();
+  const [loggedIn, setLoggedIn] = useState(false);
+
+  useEffect(() => {
+    setLoggedIn(!!getAuthToken());
+  }, []);
+
   async function logout() {
     const ok = await confirmDialog.confirm({
       title: "Log out",
@@ -15,9 +22,13 @@ export function LogoutButton() {
     });
     if (!ok) return;
     setAuthToken(null);
+    setLoggedIn(false);
     router.push("/login");
     router.refresh();
   }
+
+  if (!loggedIn) return null;
+
   return (
     <button
       type="button"
