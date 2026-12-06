@@ -404,6 +404,7 @@ export async function listAttachments(entityType: string, entityId: number): Pro
 }
 
 export async function uploadAttachment(entityType: string, entityId: number, file: File): Promise<Attachment> {
+  loadAuthToken();
   const form = new FormData();
   form.append("file", file);
   const token = getAuthToken();

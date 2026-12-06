@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 
-import { request } from "@/lib/api";
+import { getAuthToken, loadAuthToken } from "@/lib/api";
 
 export default function ImportPage() {
   const [file, setFile] = useState<File | null>(null);
@@ -17,11 +17,12 @@ export default function ImportPage() {
     setError(null);
     setResult(null);
     try {
+      loadAuthToken();
       const form = new FormData();
       form.append("file", file);
-      const token = localStorage.getItem("access_token");
+      const token = getAuthToken();
       const res = await fetch(
-        `${process.env.NEXT_PUBLIC_API_BASE_URL ?? "http://127.0.0.1:8000"}/api/v1/import/customers`,
+        `${process.env.NEXT_PUBLIC_API_URL ?? "http://127.0.0.1:8000"}/api/v1/import/customers`,
         {
           method: "POST",
           headers: token ? { Authorization: `Bearer ${token}` } : {},
