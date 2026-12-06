@@ -5,6 +5,7 @@ import { GlobalSearch } from "@/components/GlobalSearch";
 import { NotificationBell } from "@/components/NotificationBell";
 import { CommandPalette } from "@/components/CommandPalette";
 import { HelpModal } from "@/components/HelpModal";
+import { LogoutButton } from "@/components/LogoutButton";
 import { ToasterProvider } from "@/components/Toaster";
 import { ConfirmDialogProvider } from "@/components/ConfirmDialog";
 import "./globals.css";
@@ -98,12 +99,7 @@ export default function RootLayout({
             <div className="ml-auto flex items-center gap-3">
               <GlobalSearch />
               <NotificationBell />
-                  <Link
-                href="/login"
-                className="text-sm font-medium text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-100"
-              >
-                Sign in
-              </Link>
+                  <LogoutButton />
               <Link
                 href="/customers/new"
                 className="rounded-lg bg-blue-600 px-3 py-1.5 text-sm font-medium text-white hover:bg-blue-700"
