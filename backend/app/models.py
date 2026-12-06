@@ -288,6 +288,10 @@ class User(Base):
         nullable=False,
         server_default=func.now(),
     )
+    reset_token: Mapped[str | None] = mapped_column(Text, nullable=True)
+    reset_token_expires: Mapped[datetime | None] = mapped_column(
+        DateTime(timezone=True), nullable=True
+    )
 
 
 class Activity(Base):

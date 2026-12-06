@@ -1,7 +1,10 @@
+import secrets
+from datetime import UTC, datetime, timedelta
 from typing import Annotated
 
 from fastapi import APIRouter, Depends, HTTPException, status
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
+from pydantic import BaseModel
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
@@ -13,6 +16,15 @@ from app.schemas import LoginRequest, TokenResponse, UserCreate, UserRead
 router = APIRouter(prefix="/api/v1/auth", tags=["auth"])
 
 DbSession = Annotated[Session, Depends(get_db)]
+
+
+class ForgotPasswordRequest(BaseModel):
+    email: str
+
+
+class ResetPasswordRequest(BaseModel):
+    token: str
+    new_password: str
 bearer = HTTPBearer(auto_error=False)
 
 
@@ -71,3 +83,36 @@ def login(payload: LoginRequest, db: DbSession) -> TokenResponse:
 @router.get("/me", response_model=UserRead)
 def me(current_user: CurrentUser) -> UserRead:
     return UserRead.model_validate(current_user)
+
+
+@router.post("/forgot-password")
+def forgot_password(payload: ForgotPasswordRequest, db: DbSession) -> dict:
+    user = db.scalar(select(User).where(User.email == payload.email.strip().lower()))
+    if user is None:
+        return {"status": "ok", "message": "If the email exists, a reset token has been generated."}
+    token = secrets.token_urlsafe(32)
+    user.reset_token = token
+    user.reset_token_expires = datetime.now(UTC) + timedelta(hours=1)
+    db.commit()
+    return {"status": "ok", "reset_token": token}
+
+
+@router.post("/reset-password")
+def reset_password(payload: ResetPasswordRequest, db: DbSession) -> dict:
+    user = db.scalar(select(User).where(User.reset_token == payload.token))
+    now = datetime.now(UTC)
+    if user is None or user.reset_token_expires is None or user.reset_token_expires < now:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Invalid or expired token",
+        )
+    if len(payload.new_password) < 8:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Password must be at least 8 characters",
+        )
+    user.password_hash = hash_password(payload.new_password)
+    user.reset_token = None
+    user.reset_token_expires = None
+    db.commit()
+    return {"status": "ok", "message": "Password reset successfully."}
