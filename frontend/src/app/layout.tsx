@@ -8,6 +8,7 @@ import { HelpModal } from "@/components/HelpModal";
 import { LogoutButton } from "@/components/LogoutButton";
 import { ToasterProvider } from "@/components/Toaster";
 import { ConfirmDialogProvider } from "@/components/ConfirmDialog";
+import { AuthGuard } from "@/components/AuthGuard";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -112,7 +113,9 @@ export default function RootLayout({
           </div>
         </header>
 
-          <main className="mx-auto max-w-7xl px-6 py-8">{children}</main>
+          <main className="mx-auto max-w-7xl px-6 py-8">
+            <AuthGuard>{children}</AuthGuard>
+          </main>
           <CommandPalette />
           <HelpModal />
         </ToasterProvider>
