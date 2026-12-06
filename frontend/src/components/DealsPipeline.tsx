@@ -155,7 +155,7 @@ export function DealsPipeline() {
           <article key={k.label} className="h-full p-gutter-md rounded-lg bg-light-surface-container-lowest dark:bg-dark-surface-container-high border border-light-outline-variant dark:border-dark-outline-variant shadow-[0_1px_3px_rgba(17,19,27,0.06),0_1px_2px_rgba(17,19,27,0.04)] flex flex-col justify-between gap-gutter-sm">
             <div className="flex items-center justify-between gap-gutter-sm">
               <span className="font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant">{k.label}</span>
-              <span className={`material-symbols-outlined text-[18px] ${k.tone}`} aria-hidden="true">{k.icon}</span>
+              <span className={`w-2 h-2 rounded-full ${k.tone.replace('text-','bg-')}`} aria-hidden="true" />
             </div>
             <span className="font-headline text-headline-md text-light-on-surface dark:text-dark-on-surface tabular-nums">{k.value}</span>
           </article>
@@ -167,11 +167,9 @@ export function DealsPipeline() {
         <div className="flex flex-wrap items-center justify-between gap-gutter-md">
           <div role="tablist" aria-label="Pipeline views" className="inline-flex items-center gap-gutter-xs p-1 rounded bg-light-surface-container dark:bg-dark-surface-container-high">
             <button role="tab" aria-selected={view === "board"} onClick={() => setView("board")} className={`inline-flex items-center gap-gutter-xs px-3 py-1.5 rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-blue transition-colors duration-state-change ${view === "board" ? "bg-light-surface-container-lowest dark:bg-dark-surface-container-highest text-light-on-surface dark:text-dark-on-surface shadow-[0_1px_2px_rgba(17,19,27,0.06)]" : "text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface"}`}>
-              <span className="material-symbols-outlined text-[18px] text-brand-blue dark:text-dark-primary" aria-hidden="true">view_kanban</span>
               <span className="font-label text-label-lg">Board</span>
             </button>
             <button role="tab" aria-selected={view === "table"} onClick={() => setView("table")} className={`inline-flex items-center gap-gutter-xs px-3 py-1.5 rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-blue transition-colors duration-state-change ${view === "table" ? "bg-light-surface-container-lowest dark:bg-dark-surface-container-highest text-light-on-surface dark:text-dark-on-surface shadow-[0_1px_2px_rgba(17,19,27,0.06)]" : "text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface"}`}>
-              <span className="material-symbols-outlined text-[18px]" aria-hidden="true">table_rows</span>
               <span className="font-label text-label-lg">Table</span>
             </button>
           </div>
@@ -197,8 +195,7 @@ export function DealsPipeline() {
             </label>
             <input type="search" placeholder="Search deals or accounts..." value={search} onChange={(e) => setSearch(e.target.value)} className="h-9 w-56 pl-3 pr-3 rounded bg-light-surface-container-low dark:bg-dark-surface-container-high border border-light-outline-variant dark:border-dark-outline-variant font-body text-body-md text-light-on-surface dark:text-dark-on-surface placeholder:text-light-on-surface-variant dark:placeholder:text-dark-on-surface-variant focus:outline-none focus:border-brand-blue focus:ring-2 focus:ring-brand-blue/20 transition-colors duration-state-change" />
             <button onClick={() => setShowCreateForm(true)} className="inline-flex items-center justify-center gap-gutter-xs h-9 px-gutter-md rounded bg-brand-blue text-light-on-primary shadow-[0_1px_2px_rgba(17,19,27,0.08)] hover:bg-light-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-blue focus-visible:ring-offset-2 transition-colors duration-state-change">
-              <span className="material-symbols-outlined text-[18px]" aria-hidden="true">add</span>
-              <span className="font-label text-label-lg">New deal</span>
+              <span className="font-label text-label-lg">+ New deal</span>
             </button>
           </div>
         </div>
