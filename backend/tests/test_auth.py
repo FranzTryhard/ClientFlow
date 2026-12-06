@@ -104,3 +104,22 @@ def test_reset_invalid_token(client: TestClient) -> None:
 def test_me_requires_auth(client: TestClient) -> None:
     r = client.get("/api/v1/auth/me")
     assert r.status_code == 401
+
+def test_email_verification_flow(client: TestClient) -> None:
+    reg = client.post(
+        "/api/v1/auth/register",
+        json={"email": "v@b.com", "password": "password123", "name": "V"},
+    )
+    assert reg.status_code == 201
+
+    resend = client.post("/api/v1/auth/resend-verification", json={"email": "v@b.com"})
+    assert resend.status_code == 200
+    token = resend.json().get("verification_token")
+    assert token
+
+    verify = client.get("/api/v1/auth/verify-email", params={"token": token})
+    assert verify.status_code == 200
+    assert verify.json()["status"] == "ok"
+
+    bad = client.get("/api/v1/auth/verify-email", params={"token": "bogus"})
+    assert bad.status_code == 400
