@@ -24,8 +24,30 @@ export function ToasterProvider({ children }: { children: React.ReactNode }) {
     setToasts((prev) => [...prev, { id, message, kind }]);
     setTimeout(() => {
       setToasts((prev) => prev.filter((t) => t.id !== id));
-    }, 3000);
+    }, 3500);
   }, []);
+
+  const kindStyles = (kind: Toast["kind"]) => {
+    switch (kind) {
+      case "success":
+        return "bg-light-success-container dark:bg-dark-success-container text-light-on-success-container dark:text-dark-on-success-container border-light-success/30 dark:border-dark-success/30";
+      case "error":
+        return "bg-light-error-container dark:bg-dark-error-container text-light-on-error-container dark:text-dark-on-error-container border-light-error/30 dark:border-dark-error/30";
+      default:
+        return "bg-light-surface-container-high dark:bg-dark-surface-container-high text-light-on-surface dark:text-dark-on-surface border-light-outline-variant dark:border-dark-outline-variant";
+    }
+  };
+
+  const kindIcon = (kind: Toast["kind"]) => {
+    switch (kind) {
+      case "success":
+        return "✓";
+      case "error":
+        return "✕";
+      default:
+        return "ℹ";
+    }
+  };
 
   return (
     <ToastContext.Provider value={{ show }}>
@@ -34,15 +56,12 @@ export function ToasterProvider({ children }: { children: React.ReactNode }) {
         {toasts.map((t) => (
           <div
             key={t.id}
-            className={`rounded-lg px-4 py-2 text-sm text-white shadow-lg ${
-              t.kind === "success"
-                ? "bg-emerald-600"
-                : t.kind === "error"
-                  ? "bg-red-600"
-                  : "bg-slate-800"
-            }`}
+            className={`flex items-center gap-2 rounded-lg border px-4 py-2.5 text-sm font-medium shadow-lg backdrop-blur transition-all duration-300 ${kindStyles(t.kind)}`}
+            role="status"
+            aria-live="polite"
           >
-            {t.message}
+            <span className="text-base leading-none">{kindIcon(t.kind)}</span>
+            <span>{t.message}</span>
           </div>
         ))}
       </div>
