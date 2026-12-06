@@ -52,15 +52,15 @@ export function ToasterProvider({ children }: { children: React.ReactNode }) {
   return (
     <ToastContext.Provider value={{ show }}>
       {children}
-      <div className="fixed bottom-4 right-4 z-50 space-y-2">
+      <div className="fixed top-4 left-1/2 -translate-x-1/2 z-[9999] space-y-2 pointer-events-none">
         {toasts.map((t) => (
           <div
             key={t.id}
-            className={`flex items-center gap-2 rounded-lg border px-4 py-2.5 text-sm font-medium shadow-lg backdrop-blur transition-all duration-300 ${kindStyles(t.kind)}`}
+            className={`flex items-center gap-3 rounded-xl border px-5 py-3 text-sm font-semibold shadow-2xl backdrop-blur-md animate-in fade-in slide-in-from-top-4 duration-300 ${kindStyles(t.kind)}`}
             role="status"
             aria-live="polite"
           >
-            <span className="text-base leading-none">{kindIcon(t.kind)}</span>
+            <span className="text-lg leading-none">{kindIcon(t.kind)}</span>
             <span>{t.message}</span>
           </div>
         ))}
