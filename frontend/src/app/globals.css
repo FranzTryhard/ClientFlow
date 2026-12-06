@@ -5,6 +5,13 @@
 :root {
   --background: #ffffff;
   --foreground: #171717;
+  --brand-blue: #2563EB;
+}
+
+.dark {
+  --background: #0B0D12;
+  --foreground: #E8EAED;
+  --brand-blue: #5B8DEF;
 }
 
 .dark {
@@ -58,7 +65,7 @@ body {
 @custom-variant dark (&:where(.dark, .dark *));
 
 @theme inline {
-  --color-brand-blue: #2563EB;
+  --color-brand-blue: var(--brand-blue);
   --color-light-primary: #004AC6;
   --color-light-on-primary: #FFFFFF;
   --color-light-primary-container: #2563EB;
