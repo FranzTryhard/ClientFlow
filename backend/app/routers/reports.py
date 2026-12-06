@@ -2,7 +2,7 @@ from datetime import UTC, date, datetime, timedelta
 from typing import Annotated
 
 from fastapi import APIRouter, Depends, Query
-from sqlalchemy import func, select
+from sqlalchemy import func, select, text as sa_text
 from sqlalchemy.orm import Session
 
 from app.database import get_db
@@ -54,14 +54,14 @@ def revenue_by_month(
 
     rows = db.execute(
         select(
-            func.date_trunc("month", Deal.expected_close_date).label("month"),
+            func.date_trunc(sa_text("'month'"), Deal.expected_close_date).label("month"),
             func.coalesce(func.sum(Deal.amount), 0),
         )
         .where(Deal.stage == "won")
         .where(Deal.expected_close_date.is_not(None))
         .where(Deal.expected_close_date >= since)
-        .group_by(func.date_trunc("month", Deal.expected_close_date))
-        .order_by(func.date_trunc("month", Deal.expected_close_date))
+        .group_by(func.date_trunc(sa_text("'month'"), Deal.expected_close_date))
+        .order_by(func.date_trunc(sa_text("'month'"), Deal.expected_close_date))
     ).all()
     items = []
     for r in rows:
