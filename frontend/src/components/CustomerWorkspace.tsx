@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import { CustomerForm } from "@/components/CustomerForm";
+import { useConfirm } from "@/components/ConfirmDialog";
 import {
   createCustomer,
   deleteCustomer,
@@ -25,6 +26,7 @@ const FILTER_TABS: Array<{ value: CustomerStatus | ""; label: string }> = [
 ];
 
 export function CustomerWorkspace() {
+  const confirmDialog = useConfirm();
   const [customers, setCustomers] = useState<Customer[]>([]);
   const [total, setTotal] = useState(0);
   const [search, setSearch] = useState("");
@@ -76,9 +78,12 @@ export function CustomerWorkspace() {
   }
 
   async function handleDelete(customer: Customer) {
-    const confirmed = window.confirm(
-      `Delete customer "${customer.name}" (${customer.email})?`,
-    );
+    const confirmed = await confirmDialog.confirm({
+      title: "Delete customer",
+      message: `Delete customer "${customer.name}" (${customer.email})? This cannot be undone.`,
+      confirmLabel: "Delete",
+      destructive: true,
+    });
     if (!confirmed) return;
 
     setError(null);
