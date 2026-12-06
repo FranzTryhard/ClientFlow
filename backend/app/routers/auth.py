@@ -10,13 +10,26 @@ from sqlalchemy.orm import Session
 
 from app.auth import create_access_token, decode_token, hash_password, verify_password
 from app.database import get_db
-from app.models import User
+from app.models import Activity, User
 from app.rate_limit import limiter
 from app.schemas import LoginRequest, TokenResponse, UserCreate, UserRead
 
 router = APIRouter(prefix="/api/v1/auth", tags=["auth"])
 
 DbSession = Annotated[Session, Depends(get_db)]
+
+
+def _log_auth_event(
+    db: Session,
+    event: str,
+    user_id: int | None = None,
+    detail: str | None = None,
+) -> None:
+    try:
+        db.add(Activity(entity_type="user", entity_id=user_id or 0, action=event, details=detail))
+        db.commit()
+    except Exception:
+        db.rollback()
 
 
 class ForgotPasswordRequest(BaseModel):
@@ -73,6 +86,7 @@ def register(request: Request, payload: UserCreate, db: DbSession) -> TokenRespo
     user.verification_token = vtoken
     user.verification_expires = datetime.now(UTC) + timedelta(hours=24)
     db.commit()
+    _log_auth_event(db, "register", user.id, user.email)
     token = create_access_token(str(user.id))
     return TokenResponse(access_token=token, user=UserRead.model_validate(user))
 
@@ -83,6 +97,7 @@ def login(request: Request, payload: LoginRequest, db: DbSession) -> TokenRespon
     user = db.scalar(select(User).where(User.email == payload.email))
     if user is None or not verify_password(payload.password, user.password_hash):
         raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Invalid credentials")
+    _log_auth_event(db, "register", user.id, user.email)
     token = create_access_token(str(user.id))
     return TokenResponse(access_token=token, user=UserRead.model_validate(user))
 
@@ -102,6 +117,7 @@ def forgot_password(request: Request, payload: ForgotPasswordRequest, db: DbSess
     user.reset_token = token
     user.reset_token_expires = datetime.now(UTC) + timedelta(hours=1)
     db.commit()
+    _log_auth_event(db, "password_reset_requested", user.id, user.email)
     return {"status": "ok", "reset_token": token}
 
 
@@ -126,6 +142,7 @@ def reset_password(payload: ResetPasswordRequest, db: DbSession) -> dict:
     user.reset_token = None
     user.reset_token_expires = None
     db.commit()
+    _log_auth_event(db, "password_reset_completed", user.id, user.email)
     return {"status": "ok", "message": "Password reset successfully."}
 
 
