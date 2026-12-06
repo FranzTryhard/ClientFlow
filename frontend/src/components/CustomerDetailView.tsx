@@ -148,7 +148,6 @@ export function CustomerDetailView({ customerId }: { customerId: number }) {
 
     try {
       await deleteCustomer(customerId);
-      toast.show("Customer deleted", "success");
       router.push("/customers");
       router.refresh();
       // Fallback in case client-side navigation is blocked
@@ -182,7 +181,6 @@ export function CustomerDetailView({ customerId }: { customerId: number }) {
     if (!confirmed) return;
     try {
       await deleteDeal(dealId);
-      toast.show("Deal deleted", "success");
       await loadData();
     } catch (err) {
       setError(err instanceof Error ? err.message : "Failed to delete deal.");

@@ -1,6 +1,6 @@
 "use client";
 
-import { createContext, useCallback, useContext, useState } from "react";
+import { createContext, useCallback, useContext, useEffect, useState } from "react";
 
 type Toast = { id: number; message: string; kind: "success" | "error" | "info" };
 
@@ -26,6 +26,15 @@ export function ToasterProvider({ children }: { children: React.ReactNode }) {
       setToasts((prev) => prev.filter((t) => t.id !== id));
     }, 3500);
   }, []);
+
+  useEffect(() => {
+    const handler = (e: Event) => {
+      const detail = (e as CustomEvent<{ message: string; kind: Toast["kind"] }>).detail;
+      if (detail?.message) show(detail.message, detail.kind ?? "success");
+    };
+    window.addEventListener("crm:toast", handler);
+    return () => window.removeEventListener("crm:toast", handler);
+  }, [show]);
 
   const kindStyles = (kind: Toast["kind"]) => {
     switch (kind) {

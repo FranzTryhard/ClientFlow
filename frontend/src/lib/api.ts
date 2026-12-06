@@ -56,7 +56,9 @@ export class ApiError extends Error {
   }
 }
 
-export async function request<T>(path: string, init?: RequestInit): Promise<T> {
+export type RequestOptions = RequestInit & { successMessage?: string };
+
+export async function request<T>(path: string, init?: RequestOptions): Promise<T> {
   const response = await fetch(`${API_BASE_URL}${path}`, {
     ...init,
     headers: {
@@ -87,6 +89,18 @@ export async function request<T>(path: string, init?: RequestInit): Promise<T> {
       // Keep fallback status message when response body is not JSON
     }
     throw new ApiError(message, response.status);
+  }
+
+  const method = (init?.method ?? "GET").toUpperCase();
+  if (method !== "GET" && typeof window !== "undefined") {
+    const msg =
+      init?.successMessage ??
+      (method === "DELETE"
+        ? "Deleted successfully"
+        : method === "POST"
+          ? "Created successfully"
+          : "Updated successfully");
+    window.dispatchEvent(new CustomEvent("crm:toast", { detail: { message: msg, kind: "success" } }));
   }
 
   if (response.status === 204) {
