@@ -8,8 +8,8 @@
 }
 
 .dark {
-  --background: #0a0a0a;
-  --foreground: #ededed;
+  --background: #13151F;
+  --foreground: #F1F2FA;
 }
 
 @theme inline {
@@ -22,7 +22,10 @@
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-geist-sans), "Inter", system-ui, -apple-system, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  transition: background-color 200ms ease, color 200ms ease;
 }
 
 .material-symbols-outlined {
@@ -115,18 +118,18 @@ body {
   --color-dark-warning-container: #6E3900;
   --color-dark-on-warning-container: #FFDCC3;
   --color-dark-background: #11131B;
-  --color-dark-on-background: #E1E2ED;
-  --color-dark-surface: #11131B;
-  --color-dark-surface-dim: #11131B;
-  --color-dark-surface-bright: #373942;
-  --color-dark-surface-container-lowest: #0C0E16;
-  --color-dark-surface-container-low: #191B23;
-  --color-dark-surface-container: #1D1F27;
-  --color-dark-surface-container-high: #282A32;
-  --color-dark-surface-container-highest: #32343D;
-  --color-dark-on-surface: #E1E2ED;
+  --color-dark-on-background: #F1F2FA;
+  --color-dark-surface: #13151F;
+  --color-dark-surface-dim: #13151F;
+  --color-dark-surface-bright: #3A3C46;
+  --color-dark-surface-container-lowest: #0E1018;
+  --color-dark-surface-container-low: #1B1D27;
+  --color-dark-surface-container: #21232D;
+  --color-dark-surface-container-high: #2B2D37;
+  --color-dark-surface-container-highest: #353741;
+  --color-dark-on-surface: #F1F2FA;
   --color-dark-surface-variant: #434655;
-  --color-dark-on-surface-variant: #C3C6D7;
+  --color-dark-on-surface-variant: #D3D6E7;
   --color-dark-outline: #8D90A0;
   --color-dark-outline-variant: #434655;
   --color-dark-inverse-surface: #E1E2ED;
