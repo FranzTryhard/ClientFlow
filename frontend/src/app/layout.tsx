@@ -7,6 +7,7 @@ import { ThemeToggle } from "@/components/ThemeToggle";
 import { CommandPalette } from "@/components/CommandPalette";
 import { HelpModal } from "@/components/HelpModal";
 import { ToasterProvider } from "@/components/Toaster";
+import { ConfirmDialogProvider } from "@/components/ConfirmDialog";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -115,11 +116,13 @@ export default function RootLayout({
           </div>
         </header>
 
+        <ConfirmDialogProvider>
         <ToasterProvider>
           <main className="mx-auto max-w-7xl px-6 py-8">{children}</main>
           <CommandPalette />
           <HelpModal />
         </ToasterProvider>
+      </ConfirmDialogProvider>
       </body>
     </html>
   );

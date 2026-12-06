@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 import { CustomerForm } from "@/components/CustomerForm";
 import { useToast } from "@/components/Toaster";
+import { useConfirm } from "@/components/ConfirmDialog";
 import { DealForm } from "@/components/DealForm";
 import {
   createDeal,
@@ -59,6 +60,7 @@ function formatDateTime(iso: string): string {
 export function CustomerDetailView({ customerId }: { customerId: number }) {
   const router = useRouter();
   const toast = useToast();
+const confirmDialog = useConfirm();
   const [customer, setCustomer] = useState<Customer | null>(null);
   const [interactions, setInteractions] = useState<Interaction[]>([]);
   const [totalInteractions, setTotalInteractions] = useState(0);
@@ -141,9 +143,12 @@ export function CustomerDetailView({ customerId }: { customerId: number }) {
 
   async function handleDeleteCustomer() {
     if (!customer) return;
-    const confirmed = window.confirm(
-      `Delete "${customer.name}" and all logged deals and interactions?`,
-    );
+    const confirmed = await confirmDialog.confirm({
+      title: "Delete customer",
+      message: `Delete "${customer.name}" and all logged deals and interactions? This cannot be undone.`,
+      confirmLabel: "Delete",
+      destructive: true,
+    });
     if (!confirmed) return;
 
     try {
