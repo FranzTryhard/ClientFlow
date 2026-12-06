@@ -105,7 +105,10 @@ def forgot_password(request: Request, payload: ForgotPasswordRequest, db: DbSess
 def reset_password(payload: ResetPasswordRequest, db: DbSession) -> dict:
     user = db.scalar(select(User).where(User.reset_token == payload.token))
     now = datetime.now(UTC)
-    if user is None or user.reset_token_expires is None or user.reset_token_expires < now:
+    expires = user.reset_token_expires if user is not None else None
+    if expires is not None and expires.tzinfo is None:
+        expires = expires.replace(tzinfo=UTC)
+    if user is None or expires is None or expires < now:
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
             detail="Invalid or expired token",
