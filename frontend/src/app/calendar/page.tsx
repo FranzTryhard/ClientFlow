@@ -26,7 +26,7 @@ export default function CalendarPage() {
   useEffect(() => {
     if (!initialized) return;
     let active = true;
-    Promise.all([listTasks({ limit: 200 }), listDeals({ limit: 200 })])
+    Promise.all([listTasks({ limit: 100 }), listDeals({ limit: 100 })])
       .then(([t, d]) => {
         if (!active) return;
         setTasks(t.items);
