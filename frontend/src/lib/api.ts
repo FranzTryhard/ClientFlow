@@ -38,6 +38,10 @@ export function setAuthToken(token: string | null) { authToken = token; if (toke
 export function loadAuthToken() { authToken = localStorage.getItem("cf_token"); return authToken; }
 export function getAuthToken() { return authToken; }
 
+if (typeof window !== "undefined") {
+  loadAuthToken();
+}
+
 const API_BASE_URL = (
   process.env.NEXT_PUBLIC_API_URL ?? "http://127.0.0.1:8000"
 ).replace(/\/$/, "");
