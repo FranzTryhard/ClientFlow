@@ -1,5 +1,6 @@
 import csv
 import io
+from datetime import UTC
 from typing import Annotated
 
 from fastapi import APIRouter, File, HTTPException, Query, Response, UploadFile, status
@@ -190,9 +191,12 @@ def delete_task(
 ) -> Response:
     """Delete a task by ID."""
     task = _get_task_or_404(db, task_id)
+    if task.deleted_at is not None:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Task not found")
     if current_user.role != "admin" and task.owner_id not in (None, current_user.id):
         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Not allowed")
-    db.delete(task)
+    from datetime import datetime
+    task.deleted_at = datetime.now(UTC)
     db.commit()
     return Response(status_code=status.HTTP_204_NO_CONTENT)
 

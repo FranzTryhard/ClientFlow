@@ -1,5 +1,6 @@
 import csv
 import io
+from datetime import UTC, datetime
 from typing import Annotated
 
 from fastapi import APIRouter, Depends, File, HTTPException, Query, Response, UploadFile, status
@@ -199,9 +200,19 @@ def delete_customer(
 ) -> Response:
     """Delete a customer by ID."""
     customer = get_customer_or_404(db, customer_id)
+    if customer.deleted_at is not None:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Customer not found")
     if current_user.role != "admin" and customer.owner_id not in (None, current_user.id):
         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Not allowed")
-    db.delete(customer)
+    now = datetime.now(UTC)
+    customer.deleted_at = now
+    from app.models import Deal, Task
+    deals = db.query(Deal).filter(Deal.customer_id == customer_id, Deal.deleted_at.is_(None)).all()
+    for d in deals:
+        d.deleted_at = now
+    tasks = db.query(Task).filter(Task.customer_id == customer_id, Task.deleted_at.is_(None)).all()
+    for t in tasks:
+        t.deleted_at = now
     db.commit()
     return Response(status_code=status.HTTP_204_NO_CONTENT)
 

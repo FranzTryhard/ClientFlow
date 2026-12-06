@@ -30,6 +30,8 @@ def list_interactions(
 ) -> InteractionListResponse:
     """List interactions for a customer ordered by most recent first."""
     customer = get_customer_or_404(db, customer_id)
+    if customer.deleted_at is not None:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Customer not found")
     if current_user.role != "admin" and customer.owner_id not in (None, current_user.id):
         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Not allowed")
 

@@ -1,5 +1,6 @@
 import csv
 import io
+from datetime import UTC
 from typing import Annotated
 
 from fastapi import APIRouter, File, HTTPException, Query, Response, UploadFile, status
@@ -184,9 +185,17 @@ def delete_deal(
 ) -> Response:
     """Delete a deal by ID."""
     deal = _get_deal_or_404(db, deal_id)
+    if deal.deleted_at is not None:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Deal not found")
     if current_user.role != "admin" and deal.owner_id not in (None, current_user.id):
         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Not allowed")
-    db.delete(deal)
+    from datetime import datetime
+    now = datetime.now(UTC)
+    deal.deleted_at = now
+    from app.models import Task
+    tasks = db.query(Task).filter(Task.deal_id == deal_id, Task.deleted_at.is_(None)).all()
+    for t in tasks:
+        t.deleted_at = now
     db.commit()
     return Response(status_code=status.HTTP_204_NO_CONTENT)
 
