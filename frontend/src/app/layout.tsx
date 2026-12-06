@@ -39,7 +39,7 @@ export default function RootLayout({
     >
       <body className="min-h-full bg-slate-50 dark:bg-slate-800 font-sans text-slate-900 dark:text-slate-100">
         <header className="border-b border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900">
-          <div className="mx-auto flex max-w-5xl items-center justify-between px-4 py-3.5 sm:px-6">
+          <div className="mx-auto flex max-w-5xl items-center justify-between px-4 py-2.5 sm:px-6">
             <Link
               href="/"
               className="flex items-center gap-2 text-base font-semibold tracking-tight text-slate-900 dark:text-slate-100"
@@ -54,7 +54,7 @@ export default function RootLayout({
             <NotificationBell />
             <ThemeToggle />
 
-            <nav className="flex items-center gap-5 text-sm font-medium text-slate-600 dark:text-slate-400">
+            <nav className="flex items-center gap-3 text-sm font-medium text-slate-600 dark:text-slate-400">
               <Link href="/" className="hover:text-slate-900 dark:text-slate-100">
                 Overview
               </Link>
