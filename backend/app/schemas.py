@@ -225,8 +225,13 @@ class DealRead(BaseModel):
     id: int
     customer_id: int
     title: str
-    amount: Decimal
+    amount: str
     stage: DealStage
+
+    @field_validator("amount", mode="before")
+    @classmethod
+    def _amount_to_str(cls, value) -> str:
+        return str(value)
     expected_close_date: date | None
     notes: str | None
     created_at: datetime
