@@ -156,7 +156,7 @@ export function TasksBoard() {
               className={`rounded-full px-3 py-1 text-sm ${
                 filter === option.value
                   ? "bg-slate-900 text-white"
-                  : "bg-slate-100 text-slate-700 dark:text-slate-300 hover:bg-slate-200"
+                  : "bg-slate-100 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-600"
               }`}
             >
               {option.label}

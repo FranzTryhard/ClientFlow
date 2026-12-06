@@ -169,7 +169,7 @@ export function CustomerWorkspace() {
                 className={`rounded-lg px-3 py-1.5 text-sm font-medium transition ${
                   active
                     ? "bg-slate-900 text-white"
-                    : "bg-slate-100 text-slate-700 dark:text-slate-300 hover:bg-slate-200"
+                    : "bg-slate-100 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-600"
                 }`}
               >
                 {tab.label}
@@ -282,7 +282,7 @@ export function CustomerWorkspace() {
                       <div className="inline-flex items-center gap-2">
                         <Link
                           href={`/customers/${customer.id}`}
-                          className="rounded-md px-2.5 py-1 text-xs font-medium text-slate-700 dark:text-slate-300 hover:bg-slate-100"
+                          className="rounded-md px-2.5 py-1 text-xs font-medium text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700"
                         >
                           View
                         </Link>

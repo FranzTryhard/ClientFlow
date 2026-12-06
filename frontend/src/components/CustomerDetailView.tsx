@@ -570,7 +570,7 @@ export function CustomerDetailView({ customerId }: { customerId: number }) {
                     className={`rounded-lg px-2.5 py-1 text-xs font-medium transition ${
                       active
                         ? "bg-slate-900 text-white"
-                        : "bg-slate-100 text-slate-700 dark:text-slate-300 hover:bg-slate-200"
+                        : "bg-slate-100 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-600"
                     }`}
                   >
                     {tab.label}
