@@ -1,0 +1,641 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Deals Pipeline — ClientFlow</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'brand-blue': '#2563EB',
+        'light-primary': '#004AC6',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#2563EB',
+        'light-on-primary-container': '#EEEFFF',
+        'light-secondary': '#495C95',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#ACBFFF',
+        'light-on-secondary-container': '#394C84',
+        'light-tertiary': '#943700',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#BC4800',
+        'light-on-tertiary-container': '#FFEDE6',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000A',
+        'light-success': '#006E2D',
+        'light-on-success': '#FFFFFF',
+        'light-success-container': '#7FFC97',
+        'light-on-success-container': '#002109',
+        'light-warning': '#904D00',
+        'light-on-warning': '#FFFFFF',
+        'light-warning-container': '#FFDCC3',
+        'light-on-warning-container': '#2F1500',
+        'light-background': '#FAF8FF',
+        'light-on-background': '#191B23',
+        'light-surface': '#FAF8FF',
+        'light-surface-dim': '#D9D9E5',
+        'light-surface-bright': '#FAF8FF',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F3F3FE',
+        'light-surface-container': '#EDEDF9',
+        'light-surface-container-high': '#E7E7F3',
+        'light-surface-container-highest': '#E1E2ED',
+        'light-on-surface': '#191B23',
+        'light-surface-variant': '#DFE1F4',
+        'light-on-surface-variant': '#434655',
+        'light-outline': '#737686',
+        'light-outline-variant': '#C3C6D7',
+        'light-inverse-surface': '#2E3039',
+        'light-inverse-on-surface': '#F0F0FB',
+        'light-inverse-primary': '#B4C5FF',
+        'light-shadow': '#000000',
+        'light-scrim': '#000000',
+        'dark-primary': '#B4C5FF',
+        'dark-on-primary': '#002A78',
+        'dark-primary-container': '#2563EB',
+        'dark-on-primary-container': '#EEEFFF',
+        'dark-secondary': '#B4C5FF',
+        'dark-on-secondary': '#182D63',
+        'dark-secondary-container': '#33467E',
+        'dark-on-secondary-container': '#A4B6F5',
+        'dark-tertiary': '#FFB596',
+        'dark-on-tertiary': '#581E00',
+        'dark-tertiary-container': '#BC4800',
+        'dark-on-tertiary-container': '#FFEDE6',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000A',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-success': '#62DF7D',
+        'dark-on-success': '#003914',
+        'dark-success-container': '#005320',
+        'dark-on-success-container': '#7FFC97',
+        'dark-warning': '#FFB77D',
+        'dark-on-warning': '#4D2600',
+        'dark-warning-container': '#6E3900',
+        'dark-on-warning-container': '#FFDCC3',
+        'dark-background': '#11131B',
+        'dark-on-background': '#E1E2ED',
+        'dark-surface': '#11131B',
+        'dark-surface-dim': '#11131B',
+        'dark-surface-bright': '#373942',
+        'dark-surface-container-lowest': '#0C0E16',
+        'dark-surface-container-low': '#191B23',
+        'dark-surface-container': '#1D1F27',
+        'dark-surface-container-high': '#282A32',
+        'dark-surface-container-highest': '#32343D',
+        'dark-on-surface': '#E1E2ED',
+        'dark-surface-variant': '#434655',
+        'dark-on-surface-variant': '#C3C6D7',
+        'dark-outline': '#8D90A0',
+        'dark-outline-variant': '#434655',
+        'dark-inverse-surface': '#E1E2ED',
+        'dark-inverse-on-surface': '#2E3039',
+        'dark-inverse-primary': '#0053DB',
+        'dark-shadow': '#000000',
+        'dark-scrim': '#000000',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '8px',
+        'md': '10px',
+        'lg': '12px',
+        'xl': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '48px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Inter"', 'sans-serif'],
+        'headline': ['"Inter"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['40px', { lineHeight: '48px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['30px', { lineHeight: '38px', letterSpacing: '-0.3px', fontWeight: '700' }],
+        'headline-lg': ['28px', { lineHeight: '36px', letterSpacing: '-0.3px', fontWeight: '600' }],
+        'headline-md': ['24px', { lineHeight: '32px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'title-lg': ['20px', { lineHeight: '28px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'label-sm': ['11px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '240ms',
+        'surface-exit': '160ms',
+        'skeleton-pulse': '1500ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+        'skeleton-pulse': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-enter': 'cubic-bezier(0.05, 0.7, 0.1, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 0.8, 0.15)',
+        'skeleton-pulse': 'ease-in-out',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-light-surface dark:bg-dark-surface text-light-on-surface dark:text-dark-on-surface font-body antialiased">
+
+  <div class="min-h-[1024px] flex bg-light-surface dark:bg-dark-surface" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Persistent Left Sidebar -->
+    <aside class="min-h-[1024px] w-60 shrink-0 bg-light-surface-container-low dark:bg-dark-surface-container-low border-r border-light-outline-variant dark:border-dark-outline-variant flex flex-col justify-between p-gutter-md" data-stitch-vh="min-h-[1024px]===min-h-screen">
+      <div class="flex flex-col gap-gutter-lg">
+        <!-- Brand Mark -->
+        <div class="flex items-center gap-gutter-sm px-gutter-sm pt-gutter-xs">
+          <div class="w-8 h-8 rounded bg-brand-blue text-light-on-primary flex items-center justify-center shadow-[0_1px_2px_rgba(17,19,27,0.12)]">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">hub</span>
+          </div>
+          <span class="font-headline text-title-md text-light-on-surface dark:text-dark-on-surface" data-design-text-token="title-md">ClientFlow</span>
+        </div>
+
+        <!-- Primary Navigation -->
+        <nav aria-label="Main navigation" class="flex flex-col gap-gutter-xs">
+          <a href="#dashboard" class="flex items-center gap-gutter-sm px-gutter-sm py-2 rounded text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container dark:hover:bg-dark-surface-container-high hover:text-light-on-surface dark:hover:text-dark-on-surface transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">dashboard</span>
+            <span class="font-label text-label-lg" data-design-text-token="label-lg">Dashboard</span>
+          </a>
+          <a href="#deals" aria-current="page" class="flex items-center justify-between px-gutter-sm py-2 rounded bg-light-primary-container/10 dark:bg-dark-primary/15 text-light-primary dark:text-dark-primary transition-colors duration-state-change">
+            <span class="flex items-center gap-gutter-sm">
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">handshake</span>
+              <span class="font-label text-label-lg" data-design-text-token="label-lg">Deals</span>
+            </span>
+            <!-- COMPONENT: badge-numeric -->
+            <span data-component-id="badge-numeric" data-component-type="badge" data-component-variant="numeric" role="status" class="inline-flex items-center justify-center min-w-6 h-6 px-1.5 rounded-full bg-brand-blue text-light-on-primary">
+              <span data-design-text-token="label-md" class="font-label text-label-md tabular-nums">14</span>
+            </span>
+          </a>
+          <a href="#contacts" class="flex items-center gap-gutter-sm px-gutter-sm py-2 rounded text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container dark:hover:bg-dark-surface-container-high hover:text-light-on-surface dark:hover:text-dark-on-surface transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">group</span>
+            <span class="font-label text-label-lg" data-design-text-token="label-lg">Contacts</span>
+          </a>
+          <a href="#accounts" class="flex items-center gap-gutter-sm px-gutter-sm py-2 rounded text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container dark:hover:bg-dark-surface-container-high hover:text-light-on-surface dark:hover:text-dark-on-surface transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">apartment</span>
+            <span class="font-label text-label-lg" data-design-text-token="label-lg">Accounts</span>
+          </a>
+          <a href="#tasks" class="flex items-center gap-gutter-sm px-gutter-sm py-2 rounded text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container dark:hover:bg-dark-surface-container-high hover:text-light-on-surface dark:hover:text-dark-on-surface transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">check_box</span>
+            <span class="font-label text-label-lg" data-design-text-token="label-lg">Tasks</span>
+          </a>
+        </nav>
+      </div>
+
+      <!-- Bottom Workspace Controls -->
+      <div class="flex flex-col gap-gutter-sm pt-gutter-md border-t border-light-outline-variant dark:border-dark-outline-variant">
+        <button type="button" onclick="document.documentElement.classList.toggle(&#39;dark&#39;)" class="flex items-center justify-between w-full px-gutter-sm py-2 rounded text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container dark:hover:bg-dark-surface-container-high hover:text-light-on-surface dark:hover:text-dark-on-surface transition-colors duration-state-change">
+          <span class="flex items-center gap-gutter-sm">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">contrast</span>
+            <span class="font-label text-label-md" data-design-text-token="label-md">Appearance</span>
+          </span>
+          <span class="font-label text-label-md text-light-primary dark:text-dark-primary" data-design-text-token="label-md">Auto</span>
+        </button>
+
+        <div class="flex items-center gap-gutter-sm px-gutter-sm py-1.5">
+          <!-- COMPONENT: avatar-initials -->
+          <div data-component-id="avatar-initials" data-component-type="avatar" data-component-variant="initials" role="img" aria-label="Maya Lin" class="w-8 h-8 rounded-full bg-light-primary-container text-light-on-primary-container flex items-center justify-center shrink-0">
+            <span data-design-text-token="label-md" class="font-label text-label-md">ML</span>
+          </div>
+          <div class="flex flex-col min-w-0">
+            <span class="font-label text-label-md text-light-on-surface dark:text-dark-on-surface" data-design-text-token="label-md">Maya Lin</span>
+            <span class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant" data-design-text-token="body-sm">VP of Sales</span>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Workspace -->
+    <div class="flex-1 flex flex-col min-w-0">
+
+      <!-- Top Header -->
+      <header class="h-16 px-gutter-lg border-b border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container-low flex items-center justify-between gap-gutter-md">
+        <div class="flex items-center gap-gutter-md">
+          <h1 class="font-headline text-headline-md text-light-on-surface dark:text-dark-on-surface" data-design-text-token="headline-md">Deals pipeline</h1>
+        </div>
+
+        <div class="flex items-center gap-gutter-sm">
+          <!-- COMPONENT: input-field-icon -->
+          <label data-component-id="input-field-icon" data-component-type="input-field" data-component-variant="with-icon" class="relative flex items-center w-64">
+            <span class="sr-only">Search deals</span>
+            <span aria-hidden="true" class="material-symbols-outlined text-[18px] text-light-on-surface-variant dark:text-dark-on-surface-variant absolute left-3 pointer-events-none">search</span>
+            <input type="search" placeholder="Search deals or accounts..." class="h-9 w-full pl-9 pr-3 rounded bg-light-surface-container-low dark:bg-dark-surface-container-high border border-light-outline-variant dark:border-dark-outline-variant font-body text-body-md text-light-on-surface dark:text-dark-on-surface placeholder:text-light-on-surface-variant dark:placeholder:text-dark-on-surface-variant focus:outline-none focus:border-brand-blue focus:ring-2 focus:ring-brand-blue/20 transition-colors duration-state-change">
+          </label>
+
+          <!-- COMPONENT: button-icon -->
+          <button data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Notifications" class="relative inline-flex items-center justify-center w-9 h-9 rounded text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container dark:hover:bg-dark-surface-container-high focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-blue transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">notifications</span>
+            <!-- COMPONENT: badge-dot -->
+            <span data-component-id="badge-dot" data-component-type="badge" data-component-variant="dot" role="status" aria-label="Unread notifications" class="absolute top-2 right-2 w-2 h-2 rounded-full bg-brand-blue ring-2 ring-light-surface-container-lowest dark:ring-dark-surface-container-low"></span>
+          </button>
+
+          <!-- COMPONENT: button-with-icon -->
+          <button data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" type="button" onclick="document.getElementById(&#39;new-deal-modal&#39;).showModal()" class="inline-flex items-center justify-center gap-gutter-xs h-9 px-gutter-md rounded bg-brand-blue text-light-on-primary shadow-[0_1px_2px_rgba(17,19,27,0.08)] hover:bg-light-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-blue focus-visible:ring-offset-2 transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">add</span>
+            <span class="font-label text-label-lg" data-design-text-token="label-lg">New deal</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- Main Content -->
+      <main class="flex-1 p-gutter-lg pb-24 flex flex-col gap-gutter-lg max-w-[1440px] w-full mx-auto">
+
+        <!-- KPI Summary Strip -->
+        <section aria-label="Pipeline metrics" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-gutter-md items-stretch">
+          <!-- COMPONENT: card-elevated -->
+          <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="h-full p-gutter-md rounded-lg bg-light-surface-container-lowest dark:bg-dark-surface-container-high border border-light-outline-variant dark:border-dark-outline-variant shadow-[0_1px_3px_rgba(17,19,27,0.06),0_1px_2px_rgba(17,19,27,0.04)] flex flex-col justify-between gap-gutter-sm">
+            <div class="flex items-center justify-between gap-gutter-sm">
+              <span class="font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant" data-design-text-token="label-md">Total pipeline</span>
+              <span class="material-symbols-outlined text-[18px] text-light-primary dark:text-dark-primary" aria-hidden="true">account_balance_wallet</span>
+            </div>
+            <div class="flex items-center justify-between gap-gutter-sm min-w-0">
+              <span class="font-headline text-headline-md text-light-on-surface dark:text-dark-on-surface tabular-nums" data-design-text-token="headline-md">$642,800</span>
+              <span class="shrink-0 inline-flex items-center px-2 py-0.5 rounded-full bg-light-success-container dark:bg-dark-success-container text-light-on-success-container dark:text-dark-on-success-container font-label text-label-md tabular-nums" data-design-text-token="label-md">+14.2%</span>
+            </div>
+          </article>
+
+          <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="h-full p-gutter-md rounded-lg bg-light-surface-container-lowest dark:bg-dark-surface-container-high border border-light-outline-variant dark:border-dark-outline-variant shadow-[0_1px_3px_rgba(17,19,27,0.06),0_1px_2px_rgba(17,19,27,0.04)] flex flex-col justify-between gap-gutter-sm">
+            <div class="flex items-center justify-between gap-gutter-sm">
+              <span class="font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant" data-design-text-token="label-md">Weighted forecast</span>
+              <span class="material-symbols-outlined text-[18px] text-light-primary dark:text-dark-primary" aria-hidden="true">trending_up</span>
+            </div>
+            <div class="flex items-center justify-between gap-gutter-sm min-w-0">
+              <span class="font-headline text-headline-md text-light-on-surface dark:text-dark-on-surface tabular-nums" data-design-text-token="headline-md">$389,400</span>
+              <span class="shrink-0 font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums" data-design-text-token="body-sm">82% of Q4</span>
+            </div>
+          </article>
+
+          <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="h-full p-gutter-md rounded-lg bg-light-surface-container-lowest dark:bg-dark-surface-container-high border border-light-outline-variant dark:border-dark-outline-variant shadow-[0_1px_3px_rgba(17,19,27,0.06),0_1px_2px_rgba(17,19,27,0.04)] flex flex-col justify-between gap-gutter-sm">
+            <div class="flex items-center justify-between gap-gutter-sm">
+              <span class="font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant" data-design-text-token="label-md">Closing this month</span>
+              <span class="material-symbols-outlined text-[18px] text-light-warning dark:text-dark-warning" aria-hidden="true">event</span>
+            </div>
+            <div class="flex items-center justify-between gap-gutter-sm min-w-0">
+              <span class="font-headline text-headline-md text-light-on-surface dark:text-dark-on-surface tabular-nums" data-design-text-token="headline-md">6 deals</span>
+              <span class="shrink-0 font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums" data-design-text-token="body-sm">$184,500</span>
+            </div>
+          </article>
+
+          <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="h-full p-gutter-md rounded-lg bg-light-surface-container-lowest dark:bg-dark-surface-container-high border border-light-outline-variant dark:border-dark-outline-variant shadow-[0_1px_3px_rgba(17,19,27,0.06),0_1px_2px_rgba(17,19,27,0.04)] flex flex-col justify-between gap-gutter-sm">
+            <div class="flex items-center justify-between gap-gutter-sm">
+              <span class="font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant" data-design-text-token="label-md">Win rate</span>
+              <span class="material-symbols-outlined text-[18px] text-light-success dark:text-dark-success" aria-hidden="true">verified</span>
+            </div>
+            <div class="flex items-center justify-between gap-gutter-sm min-w-0">
+              <span class="font-headline text-headline-md text-light-on-surface dark:text-dark-on-surface tabular-nums" data-design-text-token="headline-md">34.8%</span>
+              <span class="shrink-0 font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums" data-design-text-token="body-sm">Avg 28d</span>
+            </div>
+          </article>
+        </section>
+
+        <!-- View Toolbar & Pipeline Views -->
+        <section class="flex flex-col gap-gutter-md">
+          <div class="flex flex-wrap items-center justify-between gap-gutter-md">
+            <!-- COMPONENT: tabs-with-icon -->
+            <div data-component-id="tabs-with-icon" data-component-type="tabs" data-component-variant="with-icon">
+              <div role="tablist" aria-label="Pipeline views" class="inline-flex items-center gap-gutter-xs p-1 rounded bg-light-surface-container dark:bg-dark-surface-container-high">
+                <button role="tab" id="tab-board" aria-selected="true" aria-controls="panel-board" tabindex="0" onclick="switchTab(&#39;board&#39;)" class="inline-flex items-center gap-gutter-xs px-3 py-1.5 rounded-sm bg-light-surface-container-lowest dark:bg-dark-surface-container-highest text-light-on-surface dark:text-dark-on-surface shadow-[0_1px_2px_rgba(17,19,27,0.06)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-blue transition-colors duration-state-change">
+                  <span class="material-symbols-outlined text-[18px] text-brand-blue dark:text-dark-primary" aria-hidden="true">view_kanban</span>
+                  <span class="font-label text-label-lg" data-design-text-token="label-lg">Board</span>
+                </button>
+                <button role="tab" id="tab-table" aria-selected="false" aria-controls="panel-table" tabindex="-1" onclick="switchTab(&#39;table&#39;)" class="inline-flex items-center gap-gutter-xs px-3 py-1.5 rounded-sm text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-blue transition-colors duration-state-change">
+                  <span class="material-symbols-outlined text-[18px]" aria-hidden="true">table_rows</span>
+                  <span class="font-label text-label-lg" data-design-text-token="label-lg">Table</span>
+                </button>
+              </div>
+            </div>
+
+            <div class="flex items-center gap-gutter-sm">
+              <!-- COMPONENT: select-native -->
+              <label data-component-id="select-native" data-component-type="select" data-component-variant="native" class="flex items-center gap-gutter-xs">
+                <span class="sr-only">Filter by owner</span>
+                <select class="h-9 px-3 rounded bg-light-surface-container-lowest dark:bg-dark-surface-container-high border border-light-outline-variant dark:border-dark-outline-variant font-body text-body-md text-light-on-surface dark:text-dark-on-surface focus:outline-none focus:border-brand-blue focus:ring-2 focus:ring-brand-blue/20">
+                  <option value="all" selected data-design-text-token="body-md">All owners</option>
+                  <option value="ml" data-design-text-token="body-md">Maya Lin</option>
+                  <option value="dk" data-design-text-token="body-md">Devon Patel</option>
+                  <option value="sr" data-design-text-token="body-md">Sofia Reyes</option>
+                </select>
+              </label>
+
+              <!-- COMPONENT: button-secondary -->
+              <button data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" type="button" onclick="showExportToast()" class="inline-flex items-center justify-center gap-gutter-xs h-9 px-gutter-md rounded bg-light-surface-container-lowest dark:bg-dark-surface-container-high border border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface dark:text-dark-on-surface shadow-[0_1px_2px_rgba(17,19,27,0.04)] hover:bg-light-surface-container dark:hover:bg-dark-surface-container-highest focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-blue transition-colors duration-state-change">
+                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">download</span>
+                <span class="font-label text-label-lg" data-design-text-token="label-lg">Export CSV</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Board Panel -->
+          <div role="tabpanel" id="panel-board" aria-labelledby="tab-board" tabindex="0" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-gutter-md items-start">
+
+            <!-- Stage 1: Qualified -->
+            <div class="flex flex-col gap-gutter-sm p-gutter-sm rounded-lg bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant">
+              <div class="flex items-center justify-between px-gutter-xs py-1">
+                <div class="flex items-center gap-gutter-xs">
+                  <span class="w-2 h-2 rounded-full bg-light-outline dark:bg-dark-outline" aria-hidden="true"></span>
+                  <h2 class="font-label text-label-lg text-light-on-surface dark:text-dark-on-surface" data-design-text-token="label-lg">Qualified</h2>
+                </div>
+                <span class="font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums" data-design-text-token="label-md">2 • $89,000</span>
+              </div>
+
+              <!-- Deal Card 1 -->
+              <article data-component-id="card-interactive" data-component-type="card" data-component-variant="interactive" class="p-gutter-md rounded-lg bg-light-surface-container-lowest dark:bg-dark-surface-container-high border border-light-outline-variant dark:border-dark-outline-variant shadow-[0_1px_3px_rgba(17,19,27,0.06)] hover:border-brand-blue/50 hover:shadow-[0_6px_16px_rgba(17,19,27,0.08)] transition-colors duration-state-change flex flex-col gap-gutter-sm">
+                <div class="flex items-start justify-between gap-gutter-xs">
+                  <div>
+                    <h3 class="font-title text-title-md text-light-on-surface dark:text-dark-on-surface" data-design-text-token="title-md">Helios BioLabs</h3>
+                    <p class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant" data-design-text-token="body-sm">Seat expansion</p>
+                  </div>
+                  <span class="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant" data-design-text-token="mono-sm">#CF-814</span>
+                </div>
+                <div class="flex items-center justify-between pt-gutter-xs border-t border-light-outline-variant dark:border-dark-outline-variant">
+                  <span class="font-label text-label-lg text-light-on-surface dark:text-dark-on-surface tabular-nums" data-design-text-token="label-lg">$54,000</span>
+                  <div class="flex items-center gap-gutter-xs">
+                    <span class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant" data-design-text-token="body-sm">Dec 18</span>
+                    <div role="img" aria-label="Devon Patel" class="w-6 h-6 rounded-full bg-light-secondary-container dark:bg-dark-secondary-container text-light-on-secondary-container dark:text-dark-on-secondary-container flex items-center justify-center">
+                      <span class="font-label text-label-md" data-design-text-token="label-md">DP</span>
+                    </div>
+                  </div>
+                </div>
+              </article>
+
+              <!-- Deal Card 2 -->
+              <article data-component-id="card-interactive" data-component-type="card" data-component-variant="interactive" class="p-gutter-md rounded-lg bg-light-surface-container-lowest dark:bg-dark-surface-container-high border border-light-outline-variant dark:border-dark-outline-variant shadow-[0_1px_3px_rgba(17,19,27,0.06)] hover:border-brand-blue/50 hover:shadow-[0_6px_16px_rgba(17,19,27,0.08)] transition-colors duration-state-change flex flex-col gap-gutter-sm">
+                <div class="flex items-start justify-between gap-gutter-xs">
+                  <div>
+                    <h3 class="font-title text-title-md text-light-on-surface dark:text-dark-on-surface" data-design-text-token="title-md">Kestrel Freight</h3>
+                    <p class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant" data-design-text-token="body-sm">Core CRM rollout</p>
+                  </div>
+                  <span class="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant" data-design-text-token="mono-sm">#CF-829</span>
+                </div>
+                <div class="flex items-center justify-between pt-gutter-xs border-t border-light-outline-variant dark:border-dark-outline-variant">
+                  <span class="font-label text-label-lg text-light-on-surface dark:text-dark-on-surface tabular-nums" data-design-text-token="label-lg">$35,000</span>
+                  <div class="flex items-center gap-gutter-xs">
+                    <span class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant" data-design-text-token="body-sm">Jan 09</span>
+                    <div role="img" aria-label="Sofia Reyes" class="w-6 h-6 rounded-full bg-light-primary-container text-light-on-primary-container flex items-center justify-center">
+                      <span class="font-label text-label-md" data-design-text-token="label-md">SR</span>
+                    </div>
+                  </div>
+                </div>
+              </article>
+            </div>
+
+            <!-- Stage 2: Proposal sent -->
+            <div class="flex flex-col gap-gutter-sm p-gutter-sm rounded-lg bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant">
+              <div class="flex items-center justify-between px-gutter-xs py-1">
+                <div class="flex items-center gap-gutter-xs">
+                  <span class="w-2 h-2 rounded-full bg-brand-blue" aria-hidden="true"></span>
+                  <h2 class="font-label text-label-lg text-light-on-surface dark:text-dark-on-surface" data-design-text-token="label-lg">Proposal sent</h2>
+                </div>
+                <span class="font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums" data-design-text-token="label-md">2 • $112,500</span>
+              </div>
+
+              <!-- Deal Card 3 -->
+              <article data-component-id="card-interactive" data-component-type="card" data-component-variant="interactive" class="p-gutter-md rounded-lg bg-light-surface-container-lowest dark:bg-dark-surface-container-high border border-light-outline-variant dark:border-dark-outline-variant shadow-[0_1px_3px_rgba(17,19,27,0.06)] hover:border-brand-blue/50 hover:shadow-[0_6px_16px_rgba(17,19,27,0.08)] transition-colors duration-state-change flex flex-col gap-gutter-sm">
+                <div class="flex items-start justify-between gap-gutter-xs">
+                  <div>
+                    <h3 class="font-title text-title-md text-light-on-surface dark:text-dark-on-surface" data-design-text-token="title-md">Vanguard Cloud</h3>
+                    <p class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant" data-design-text-token="body-sm">Enterprise annual</p>
+                  </div>
+                  <span data-component-id="badge-warning" data-component-type="badge" data-component-variant="warning" role="status" class="inline-flex items-center px-2 py-0.5 rounded-full bg-light-warning-container dark:bg-dark-warning-container text-light-on-warning-container dark:text-dark-on-warning-container font-label text-label-md" data-design-text-token="label-md">At risk</span>
+                </div>
+                <div class="flex items-center justify-between pt-gutter-xs border-t border-light-outline-variant dark:border-dark-outline-variant">
+                  <span class="font-label text-label-lg text-light-on-surface dark:text-dark-on-surface tabular-nums" data-design-text-token="label-lg">$64,000</span>
+                  <div class="flex items-center gap-gutter-xs">
+                    <span class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant" data-design-text-token="body-sm">Dec 12</span>
+                    <div role="img" aria-label="Maya Lin" class="w-6 h-6 rounded-full bg-light-primary-container text-light-on-primary-container flex items-center justify-center">
+                      <span class="font-label text-label-md" data-design-text-token="label-md">ML</span>
+                    </div>
+                  </div>
+                </div>
+              </article>
+
+              <!-- Deal Card 4 -->
+              <article data-component-id="card-interactive" data-component-type="card" data-component-variant="interactive" class="p-gutter-md rounded-lg bg-light-surface-container-lowest dark:bg-dark-surface-container-high border border-light-outline-variant dark:border-dark-outline-variant shadow-[0_1px_3px_rgba(17,19,27,0.06)] hover:border-brand-blue/50 hover:shadow-[0_6px_16px_rgba(17,19,27,0.08)] transition-colors duration-state-change flex flex-col gap-gutter-sm">
+                <div class="flex flex-col gap-1">
+                  <span class="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant" data-design-text-token="mono-sm">#CF-792</span>
+                  <h3 class="font-label text-label-lg text-light-on-surface dark:text-dark-on-surface" data-design-text-token="label-lg">Northstar Logistics</h3>
+                  <p class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant" data-design-text-token="body-sm">Multi-region sync</p>
+                </div>
+                <div class="flex items-center justify-between pt-gutter-xs border-t border-light-outline-variant dark:border-dark-outline-variant">
+                  <span class="font-label text-label-lg text-light-on-surface dark:text-dark-on-surface tabular-nums" data-design-text-token="label-lg">$48,500</span>
+                  <div class="flex items-center gap-gutter-xs">
+                    <span class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant" data-design-text-token="body-sm">Dec 21</span>
+                    <div role="img" aria-label="Devon Patel" class="w-6 h-6 rounded-full bg-light-secondary-container dark:bg-dark-secondary-container text-light-on-secondary-container dark:text-dark-on-secondary-container flex items-center justify-center">
+                      <span class="font-label text-label-md" data-design-text-token="label-md">DP</span>
+                    </div>
+                  </div>
+                </div>
+              </article>
+            </div>
+
+            <!-- Stage 3: Negotiation -->
+            <div class="flex flex-col gap-gutter-sm p-gutter-sm rounded-lg bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant">
+              <div class="flex items-center justify-between px-gutter-xs py-1">
+                <div class="flex items-center gap-gutter-xs">
+                  <span class="w-2 h-2 rounded-full bg-light-warning dark:bg-dark-warning" aria-hidden="true"></span>
+                  <h2 class="font-label text-label-lg text-light-on-surface dark:text-dark-on-surface" data-design-text-token="label-lg">Negotiation</h2>
+                </div>
+                <span class="font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums" data-design-text-token="label-md">1 • $124,000</span>
+              </div>
+
+              <!-- Deal Card 5 -->
+              <article data-component-id="card-interactive" data-component-type="card" data-component-variant="interactive" class="p-gutter-md rounded-lg bg-light-surface-container-lowest dark:bg-dark-surface-container-high border border-light-outline-variant dark:border-dark-outline-variant shadow-[0_1px_3px_rgba(17,19,27,0.06)] hover:border-brand-blue/50 hover:shadow-[0_6px_16px_rgba(17,19,27,0.08)] transition-colors duration-state-change flex flex-col gap-gutter-sm">
+                <div class="flex items-start justify-between gap-gutter-xs">
+                  <div>
+                    <h3 class="font-title text-title-md text-light-on-surface dark:text-dark-on-surface" data-design-text-token="title-md">Acme Enterprise</h3>
+                    <p class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant" data-design-text-token="body-sm">480-seat renewal</p>
+                  </div>
+                  <span class="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant" data-design-text-token="mono-sm">#CF-741</span>
+                </div>
+                <div class="flex items-center justify-between pt-gutter-xs border-t border-light-outline-variant dark:border-dark-outline-variant">
+                  <span class="font-label text-label-lg text-light-on-surface dark:text-dark-on-surface tabular-nums" data-design-text-token="label-lg">$124,000</span>
+                  <div class="flex items-center gap-gutter-xs">
+                    <span class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant" data-design-text-token="body-sm">Dec 15</span>
+                    <div role="img" aria-label="Maya Lin" class="w-6 h-6 rounded-full bg-light-primary-container text-light-on-primary-container flex items-center justify-center">
+                      <span class="font-label text-label-md" data-design-text-token="label-md">ML</span>
+                    </div>
+                  </div>
+                </div>
+              </article>
+            </div>
+
+            <!-- Stage 4: Closed won -->
+            <div class="flex flex-col gap-gutter-sm p-gutter-sm rounded-lg bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant">
+              <div class="flex items-center justify-between px-gutter-xs py-1">
+                <div class="flex items-center gap-gutter-xs">
+                  <span class="w-2 h-2 rounded-full bg-light-success dark:bg-dark-success" aria-hidden="true"></span>
+                  <h2 class="font-label text-label-lg text-light-on-surface dark:text-dark-on-surface" data-design-text-token="label-lg">Closed won</h2>
+                </div>
+                <span class="font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums" data-design-text-token="label-md">1 • $92,300</span>
+              </div>
+
+              <!-- Deal Card 6 -->
+              <article data-component-id="card-interactive" data-component-type="card" data-component-variant="interactive" class="p-gutter-md rounded-lg bg-light-surface-container-lowest dark:bg-dark-surface-container-high border border-light-outline-variant dark:border-dark-outline-variant shadow-[0_1px_3px_rgba(17,19,27,0.06)] flex flex-col gap-gutter-sm">
+                <div class="flex items-start justify-between gap-gutter-xs">
+                  <div>
+                    <h3 class="font-title text-title-md text-light-on-surface dark:text-dark-on-surface" data-design-text-token="title-md">Meridian FinTech</h3>
+                    <p class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant" data-design-text-token="body-sm">Global team plan</p>
+                  </div>
+                  <span data-component-id="badge-success" data-component-type="badge" data-component-variant="success" role="status" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-light-success-container dark:bg-dark-success-container text-light-on-success-container dark:text-dark-on-success-container font-label text-label-md" data-design-text-token="label-md">Won</span>
+                </div>
+                <div class="flex items-center justify-between pt-gutter-xs border-t border-light-outline-variant dark:border-dark-outline-variant">
+                  <span class="font-label text-label-lg text-light-on-surface dark:text-dark-on-surface tabular-nums" data-design-text-token="label-lg">$92,300</span>
+                  <div class="flex items-center gap-gutter-xs">
+                    <span class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant" data-design-text-token="body-sm">Dec 04</span>
+                    <div role="img" aria-label="Sofia Reyes" class="w-6 h-6 rounded-full bg-light-primary-container text-light-on-primary-container flex items-center justify-center">
+                      <span class="font-label text-label-md" data-design-text-token="label-md">SR</span>
+                    </div>
+                  </div>
+                </div>
+              </article>
+            </div>
+
+          </div>
+
+          <!-- Table Panel (hidden by default) -->
+          <div role="tabpanel" id="panel-table" aria-labelledby="tab-table" tabindex="0" hidden class="rounded-lg bg-light-surface-container-lowest dark:bg-dark-surface-container-high border border-light-outline-variant dark:border-dark-outline-variant overflow-hidden shadow-[0_1px_3px_rgba(17,19,27,0.06)]">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="border-b border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-low dark:bg-dark-surface-container">
+                  <th class="px-gutter-md py-3 font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant">Account</th>
+                  <th class="px-gutter-md py-3 font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant">Stage</th>
+                  <th class="px-gutter-md py-3 font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant">Value</th>
+                  <th class="px-gutter-md py-3 font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant">Close date</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-light-outline-variant dark:divide-dark-outline-variant">
+                <tr>
+                  <td class="px-gutter-md py-3 font-body text-body-md text-light-on-surface dark:text-dark-on-surface">Acme Enterprise</td>
+                  <td class="px-gutter-md py-3 font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant">Negotiation</td>
+                  <td class="px-gutter-md py-3 font-label text-label-lg text-light-on-surface dark:text-dark-on-surface tabular-nums">$124,000</td>
+                  <td class="px-gutter-md py-3 font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Dec 15, 2026</td>
+                </tr>
+                <tr>
+                  <td class="px-gutter-md py-3 font-body text-body-md text-light-on-surface dark:text-dark-on-surface">Vanguard Cloud</td>
+                  <td class="px-gutter-md py-3 font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant">Proposal sent</td>
+                  <td class="px-gutter-md py-3 font-label text-label-lg text-light-on-surface dark:text-dark-on-surface tabular-nums">$64,000</td>
+                  <td class="px-gutter-md py-3 font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Dec 12, 2026</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <!-- New Deal Modal -->
+  <dialog id="new-deal-modal" data-component-id="modal-standard" data-component-type="modal" data-component-variant="standard" aria-labelledby="new-deal-title" class="w-full max-w-md p-6 rounded-lg bg-light-surface-container-lowest dark:bg-dark-surface-container-high text-light-on-surface dark:text-dark-on-surface border border-light-outline-variant dark:border-dark-outline-variant shadow-[0_20px_40px_-8px_rgba(17,19,27,0.20)] backdrop:bg-light-scrim/40">
+    <header class="flex items-start justify-between gap-4 mb-4">
+      <div>
+        <h2 id="new-deal-title" data-design-text-token="title-lg" class="font-headline text-title-lg text-light-on-surface dark:text-dark-on-surface">Create deal</h2>
+        <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant mt-1">Add a new opportunity to the Q4 sales pipeline.</p>
+      </div>
+      <button type="button" onclick="document.getElementById(&#39;new-deal-modal&#39;).close()" aria-label="Close dialog" class="inline-flex items-center justify-center w-8 h-8 rounded text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container dark:hover:bg-dark-surface-container-highest transition-colors duration-state-change">
+        <span class="material-symbols-outlined text-[20px]" aria-hidden="true">close</span>
+      </button>
+    </header>
+    <form method="dialog" class="flex flex-col gap-gutter-md">
+      <label class="flex flex-col gap-1.5">
+        <span class="font-label text-label-md text-light-on-surface dark:text-dark-on-surface" data-design-text-token="label-md">Account name</span>
+        <input type="text" placeholder="e.g. Horizon Robotics" class="h-10 w-full px-3 rounded bg-light-surface-container-lowest dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant font-body text-body-md text-light-on-surface dark:text-dark-on-surface focus:outline-none focus:border-brand-blue focus:ring-2 focus:ring-brand-blue/20">
+      </label>
+      <label class="flex flex-col gap-1.5">
+        <span class="font-label text-label-md text-light-on-surface dark:text-dark-on-surface" data-design-text-token="label-md">Estimated value</span>
+        <input type="text" placeholder="$45,000" class="h-10 w-full px-3 rounded bg-light-surface-container-lowest dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant font-body text-body-md text-light-on-surface dark:text-dark-on-surface focus:outline-none focus:border-brand-blue focus:ring-2 focus:ring-brand-blue/20">
+      </label>
+      <footer class="flex items-center justify-end gap-2 pt-2">
+        <button type="button" onclick="document.getElementById(&#39;new-deal-modal&#39;).close()" class="inline-flex items-center justify-center h-10 px-4 rounded border border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface dark:text-dark-on-surface hover:bg-light-surface-container dark:hover:bg-dark-surface-container-highest transition-colors duration-state-change">
+          <span class="font-label text-label-lg" data-design-text-token="label-lg">Cancel</span>
+        </button>
+        <button type="submit" class="inline-flex items-center justify-center h-10 px-4 rounded bg-brand-blue text-light-on-primary hover:bg-light-primary transition-colors duration-state-change">
+          <span class="font-label text-label-lg" data-design-text-token="label-lg">Save deal</span>
+        </button>
+      </footer>
+    </form>
+  </dialog>
+
+  <!-- Floating Toast -->
+  <div id="export-toast" hidden role="status" aria-live="polite" data-component-id="toast-success" data-component-type="toast" data-component-variant="success" class="fixed bottom-6 right-6 z-50 flex items-center justify-between gap-3 px-4 py-3 rounded-md bg-light-surface-container-lowest dark:bg-dark-surface-container-high border border-light-outline-variant dark:border-dark-outline-variant shadow-[0_8px_24px_-4px_rgba(17,19,27,0.16)]">
+    <div class="flex items-center gap-2.5">
+      <span class="material-symbols-outlined text-[20px] text-light-success dark:text-dark-success" aria-hidden="true">check_circle</span>
+      <span data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface dark:text-dark-on-surface">Pipeline exported to CSV</span>
+    </div>
+    <button type="button" onclick="document.getElementById(&#39;export-toast&#39;).hidden = true" aria-label="Dismiss feedback" class="inline-flex items-center justify-center w-7 h-7 rounded text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container dark:hover:bg-dark-surface-container-highest">
+      <span class="material-symbols-outlined text-[18px]" aria-hidden="true">close</span>
+    </button>
+  </div>
+
+  <script>
+    function switchTab(target) {
+      var boardTab = document.getElementById('tab-board');
+      var tableTab = document.getElementById('tab-table');
+      var boardPanel = document.getElementById('panel-board');
+      var tablePanel = document.getElementById('panel-table');
+      var isBoard = target === 'board';
+
+      boardTab.setAttribute('aria-selected', String(isBoard));
+      boardTab.setAttribute('tabindex', isBoard ? '0' : '-1');
+      tableTab.setAttribute('aria-selected', String(!isBoard));
+      tableTab.setAttribute('tabindex', !isBoard ? '0' : '-1');
+
+      boardPanel.hidden = !isBoard;
+      tablePanel.hidden = isBoard;
+
+      var activeClasses = ['bg-light-surface-container-lowest', 'dark:bg-dark-surface-container-highest', 'text-light-on-surface', 'dark:text-dark-on-surface', 'shadow-[0_1px_2px_rgba(17,19,27,0.06)]'];
+      var inactiveClasses = ['text-light-on-surface-variant', 'dark:text-dark-on-surface-variant'];
+
+      if (isBoard) {
+        boardTab.classList.add.apply(boardTab.classList, activeClasses);
+        boardTab.classList.remove.apply(boardTab.classList, inactiveClasses);
+        tableTab.classList.remove.apply(tableTab.classList, activeClasses);
+        tableTab.classList.add.apply(tableTab.classList, inactiveClasses);
+      } else {
+        tableTab.classList.add.apply(tableTab.classList, activeClasses);
+        tableTab.classList.remove.apply(tableTab.classList, inactiveClasses);
+        boardTab.classList.remove.apply(boardTab.classList, activeClasses);
+        boardTab.classList.add.apply(boardTab.classList, inactiveClasses);
+      }
+    }
+
+    function showExportToast() {
+      var toast = document.getElementById('export-toast');
+      toast.hidden = false;
+      setTimeout(function() { toast.hidden = true; }, 3500);
+    }
+  </script>
+
+
+</body></html>
