@@ -53,6 +53,7 @@ def list_interactions(
         total=total,
         limit=limit,
         offset=offset,
+        has_more=(offset + len(items) < total),
     )
 
 
