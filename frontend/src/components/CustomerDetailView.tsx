@@ -151,6 +151,12 @@ export function CustomerDetailView({ customerId }: { customerId: number }) {
       toast.show("Customer deleted", "success");
       router.push("/customers");
       router.refresh();
+      // Fallback in case client-side navigation is blocked
+      setTimeout(() => {
+        if (window.location.pathname !== "/customers") {
+          window.location.assign("/customers");
+        }
+      }, 300);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Failed to delete customer.");
     }
