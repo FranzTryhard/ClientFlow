@@ -69,6 +69,10 @@ def register(request: Request, payload: UserCreate, db: DbSession) -> TokenRespo
     db.add(user)
     db.commit()
     db.refresh(user)
+    vtoken = secrets.token_urlsafe(32)
+    user.verification_token = vtoken
+    user.verification_expires = datetime.now(UTC) + timedelta(hours=24)
+    db.commit()
     token = create_access_token(str(user.id))
     return TokenResponse(access_token=token, user=UserRead.model_validate(user))
 
@@ -123,3 +127,34 @@ def reset_password(payload: ResetPasswordRequest, db: DbSession) -> dict:
     user.reset_token_expires = None
     db.commit()
     return {"status": "ok", "message": "Password reset successfully."}
+
+
+@router.get("/verify-email")
+def verify_email(token: str, db: DbSession) -> dict:
+    user = db.scalar(select(User).where(User.verification_token == token))
+    now = datetime.now(UTC)
+    expires = user.verification_expires if user is not None else None
+    if expires is not None and expires.tzinfo is None:
+        expires = expires.replace(tzinfo=UTC)
+    if user is None or expires is None or expires < now:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Invalid or expired token",
+        )
+    user.is_verified = True
+    user.verification_token = None
+    user.verification_expires = None
+    db.commit()
+    return {"status": "ok", "message": "Email verified."}
+
+
+@router.post("/resend-verification")
+def resend_verification(payload: ForgotPasswordRequest, db: DbSession) -> dict:
+    user = db.scalar(select(User).where(User.email == payload.email.strip().lower()))
+    if user is None or user.is_verified:
+        return {"status": "ok", "message": "If applicable, a verification email has been sent."}
+    vtoken = secrets.token_urlsafe(32)
+    user.verification_token = vtoken
+    user.verification_expires = datetime.now(UTC) + timedelta(hours=24)
+    db.commit()
+    return {"status": "ok", "verification_token": vtoken}
