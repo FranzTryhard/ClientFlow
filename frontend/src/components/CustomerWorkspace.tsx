@@ -29,6 +29,7 @@ export function CustomerWorkspace() {
   const [total, setTotal] = useState(0);
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState<CustomerStatus | "">("");
+  const [offset, setOffset] = useState(0);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [showCreateForm, setShowCreateForm] = useState(false);
@@ -42,7 +43,7 @@ export function CustomerWorkspace() {
         search,
         status: statusFilter,
         limit: 50,
-        offset: 0,
+        offset: offset,
       });
       setCustomers(res.items);
       setTotal(res.total);
@@ -55,6 +56,10 @@ export function CustomerWorkspace() {
     } finally {
       setLoading(false);
     }
+  }, [search, statusFilter, offset]);
+
+  useEffect(() => {
+    setOffset(0);
   }, [search, statusFilter]);
 
   useEffect(() => {
@@ -196,6 +201,27 @@ export function CustomerWorkspace() {
           {error}
         </div>
       )}
+      <div className="flex items-center justify-between text-sm">
+        <button
+          type="button"
+          disabled={offset === 0}
+          onClick={() => setOffset(Math.max(0, offset - 50))}
+          className="rounded-lg border border-slate-300 px-3 py-1.5 disabled:opacity-40"
+        >
+          Previous
+        </button>
+        <span className="text-slate-500">
+          {total === 0 ? 0 : offset + 1}–{Math.min(offset + 50, total)} of {total}
+        </span>
+        <button
+          type="button"
+          disabled={offset + 50 >= total}
+          onClick={() => setOffset(offset + 50)}
+          className="rounded-lg border border-slate-300 px-3 py-1.5 disabled:opacity-40"
+        >
+          Next
+        </button>
+      </div>
 
       <div className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xs">
         {loading ? (
