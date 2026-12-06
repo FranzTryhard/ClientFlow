@@ -2,10 +2,18 @@
 
 import { useRouter } from "next/navigation";
 import { setAuthToken } from "@/lib/api";
+import { useConfirm } from "@/components/ConfirmDialog";
 
 export function LogoutButton() {
   const router = useRouter();
-  function logout() {
+  const confirmDialog = useConfirm();
+  async function logout() {
+    const ok = await confirmDialog.confirm({
+      title: "Log out",
+      message: "Are you sure you want to log out?",
+      confirmLabel: "Log out",
+    });
+    if (!ok) return;
     setAuthToken(null);
     router.push("/login");
     router.refresh();
