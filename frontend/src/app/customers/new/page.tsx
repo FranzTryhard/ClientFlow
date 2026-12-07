@@ -2,9 +2,14 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { CustomerForm } from "@/components/CustomerForm";
-import { createCustomer } from "@/lib/api";
 import { useConfirm } from "@/components/ConfirmDialog";
+import { CustomerForm } from "@/components/CustomerForm";
+import {
+  BUTTON_SECONDARY_CLASS,
+  Card,
+  PageHeader,
+} from "@/components/ui/Primitives";
+import { createCustomer } from "@/lib/api";
 import type { CustomerCreate } from "@/types/customer";
 
 export default function NewCustomerPage() {
@@ -15,7 +20,7 @@ export default function NewCustomerPage() {
     const ok = await confirmDialog.confirm({
       title: "Add customer",
       message: `Add "${payload.name}" as a new customer?`,
-      confirmLabel: "Add",
+      confirmLabel: "Add customer",
     });
     if (!ok) return;
     await createCustomer(payload);
@@ -25,30 +30,23 @@ export default function NewCustomerPage() {
 
   return (
     <div className="mx-auto max-w-2xl space-y-6">
-      <div className="flex items-center justify-between">
-        <div>
-          <h1 className="text-2xl font-semibold tracking-tight text-slate-900 dark:text-slate-100">
-            New Customer
-          </h1>
-          <p className="text-sm text-slate-600 dark:text-slate-400">
-            Add a customer record through FastAPI into PostgreSQL.
-          </p>
-        </div>
-        <Link
-          href="/customers"
-          className="text-sm font-medium text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:text-slate-100"
-        >
-          ← Back to Customers
-        </Link>
-      </div>
+      <PageHeader
+        title="New Customer"
+        description="Create a new customer contact and company record."
+        actions={
+          <Link href="/customers" className={BUTTON_SECONDARY_CLASS}>
+            Back to Customers
+          </Link>
+        }
+      />
 
-      <section className="rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 p-6 shadow-xs">
+      <Card className="p-6">
         <CustomerForm
           submitLabel="Create Customer"
           onSubmit={handleCreate}
           onCancel={() => router.push("/customers")}
         />
-      </section>
+      </Card>
     </div>
   );
 }

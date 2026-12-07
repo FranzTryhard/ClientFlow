@@ -2,20 +2,25 @@
 
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
-import { CustomerForm } from "@/components/CustomerForm";
 import { useConfirm } from "@/components/ConfirmDialog";
+import { CustomerForm } from "@/components/CustomerForm";
+import { PlusIcon, SearchIcon } from "@/components/ui/Icons";
 import {
-  createCustomer,
-  deleteCustomer,
-  listCustomers,
-  updateCustomer,
-} from "@/lib/api";
+  AlertBanner,
+  BUTTON_PRIMARY_CLASS,
+  BUTTON_SECONDARY_CLASS,
+  Card,
+  EmptyState,
+  LoadingRows,
+  PageHeader,
+} from "@/components/ui/Primitives";
+import { deleteCustomer, listCustomers, updateCustomer } from "@/lib/api";
 import type { Customer, CustomerCreate, CustomerStatus } from "@/types/customer";
 
 const STATUS_BADGE: Record<CustomerStatus, string> = {
   lead: "bg-amber-50 text-amber-700 ring-amber-600/20",
   active: "bg-emerald-50 text-emerald-700 ring-emerald-600/20",
-  inactive: "bg-slate-100 text-slate-600 dark:text-slate-400 ring-slate-500/20",
+  inactive: "bg-slate-100 text-slate-600 ring-slate-500/20",
 };
 
 const FILTER_TABS: Array<{ value: CustomerStatus | ""; label: string }> = [
@@ -44,7 +49,7 @@ export function CustomerWorkspace() {
         search,
         status: statusFilter,
         limit: 50,
-        offset: offset,
+        offset,
       });
       setCustomers(res.items);
       setTotal(res.total);
@@ -58,10 +63,6 @@ export function CustomerWorkspace() {
       setLoading(false);
     }
   }, [search, statusFilter, offset]);
-
-  useEffect(() => {
-    setOffset(0);
-  }, [search, statusFilter]);
 
   useEffect(() => {
     const timer = setTimeout(() => {
@@ -97,29 +98,20 @@ export function CustomerWorkspace() {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-        <div>
-          <h1 className="text-2xl font-semibold tracking-tight text-slate-900 dark:text-slate-100">
-            Customers
-          </h1>
-          <p className="text-sm text-slate-600 dark:text-slate-400">
-            Manage customer contacts stored in PostgreSQL via FastAPI.
-          </p>
-        </div>
-
-        <div className="flex items-center gap-3">
-          <Link
-            href="/customers/new"
-            className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white shadow-xs hover:bg-blue-700"
-          >
-            + New Customer
+      <PageHeader
+        title="Customers"
+        description="Manage customer contacts, account status, and company records."
+        actions={
+          <Link href="/customers/new" className={BUTTON_PRIMARY_CLASS}>
+            <PlusIcon className="h-4 w-4" />
+            <span>New Customer</span>
           </Link>
-        </div>
-      </div>
+        }
+      />
 
       {editingCustomer && (
-        <section className="rounded-xl border border-blue-200 bg-white dark:bg-slate-900 p-6 shadow-xs">
-          <h2 className="mb-4 text-lg font-medium text-slate-900 dark:text-slate-100">
+        <Card className="border-blue-200 p-6">
+          <h2 className="mb-4 text-base font-semibold text-slate-900">
             Edit Customer: {editingCustomer.name}
           </h2>
           <CustomerForm
@@ -129,143 +121,129 @@ export function CustomerWorkspace() {
             onSubmit={handleUpdate}
             onCancel={() => setEditingCustomer(null)}
           />
-        </section>
+        </Card>
       )}
 
-      <div className="flex flex-col gap-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 p-4 shadow-xs sm:flex-row sm:items-center sm:justify-between">
-        <div className="flex flex-wrap items-center gap-2">
-          {FILTER_TABS.map((tab) => {
-            const active = statusFilter === tab.value;
-            return (
-              <button
-                key={tab.label}
-                type="button"
-                onClick={() => setStatusFilter(tab.value)}
-                className={`rounded-lg px-3 py-1.5 text-sm font-medium transition ${
-                  active
-                    ? "bg-slate-900 text-white"
-                    : "bg-slate-100 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-600"
-                }`}
-              >
-                {tab.label}
-              </button>
-            );
-          })}
-        </div>
+      <Card className="p-4">
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex flex-wrap items-center gap-1.5" role="tablist" aria-label="Filter by status">
+            {FILTER_TABS.map((tab) => {
+              const active = statusFilter === tab.value;
+              return (
+                <button
+                  key={tab.label}
+                  type="button"
+                  role="tab"
+                  aria-selected={active}
+                  onClick={() => {
+                    setStatusFilter(tab.value);
+                    setOffset(0);
+                  }}
+                  className={`rounded-lg px-3 py-1.5 text-sm font-medium transition-colors ${
+                    active
+                      ? "bg-slate-900 text-white"
+                      : "bg-slate-100 text-slate-700 hover:bg-slate-200"
+                  }`}
+                >
+                  {tab.label}
+                </button>
+              );
+            })}
+          </div>
 
-        <div className="flex items-center gap-3">
-          <input
-            type="search"
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            placeholder="Search name, email, or company..."
-            aria-label="Search customers"
-            className="w-full rounded-lg border border-slate-300 bg-white dark:bg-slate-900 px-3 py-1.5 text-sm text-slate-900 dark:text-slate-100 focus:border-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-600/20 sm:w-64"
-          />
-          <span className="shrink-0 text-xs font-medium text-slate-500 dark:text-slate-400">
-            {total} total
-          </span>
+          <div className="flex items-center gap-3">
+            <div className="relative w-full sm:w-72">
+              <SearchIcon className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+              <input
+                type="search"
+                value={search}
+                onChange={(e) => {
+                  setSearch(e.target.value);
+                  setOffset(0);
+                }}
+                placeholder="Search name, email, or company…"
+                aria-label="Search customers"
+                className="w-full rounded-lg border border-slate-300 bg-white py-1.5 pl-9 pr-3 text-sm text-slate-900 placeholder:text-slate-400 focus:border-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-600/15"
+              />
+            </div>
+            <span className="shrink-0 text-xs font-medium text-slate-500 tabular-nums">
+              {total} total
+            </span>
+          </div>
         </div>
-      </div>
+      </Card>
 
-      {error && (
-        <div
-          role="alert"
-          className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700"
-        >
-          {error}
-        </div>
-      )}
-      <div className="flex items-center justify-between text-sm">
-        <button
-          type="button"
-          disabled={offset === 0}
-          onClick={() => setOffset(Math.max(0, offset - 50))}
-          className="rounded-lg border border-slate-300 px-3 py-1.5 disabled:opacity-40"
-        >
-          Previous
-        </button>
-        <span className="text-slate-500 dark:text-slate-400">
-          {total === 0 ? 0 : offset + 1}–{Math.min(offset + 50, total)} of {total}
-        </span>
-        <button
-          type="button"
-          disabled={offset + 50 >= total}
-          onClick={() => setOffset(offset + 50)}
-          className="rounded-lg border border-slate-300 px-3 py-1.5 disabled:opacity-40"
-        >
-          Next
-        </button>
-      </div>
+      {error && <AlertBanner message={error} />}
 
-      <div className="overflow-hidden rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 shadow-xs">
+      <Card className="overflow-hidden">
         {loading ? (
-          <div className="p-8 text-center text-sm text-slate-500 dark:text-slate-400">
-            Loading customers...
-          </div>
+          <LoadingRows rows={6} />
         ) : customers.length === 0 ? (
-          <div className="p-10 text-center">
-            <p className="text-sm font-medium text-slate-900 dark:text-slate-100">
-              No customers found
-            </p>
-            <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
-              {search || statusFilter
-                ? "Try clearing your search or status filter."
-                : "Create your first customer to verify the Next.js → FastAPI → PostgreSQL pipeline."}
-            </p>
-          </div>
+          <EmptyState
+            title="No customers found"
+            description={
+              search || statusFilter
+                ? "Try clearing your search query or status filter."
+                : "Create your first customer to start tracking interactions and deals."
+            }
+            action={
+              !search && !statusFilter ? (
+                <Link href="/customers/new" className={BUTTON_PRIMARY_CLASS}>
+                  New Customer
+                </Link>
+              ) : undefined
+            }
+          />
         ) : (
           <div className="overflow-x-auto">
             <table className="min-w-full divide-y divide-slate-200 text-left text-sm">
-              <thead className="bg-slate-50 dark:bg-slate-800 text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">
+              <thead className="bg-slate-50 text-xs font-semibold uppercase tracking-wide text-slate-500">
                 <tr>
-                  <th className="px-4 py-3">Customer</th>
-                  <th className="px-4 py-3">Company</th>
-                  <th className="px-4 py-3">Phone</th>
-                  <th className="px-4 py-3">Status</th>
-                  <th className="px-4 py-3 text-right">Actions</th>
+                  <th className="px-5 py-3">Customer</th>
+                  <th className="px-5 py-3">Company</th>
+                  <th className="px-5 py-3">Phone</th>
+                  <th className="px-5 py-3">Status</th>
+                  <th className="px-5 py-3 text-right">Actions</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-200 bg-white dark:bg-slate-900">
+              <tbody className="divide-y divide-slate-100 bg-white">
                 {customers.map((customer) => (
-                  <tr key={customer.id} className="hover:bg-slate-50 dark:bg-slate-800/70">
-                    <td className="px-4 py-3">
+                  <tr key={customer.id} className="hover:bg-slate-50/80">
+                    <td className="px-5 py-3.5">
                       <Link
                         href={`/customers/${customer.id}`}
-                        className="font-medium text-slate-900 dark:text-slate-100 hover:text-blue-600 hover:underline"
+                        className="font-medium text-slate-900 hover:text-blue-600 hover:underline"
                       >
                         {customer.name}
                       </Link>
-                      <div className="text-xs text-slate-500 dark:text-slate-400">
+                      <div className="text-xs text-slate-500">
                         {customer.email}
                       </div>
                     </td>
-                    <td className="px-4 py-3 text-slate-700 dark:text-slate-300">
+                    <td className="px-5 py-3.5 text-slate-700">
                       {customer.company ?? "—"}
                     </td>
-                    <td className="px-4 py-3 text-slate-700 dark:text-slate-300">
+                    <td className="px-5 py-3.5 text-slate-700 tabular-nums">
                       {customer.phone ?? "—"}
                     </td>
-                    <td className="px-4 py-3">
+                    <td className="px-5 py-3.5">
                       <span
                         className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium capitalize ring-1 ring-inset ${STATUS_BADGE[customer.status]}`}
                       >
                         {customer.status}
                       </span>
                     </td>
-                    <td className="px-4 py-3 text-right">
-                      <div className="inline-flex items-center gap-2">
+                    <td className="px-5 py-3.5 text-right">
+                      <div className="inline-flex items-center gap-1.5">
                         <Link
                           href={`/customers/${customer.id}`}
-                          className="rounded-md px-2.5 py-1 text-xs font-medium text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700"
+                          className="rounded-md px-2.5 py-1 text-xs font-medium text-slate-700 hover:bg-slate-100"
                         >
                           View
                         </Link>
                         <button
                           type="button"
-                          onClick={() => {
-                            setEditingCustomer(customer);
-                          }}
+                          onClick={() => setEditingCustomer(customer)}
                           className="rounded-md px-2.5 py-1 text-xs font-medium text-blue-700 hover:bg-blue-50"
                         >
                           Edit
@@ -273,7 +251,7 @@ export function CustomerWorkspace() {
                         <button
                           type="button"
                           onClick={() => void handleDelete(customer)}
-                          className="rounded-md px-2.5 py-1 text-xs font-medium text-red-700 hover:bg-red-50"
+                          className="rounded-md px-2.5 py-1 text-xs font-medium text-rose-700 hover:bg-rose-50"
                         >
                           Delete
                         </button>
@@ -285,7 +263,31 @@ export function CustomerWorkspace() {
             </table>
           </div>
         )}
-      </div>
+
+        {total > 0 && (
+          <div className="flex items-center justify-between border-t border-slate-100 bg-slate-50/50 px-5 py-3 text-sm">
+            <button
+              type="button"
+              disabled={offset === 0}
+              onClick={() => setOffset(Math.max(0, offset - 50))}
+              className={BUTTON_SECONDARY_CLASS}
+            >
+              Previous
+            </button>
+            <span className="text-xs font-medium text-slate-500 tabular-nums">
+              Showing {offset + 1}–{Math.min(offset + 50, total)} of {total}
+            </span>
+            <button
+              type="button"
+              disabled={offset + 50 >= total}
+              onClick={() => setOffset(offset + 50)}
+              className={BUTTON_SECONDARY_CLASS}
+            >
+              Next
+            </button>
+          </div>
+        )}
+      </Card>
     </div>
   );
 }

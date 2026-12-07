@@ -3,53 +3,46 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --bg-canvas: #F8FAFC;
+  --bg-surface: #FFFFFF;
+  --bg-subtle: #F1F5F9;
+  --border-subtle: #E2E8F0;
+  --text-primary: #0F172A;
+  --text-secondary: #475569;
+  --text-muted: #64748B;
   --brand-blue: #2563EB;
-}
-
-.dark {
-  --background: #0B0D12;
-  --foreground: #E8EAED;
-  --brand-blue: #5B8DEF;
-}
-
-.dark {
-  --background: #0B0D12;
-  --foreground: #E8EAED;
-}
-
-/* Premium dark-mode polish: subtle glow on cards */
-.dark .dark-card-glow {
-  box-shadow: 0 1px 0 0 rgba(255,255,255,0.04) inset, 0 8px 24px -12px rgba(0,0,0,0.6);
-}
-
-.dark ::selection {
-  background: #8AB4F8;
-  color: #0B0D12;
+  --brand-blue-hover: #1D4ED8;
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-background: var(--bg-canvas);
+  --color-foreground: var(--text-primary);
+  --color-brand-blue: var(--brand-blue);
+  --font-sans: var(--font-geist-sans), "Inter", system-ui, -apple-system, sans-serif;
+  --font-mono: var(--font-geist-mono), "JetBrains Mono", ui-monospace, monospace;
+}
+
+html {
+  color-scheme: light;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: var(--font-geist-sans), "Inter", system-ui, -apple-system, sans-serif;
+  background: var(--bg-canvas);
+  color: var(--text-primary);
+  font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
-  transition: background-color 200ms ease, color 200ms ease;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
 }
 
 .material-symbols-outlined {
   font-family: "Material Symbols Outlined";
   font-weight: normal;
   font-style: normal;
-  font-size: 24px;
+  font-size: 20px;
   line-height: 1;
   letter-spacing: normal;
   text-transform: none;
@@ -61,110 +54,4 @@ body {
   -moz-font-feature-settings: "liga";
   font-feature-settings: "liga";
   -webkit-font-smoothing: antialiased;
-}
-@custom-variant dark (&:where(.dark, .dark *));
-
-@theme inline {
-  --color-brand-blue: var(--brand-blue);
-  --color-light-primary: #004AC6;
-  --color-light-on-primary: #FFFFFF;
-  --color-light-primary-container: #2563EB;
-  --color-light-on-primary-container: #EEEFFF;
-  --color-light-secondary: #495C95;
-  --color-light-on-secondary: #FFFFFF;
-  --color-light-secondary-container: #ACBFFF;
-  --color-light-on-secondary-container: #394C84;
-  --color-light-tertiary: #943700;
-  --color-light-on-tertiary: #FFFFFF;
-  --color-light-tertiary-container: #BC4800;
-  --color-light-on-tertiary-container: #FFEDE6;
-  --color-light-error: #BA1A1A;
-  --color-light-on-error: #FFFFFF;
-  --color-light-error-container: #FFDAD6;
-  --color-light-on-error-container: #93000A;
-  --color-light-success: #006E2D;
-  --color-light-on-success: #FFFFFF;
-  --color-light-success-container: #7FFC97;
-  --color-light-on-success-container: #002109;
-  --color-light-warning: #904D00;
-  --color-light-on-warning: #FFFFFF;
-  --color-light-warning-container: #FFDCC3;
-  --color-light-on-warning-container: #2F1500;
-  --color-light-background: #FAF8FF;
-  --color-light-on-background: #191B23;
-  --color-light-surface: #FAF8FF;
-  --color-light-surface-dim: #D9D9E5;
-  --color-light-surface-bright: #FAF8FF;
-  --color-light-surface-container-lowest: #FFFFFF;
-  --color-light-surface-container-low: #F3F3FE;
-  --color-light-surface-container: #EDEDF9;
-  --color-light-surface-container-high: #E7E7F3;
-  --color-light-surface-container-highest: #E1E2ED;
-  --color-light-on-surface: #191B23;
-  --color-light-surface-variant: #DFE1F4;
-  --color-light-on-surface-variant: #434655;
-  --color-light-outline: #737686;
-  --color-light-outline-variant: #C3C6D7;
-  --color-light-inverse-surface: #2E3039;
-  --color-light-inverse-on-surface: #F0F0FB;
-  --color-light-inverse-primary: #B4C5FF;
-  --color-light-shadow: #000000;
-  --color-light-scrim: #000000;
-  --color-dark-primary: #8AB4F8;
-  --color-dark-on-primary: #0B1E3F;
-  --color-dark-primary-container: #1A3A6B;
-  --color-dark-on-primary-container: #D6E3FF;
-  --color-dark-secondary: #B4C5FF;
-  --color-dark-on-secondary: #182D63;
-  --color-dark-secondary-container: #2A3A6E;
-  --color-dark-on-secondary-container: #C4D0FF;
-  --color-dark-tertiary: #FFB596;
-  --color-dark-on-tertiary: #581E00;
-  --color-dark-tertiary-container: #7C2D00;
-  --color-dark-on-tertiary-container: #FFEDE6;
-  --color-dark-error: #FFB4AB;
-  --color-dark-on-error: #690005;
-  --color-dark-error-container: #5C1A1A;
-  --color-dark-on-error-container: #FFDAD6;
-  --color-dark-success: #6EE7B7;
-  --color-dark-on-success: #003914;
-  --color-dark-success-container: #064E3B;
-  --color-dark-on-success-container: #A7F3D0;
-  --color-dark-warning: #FBBF24;
-  --color-dark-on-warning: #4D2600;
-  --color-dark-warning-container: #6E3900;
-  --color-dark-on-warning-container: #FDE68A;
-  --color-dark-background: #0B0D12;
-  --color-dark-on-background: #E8EAED;
-  --color-dark-surface: #0F1117;
-  --color-dark-surface-dim: #0B0D12;
-  --color-dark-surface-bright: #2A2D35;
-  --color-dark-surface-container-lowest: #07080C;
-  --color-dark-surface-container-low: #14161D;
-  --color-dark-surface-container: #1A1C24;
-  --color-dark-surface-container-high: #23262F;
-  --color-dark-surface-container-highest: #2D3039;
-  --color-dark-on-surface: #E8EAED;
-  --color-dark-surface-variant: #2A2D35;
-  --color-dark-on-surface-variant: #9AA0A6;
-  --color-dark-outline: #5F6368;
-  --color-dark-outline-variant: #3C4043;
-  --color-dark-inverse-surface: #E8EAED;
-  --color-dark-inverse-on-surface: #1A1C24;
-  --color-dark-inverse-primary: #1A3A6B;
-  --color-dark-shadow: #000000;
-  --color-dark-scrim: #000000;
-  --radius-sm: 6px;
-  --radius-DEFAULT: 8px;
-  --radius-md: 10px;
-  --radius-lg: 12px;
-  --radius-xl: 16px;
-  --radius-full: 9999px;
-  --spacing-gutter-xs: 4px;
-  --spacing-gutter-sm: 8px;
-  --spacing-gutter-md: 16px;
-  --spacing-gutter-lg: 24px;
-  --spacing-gutter-xl: 32px;
-  --spacing-section: 48px;
-  --spacing-page-margin: 24px;
 }

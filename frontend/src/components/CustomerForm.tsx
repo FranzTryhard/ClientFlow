@@ -1,6 +1,12 @@
 "use client";
 
 import { useState } from "react";
+import {
+  AlertBanner,
+  BUTTON_PRIMARY_CLASS,
+  BUTTON_SECONDARY_CLASS,
+  INPUT_CLASS,
+} from "@/components/ui/Primitives";
 import type { Customer, CustomerCreate, CustomerStatus } from "@/types/customer";
 
 interface CustomerFormProps {
@@ -48,7 +54,9 @@ export function CustomerForm({
         notes: notes.trim() || null,
       });
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Failed to save customer.");
+      setError(
+        err instanceof Error ? err.message : "Failed to save customer.",
+      );
     } finally {
       setSubmitting(false);
     }
@@ -56,22 +64,15 @@ export function CustomerForm({
 
   return (
     <form onSubmit={handleSubmit} className="space-y-4">
-      {error && (
-        <div
-          role="alert"
-          className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700"
-        >
-          {error}
-        </div>
-      )}
+      {error && <AlertBanner message={error} />}
 
       <div className="grid gap-4 sm:grid-cols-2">
         <div>
           <label
             htmlFor="customer-name"
-            className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-300"
+            className="mb-1.5 block text-sm font-medium text-slate-700"
           >
-            Full Name <span className="text-red-500">*</span>
+            Full Name <span className="text-rose-500">*</span>
           </label>
           <input
             id="customer-name"
@@ -80,16 +81,16 @@ export function CustomerForm({
             value={name}
             onChange={(e) => setName(e.target.value)}
             placeholder="Ada Lovelace"
-            className="w-full rounded-lg border border-slate-300 bg-white dark:bg-slate-900 px-3 py-2 text-sm text-slate-900 dark:text-slate-100 shadow-xs focus:border-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-600/20"
+            className={INPUT_CLASS}
           />
         </div>
 
         <div>
           <label
             htmlFor="customer-email"
-            className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-300"
+            className="mb-1.5 block text-sm font-medium text-slate-700"
           >
-            Email Address <span className="text-red-500">*</span>
+            Email Address <span className="text-rose-500">*</span>
           </label>
           <input
             id="customer-email"
@@ -98,14 +99,14 @@ export function CustomerForm({
             value={email}
             onChange={(e) => setEmail(e.target.value)}
             placeholder="ada@example.com"
-            className="w-full rounded-lg border border-slate-300 bg-white dark:bg-slate-900 px-3 py-2 text-sm text-slate-900 dark:text-slate-100 shadow-xs focus:border-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-600/20"
+            className={INPUT_CLASS}
           />
         </div>
 
         <div>
           <label
             htmlFor="customer-company"
-            className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-300"
+            className="mb-1.5 block text-sm font-medium text-slate-700"
           >
             Company
           </label>
@@ -115,14 +116,14 @@ export function CustomerForm({
             value={company}
             onChange={(e) => setCompany(e.target.value)}
             placeholder="Analytical Engines"
-            className="w-full rounded-lg border border-slate-300 bg-white dark:bg-slate-900 px-3 py-2 text-sm text-slate-900 dark:text-slate-100 shadow-xs focus:border-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-600/20"
+            className={INPUT_CLASS}
           />
         </div>
 
         <div>
           <label
             htmlFor="customer-phone"
-            className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-300"
+            className="mb-1.5 block text-sm font-medium text-slate-700"
           >
             Phone
           </label>
@@ -132,7 +133,7 @@ export function CustomerForm({
             value={phone}
             onChange={(e) => setPhone(e.target.value)}
             placeholder="+1 (555) 010-2000"
-            className="w-full rounded-lg border border-slate-300 bg-white dark:bg-slate-900 px-3 py-2 text-sm text-slate-900 dark:text-slate-100 shadow-xs focus:border-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-600/20"
+            className={INPUT_CLASS}
           />
         </div>
       </div>
@@ -140,7 +141,7 @@ export function CustomerForm({
       <div>
         <label
           htmlFor="customer-status"
-          className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-300"
+          className="mb-1.5 block text-sm font-medium text-slate-700"
         >
           Status
         </label>
@@ -148,7 +149,7 @@ export function CustomerForm({
           id="customer-status"
           value={status}
           onChange={(e) => setStatus(e.target.value as CustomerStatus)}
-          className="w-full rounded-lg border border-slate-300 bg-white dark:bg-slate-900 px-3 py-2 text-sm text-slate-900 dark:text-slate-100 shadow-xs focus:border-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-600/20 sm:w-48"
+          className={`${INPUT_CLASS} sm:w-48`}
         >
           {STATUS_OPTIONS.map((option) => (
             <option key={option.value} value={option.value}>
@@ -161,7 +162,7 @@ export function CustomerForm({
       <div>
         <label
           htmlFor="customer-notes"
-          className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-300"
+          className="mb-1.5 block text-sm font-medium text-slate-700"
         >
           Notes
         </label>
@@ -170,18 +171,18 @@ export function CustomerForm({
           rows={3}
           value={notes}
           onChange={(e) => setNotes(e.target.value)}
-          placeholder="Context, onboarding notes, or next follow-up..."
-          className="w-full rounded-lg border border-slate-300 bg-white dark:bg-slate-900 px-3 py-2 text-sm text-slate-900 dark:text-slate-100 shadow-xs focus:border-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-600/20"
+          placeholder="Context, onboarding notes, or next follow-up…"
+          className={INPUT_CLASS}
         />
       </div>
 
-      <div className="flex items-center justify-end gap-3 pt-2">
+      <div className="flex items-center justify-end gap-2.5 border-t border-slate-100 pt-4">
         {onCancel && (
           <button
             type="button"
             onClick={onCancel}
             disabled={submitting}
-            className="rounded-lg border border-slate-300 bg-white dark:bg-slate-900 px-4 py-2 text-sm font-medium text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:bg-slate-800 disabled:opacity-50"
+            className={BUTTON_SECONDARY_CLASS}
           >
             Cancel
           </button>
@@ -189,9 +190,9 @@ export function CustomerForm({
         <button
           type="submit"
           disabled={submitting}
-          className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white shadow-xs hover:bg-blue-700 disabled:opacity-50"
+          className={BUTTON_PRIMARY_CLASS}
         >
-          {submitting ? "Saving..." : submitLabel}
+          {submitting ? "Saving…" : submitLabel}
         </button>
       </div>
     </form>

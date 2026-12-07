@@ -1,36 +1,39 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { useRouter } from "next/navigation";
-import { getAuthToken } from "@/lib/api";
+import { useEffect } from "react";
+import { usePathname, useRouter } from "next/navigation";
+import { useAuthToken, useHydrated } from "@/lib/auth-state";
 
 const PUBLIC_PATHS = ["/login", "/register", "/forgot-password", "/reset-password"];
 
-function isPublicPath(p: string) {
-  return PUBLIC_PATHS.some((x) => p === x || p.startsWith(x + "/"));
+export function isPublicPath(pathname: string): boolean {
+  return PUBLIC_PATHS.some((x) => pathname === x || pathname.startsWith(`${x}/`));
 }
 
 export function AuthGuard({ children }: { children: React.ReactNode }) {
+  const pathname = usePathname() || "/";
   const router = useRouter();
-  const [pathname, setPathname] = useState("");
-  const [ready, setReady] = useState(false);
+  const hydrated = useHydrated();
+  const token = useAuthToken();
+  const publicRoute = isPublicPath(pathname);
 
   useEffect(() => {
-    const p = window.location.pathname;
-    setPathname(p);
-    if (isPublicPath(p)) {
-      setReady(true);
-      return;
-    }
-    if (!getAuthToken()) {
+    if (hydrated && !publicRoute && !token) {
       router.replace("/login");
-    } else {
-      setReady(true);
     }
-  }, [router]);
+  }, [hydrated, publicRoute, token, router]);
 
-  if (!pathname) return null;
-  if (!ready && !isPublicPath(pathname)) return null;
+  if (publicRoute) {
+    return <>{children}</>;
+  }
+
+  if (!hydrated || !token) {
+    return (
+      <div className="flex min-h-[50vh] items-center justify-center">
+        <div className="text-sm text-slate-500">Checking session…</div>
+      </div>
+    );
+  }
 
   return <>{children}</>;
 }

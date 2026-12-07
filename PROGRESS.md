@@ -1,7 +1,7 @@
 # ClientFlow Development Progress
 
-**Last Updated:** 2026-12-04  
-**Active Branch:** `milestone-3-deals` (branched from `main` at `91d17bf`)  
+**Last Updated:** 2026-12-07
+**Active Branch:** `main`  
 **Remote Repository:** `https://github.com/FranzTryhard/ClientFlow.git`
 
 ---
@@ -136,3 +136,27 @@ git merge --no-ff milestone-3-deals -m "Merge milestone-3-deals: sales deals pip
 git tag -a "v0.3.0-milestone-3" -m "Milestone 3: Sales deals pipeline"
 git push origin main --follow-tags
 ```
+
+
+---
+
+## Recent Work (2026-12-06 / 2026-12-07)
+
+- Repaired auth migration chain (users table + owner_id on customers/deals/tasks); idempotent indexes.
+- Added CORS origin for http://192.168.101.9:3000.
+- Created migration 0009_create_activities (activities table).
+- Created migration 0010_create_saved_views (saved_views table).
+- Created migration 0011_create_attachments (attachments table).
+- Fixed revenue-by-month report (grouping moved to Python).
+- Frontend list calls use limit=100 to match backend le=100 cap.
+- Deals "New deal" modal fetches customers fresh with loading/retry.
+- Top nav declutter (More dropdown, max-w-7xl); Deals pipeline ported from Stitch design.
+- Auth token loaded from localStorage on module init.
+- Dark mode removed; light mode only.
+- Auth guard redirects unauthenticated users to /login.
+- Themed confirm dialogs (logout, delete customer/deal/interaction, add customer, task delete).
+- Logout button only shows when logged in.
+- Toast notifications auto-show on all CRUD mutations.
+- All secondary endpoints verified 200.
+- Generated handoff docs: PROJECT_CONTEXT.md, FRONTEND_STRUCTURE.md, API_REFERENCE.md, REDESIGN_GUIDELINES.md.
+- Updated README.md.

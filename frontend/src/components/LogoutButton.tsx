@@ -1,18 +1,15 @@
 "use client";
 
-import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { setAuthToken, getAuthToken } from "@/lib/api";
+import { setAuthToken } from "@/lib/api";
+import { useAuthToken, useHydrated } from "@/lib/auth-state";
 import { useConfirm } from "@/components/ConfirmDialog";
 
 export function LogoutButton() {
   const router = useRouter();
   const confirmDialog = useConfirm();
-  const [loggedIn, setLoggedIn] = useState(false);
-
-  useEffect(() => {
-    setLoggedIn(!!getAuthToken());
-  }, []);
+  const hydrated = useHydrated();
+  const token = useAuthToken();
 
   async function logout() {
     const ok = await confirmDialog.confirm({
@@ -22,12 +19,11 @@ export function LogoutButton() {
     });
     if (!ok) return;
     setAuthToken(null);
-    setLoggedIn(false);
     router.push("/login");
     router.refresh();
   }
 
-  if (!loggedIn) return null;
+  if (!hydrated || !token) return null;
 
   return (
     <button

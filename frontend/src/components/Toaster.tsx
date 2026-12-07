@@ -1,6 +1,12 @@
 "use client";
 
 import { createContext, useCallback, useContext, useEffect, useState } from "react";
+import {
+  AlertCircleIcon,
+  CheckCircleIcon,
+  CloseIcon,
+  InfoIcon,
+} from "@/components/ui/Icons";
 
 type Toast = { id: number; message: string; kind: "success" | "error" | "info" };
 
@@ -19,9 +25,13 @@ export function useToast(): ToastContextValue {
 export function ToasterProvider({ children }: { children: React.ReactNode }) {
   const [toasts, setToasts] = useState<Toast[]>([]);
 
+  const dismiss = useCallback((id: number) => {
+    setToasts((prev) => prev.filter((t) => t.id !== id));
+  }, []);
+
   const show = useCallback((message: string, kind: Toast["kind"] = "info") => {
     const id = Date.now() + Math.random();
-    setToasts((prev) => [...prev, { id, message, kind }]);
+    setToasts((prev) => [...prev.slice(-3), { id, message, kind }]);
     setTimeout(() => {
       setToasts((prev) => prev.filter((t) => t.id !== id));
     }, 3500);
@@ -39,38 +49,50 @@ export function ToasterProvider({ children }: { children: React.ReactNode }) {
   const kindStyles = (kind: Toast["kind"]) => {
     switch (kind) {
       case "success":
-        return "bg-light-success-container dark:bg-dark-success-container text-light-on-success-container dark:text-dark-on-success-container border-light-success/30 dark:border-dark-success/30";
+        return "border-emerald-200 bg-white text-slate-900 [&_.toast-icon]:text-emerald-600";
       case "error":
-        return "bg-light-error-container dark:bg-dark-error-container text-light-on-error-container dark:text-dark-on-error-container border-light-error/30 dark:border-dark-error/30";
+        return "border-rose-200 bg-white text-slate-900 [&_.toast-icon]:text-rose-600";
       default:
-        return "bg-light-surface-container-high dark:bg-dark-surface-container-high text-light-on-surface dark:text-dark-on-surface border-light-outline-variant dark:border-dark-outline-variant";
+        return "border-slate-200 bg-white text-slate-900 [&_.toast-icon]:text-blue-600";
     }
   };
 
-  const kindIcon = (kind: Toast["kind"]) => {
+  const renderIcon = (kind: Toast["kind"]) => {
     switch (kind) {
       case "success":
-        return "✓";
+        return <CheckCircleIcon className="toast-icon h-4 w-4 shrink-0" />;
       case "error":
-        return "✕";
+        return <AlertCircleIcon className="toast-icon h-4 w-4 shrink-0" />;
       default:
-        return "ℹ";
+        return <InfoIcon className="toast-icon h-4 w-4 shrink-0" />;
     }
   };
 
   return (
     <ToastContext.Provider value={{ show }}>
       {children}
-      <div className="fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 z-[9999] space-y-2 pointer-events-none">
+      <div
+        className="pointer-events-none fixed bottom-4 right-4 z-[9999] flex w-full max-w-sm flex-col gap-2 px-4 sm:px-0"
+        aria-live="polite"
+      >
         {toasts.map((t) => (
           <div
             key={t.id}
-            className={`flex items-center gap-3 rounded-xl border px-5 py-3 text-sm font-semibold shadow-2xl backdrop-blur-md animate-in fade-in slide-in-from-top-4 duration-300 ${kindStyles(t.kind)}`}
             role="status"
-            aria-live="polite"
+            className={`pointer-events-auto flex items-center justify-between gap-3 rounded-xl border px-4 py-3 text-sm font-medium shadow-lg ${kindStyles(t.kind)}`}
           >
-            <span className="text-lg leading-none">{kindIcon(t.kind)}</span>
-            <span>{t.message}</span>
+            <div className="flex items-center gap-2.5">
+              {renderIcon(t.kind)}
+              <span>{t.message}</span>
+            </div>
+            <button
+              type="button"
+              onClick={() => dismiss(t.id)}
+              aria-label="Dismiss notification"
+              className="rounded p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-600"
+            >
+              <CloseIcon className="h-3.5 w-3.5" />
+            </button>
           </div>
         ))}
       </div>

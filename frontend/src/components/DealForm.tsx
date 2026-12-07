@@ -1,8 +1,19 @@
 "use client";
 
 import { useState } from "react";
+import {
+  AlertBanner,
+  BUTTON_PRIMARY_CLASS,
+  BUTTON_SECONDARY_CLASS,
+  INPUT_CLASS,
+} from "@/components/ui/Primitives";
 import type { Customer } from "@/types/customer";
-import { DEAL_STAGES, type Deal, type DealCreate, type DealStage } from "@/types/deal";
+import {
+  DEAL_STAGES,
+  type Deal,
+  type DealCreate,
+  type DealStage,
+} from "@/types/deal";
 
 interface DealFormProps {
   customers?: Customer[];
@@ -66,22 +77,15 @@ export function DealForm({
 
   return (
     <form onSubmit={handleSubmit} className="space-y-4">
-      {error && (
-        <div
-          role="alert"
-          className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700"
-        >
-          {error}
-        </div>
-      )}
+      {error && <AlertBanner message={error} />}
 
       <div className="grid gap-4 sm:grid-cols-2">
         <div className={fixedCustomerId ? "sm:col-span-2" : ""}>
           <label
             htmlFor="deal-title"
-            className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-300"
+            className="mb-1.5 block text-sm font-medium text-slate-700"
           >
-            Deal Title <span className="text-red-500">*</span>
+            Deal Title <span className="text-rose-500">*</span>
           </label>
           <input
             id="deal-title"
@@ -91,7 +95,7 @@ export function DealForm({
             value={title}
             onChange={(e) => setTitle(e.target.value)}
             placeholder="Annual SaaS Subscription"
-            className="w-full rounded-lg border border-slate-300 bg-white dark:bg-slate-900 px-3 py-2 text-sm text-slate-900 dark:text-slate-100 shadow-xs focus:border-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-600/20"
+            className={INPUT_CLASS}
           />
         </div>
 
@@ -99,16 +103,16 @@ export function DealForm({
           <div>
             <label
               htmlFor="deal-customer"
-              className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-300"
+              className="mb-1.5 block text-sm font-medium text-slate-700"
             >
-              Customer <span className="text-red-500">*</span>
+              Customer <span className="text-rose-500">*</span>
             </label>
             <select
               id="deal-customer"
               required
               value={customerId}
               onChange={(e) => setCustomerId(Number(e.target.value))}
-              className="w-full rounded-lg border border-slate-300 bg-white dark:bg-slate-900 px-3 py-2 text-sm text-slate-900 dark:text-slate-100 shadow-xs focus:border-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-600/20"
+              className={INPUT_CLASS}
             >
               {customers.length === 0 ? (
                 <option value={0}>No customers available</option>
@@ -127,9 +131,9 @@ export function DealForm({
         <div>
           <label
             htmlFor="deal-amount"
-            className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-300"
+            className="mb-1.5 block text-sm font-medium text-slate-700"
           >
-            Value (USD) <span className="text-red-500">*</span>
+            Value (USD) <span className="text-rose-500">*</span>
           </label>
           <input
             id="deal-amount"
@@ -140,14 +144,14 @@ export function DealForm({
             value={amount}
             onChange={(e) => setAmount(e.target.value)}
             placeholder="5000.00"
-            className="w-full rounded-lg border border-slate-300 bg-white dark:bg-slate-900 px-3 py-2 text-sm text-slate-900 dark:text-slate-100 shadow-xs focus:border-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-600/20"
+            className={`${INPUT_CLASS} tabular-nums`}
           />
         </div>
 
         <div>
           <label
             htmlFor="deal-stage"
-            className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-300"
+            className="mb-1.5 block text-sm font-medium text-slate-700"
           >
             Stage
           </label>
@@ -155,7 +159,7 @@ export function DealForm({
             id="deal-stage"
             value={stage}
             onChange={(e) => setStage(e.target.value as DealStage)}
-            className="w-full rounded-lg border border-slate-300 bg-white dark:bg-slate-900 px-3 py-2 text-sm text-slate-900 dark:text-slate-100 shadow-xs focus:border-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-600/20"
+            className={INPUT_CLASS}
           >
             {DEAL_STAGES.map((item) => (
               <option key={item.value} value={item.value}>
@@ -168,7 +172,7 @@ export function DealForm({
         <div>
           <label
             htmlFor="deal-close-date"
-            className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-300"
+            className="mb-1.5 block text-sm font-medium text-slate-700"
           >
             Expected Close Date
           </label>
@@ -177,7 +181,7 @@ export function DealForm({
             type="date"
             value={expectedCloseDate}
             onChange={(e) => setExpectedCloseDate(e.target.value)}
-            className="w-full rounded-lg border border-slate-300 bg-white dark:bg-slate-900 px-3 py-2 text-sm text-slate-900 dark:text-slate-100 shadow-xs focus:border-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-600/20"
+            className={INPUT_CLASS}
           />
         </div>
       </div>
@@ -185,7 +189,7 @@ export function DealForm({
       <div>
         <label
           htmlFor="deal-notes"
-          className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-300"
+          className="mb-1.5 block text-sm font-medium text-slate-700"
         >
           Notes
         </label>
@@ -195,18 +199,18 @@ export function DealForm({
           maxLength={4000}
           value={notes}
           onChange={(e) => setNotes(e.target.value)}
-          placeholder="Scope, key stakeholders, or blockers..."
-          className="w-full rounded-lg border border-slate-300 bg-white dark:bg-slate-900 px-3 py-2 text-sm text-slate-900 dark:text-slate-100 shadow-xs focus:border-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-600/20"
+          placeholder="Scope, key stakeholders, or blockers…"
+          className={INPUT_CLASS}
         />
       </div>
 
-      <div className="flex items-center justify-end gap-3 pt-2">
+      <div className="flex items-center justify-end gap-2.5 border-t border-slate-100 pt-4">
         {onCancel && (
           <button
             type="button"
             onClick={onCancel}
             disabled={submitting}
-            className="rounded-lg border border-slate-300 bg-white dark:bg-slate-900 px-4 py-2 text-sm font-medium text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:bg-slate-800 disabled:opacity-50"
+            className={BUTTON_SECONDARY_CLASS}
           >
             Cancel
           </button>
@@ -214,9 +218,9 @@ export function DealForm({
         <button
           type="submit"
           disabled={submitting || (!fixedCustomerId && customers.length === 0)}
-          className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white shadow-xs hover:bg-blue-700 disabled:opacity-50"
+          className={BUTTON_PRIMARY_CLASS}
         >
-          {submitting ? "Saving..." : submitLabel}
+          {submitting ? "Saving…" : submitLabel}
         </button>
       </div>
     </form>

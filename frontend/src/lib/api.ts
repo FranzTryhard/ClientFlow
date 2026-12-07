@@ -34,7 +34,14 @@ import type { ConversionReport, CustomersReport, PipelineReport, RevenueByMonthR
 import type { SearchResults } from "@/types/search";
 
 let authToken: string | null = null;
-export function setAuthToken(token: string | null) { authToken = token; if (token) localStorage.setItem("cf_token", token); else localStorage.removeItem("cf_token"); }
+export function setAuthToken(token: string | null) {
+  authToken = token;
+  if (typeof window !== "undefined") {
+    if (token) localStorage.setItem("cf_token", token);
+    else localStorage.removeItem("cf_token");
+    window.dispatchEvent(new Event("cf:auth"));
+  }
+}
 export function loadAuthToken() { authToken = localStorage.getItem("cf_token"); return authToken; }
 export function getAuthToken() { return authToken; }
 
