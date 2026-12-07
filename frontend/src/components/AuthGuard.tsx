@@ -28,11 +28,7 @@ export function AuthGuard({ children }: { children: React.ReactNode }) {
   }
 
   if (!hydrated || !token) {
-    return (
-      <div className="flex min-h-[50vh] items-center justify-center">
-        <div className="text-sm text-slate-500">Checking session…</div>
-      </div>
-    );
+    return null;
   }
 
   return <>{children}</>;
