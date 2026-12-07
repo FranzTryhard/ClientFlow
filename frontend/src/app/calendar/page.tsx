@@ -69,7 +69,7 @@ export default function CalendarPage() {
   }
 
   if (!initialized) {
-    return <p className="text-sm text-slate-500 dark:text-slate-400">Loading...</p>;
+    return <p className="text-sm text-slate-600">Loading...</p>;
   }
 
   return (
@@ -77,19 +77,19 @@ export default function CalendarPage() {
       <div className="flex items-center justify-between">
         <h1 className="text-2xl font-semibold tracking-tight">Calendar</h1>
         <div className="flex items-center gap-2">
-          <button onClick={prevMonth} className="rounded-lg border border-slate-200 dark:border-slate-700 px-3 py-1 text-sm">
+          <button onClick={prevMonth} className="rounded-lg border border-slate-200 px-3 py-1 text-sm">
             Prev
           </button>
           <span className="text-sm font-medium">
             {new Date(year, month).toLocaleString("default", { month: "long", year: "numeric" })}
           </span>
-          <button onClick={nextMonth} className="rounded-lg border border-slate-200 dark:border-slate-700 px-3 py-1 text-sm">
+          <button onClick={nextMonth} className="rounded-lg border border-slate-200 px-3 py-1 text-sm">
             Next
           </button>
         </div>
       </div>
       {error && <p className="text-sm text-red-600">{error}</p>}
-      <div className="grid grid-cols-7 gap-1 text-center text-xs font-medium text-slate-500 dark:text-slate-400">
+      <div className="grid grid-cols-7 gap-1 text-center text-xs font-medium text-slate-600">
         {["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"].map((d) => (
           <div key={d} className="py-1">
             {d}
@@ -98,11 +98,11 @@ export default function CalendarPage() {
       </div>
       <div className="grid grid-cols-7 gap-1">
         {cells.map((day, idx) => {
-          if (day === null) return <div key={idx} className="min-h-[80px] rounded bg-slate-50 dark:bg-slate-800" />;
+          if (day === null) return <div key={idx} className="min-h-[80px] rounded bg-slate-50" />;
           const { tasks: ts, deals: ds } = itemsForDay(day);
           return (
-            <div key={idx} className="min-h-[80px] rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 p-1">
-              <div className="text-xs font-medium text-slate-700 dark:text-slate-300">{day}</div>
+            <div key={idx} className="min-h-[80px] rounded border border-slate-200 bg-white p-1">
+              <div className="text-xs font-semibold text-slate-900">{day}</div>
               <div className="mt-1 space-y-0.5">
                 {ts.map((t) => (
                   <div key={t.id} className="truncate rounded bg-blue-100 px-1 text-[10px] text-blue-800">
