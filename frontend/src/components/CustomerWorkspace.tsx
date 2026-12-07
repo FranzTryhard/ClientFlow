@@ -14,7 +14,7 @@ import {
   LoadingRows,
   PageHeader,
 } from "@/components/ui/Primitives";
-import { deleteCustomer, listCustomers, updateCustomer } from "@/lib/api";
+import { createCustomer, deleteCustomer, listCustomers, updateCustomer } from "@/lib/api";
 import type { Customer, CustomerCreate, CustomerStatus } from "@/types/customer";
 
 const STATUS_BADGE: Record<CustomerStatus, string> = {
@@ -40,6 +40,7 @@ export function CustomerWorkspace() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [editingCustomer, setEditingCustomer] = useState<Customer | null>(null);
+  const [showCreateModal, setShowCreateModal] = useState(false);
 
   const fetchCustomers = useCallback(async () => {
     setLoading(true);
@@ -70,6 +71,18 @@ export function CustomerWorkspace() {
     }, 150);
     return () => clearTimeout(timer);
   }, [fetchCustomers]);
+
+  async function handleCreate(payload: CustomerCreate) {
+    const ok = await confirmDialog.confirm({
+      title: "Add customer",
+      message: `Add "${payload.name}" as a new customer?`,
+      confirmLabel: "Add",
+    });
+    if (!ok) return;
+    await createCustomer(payload);
+    setShowCreateModal(false);
+    await fetchCustomers();
+  }
 
   async function handleUpdate(payload: CustomerCreate) {
     if (!editingCustomer) return;
@@ -102,10 +115,10 @@ export function CustomerWorkspace() {
         title="Customers"
         description="Manage customer contacts, account status, and company records."
         actions={
-          <Link href="/customers/new" className={BUTTON_PRIMARY_CLASS}>
+          <button type="button" onClick={() => setShowCreateModal(true)} className={BUTTON_PRIMARY_CLASS}>
             <PlusIcon className="h-4 w-4" />
             <span>New Customer</span>
-          </Link>
+          </button>
         }
       />
 
@@ -288,6 +301,28 @@ export function CustomerWorkspace() {
           </div>
         )}
       </Card>
+
+      {showCreateModal && (
+        <div className="fixed inset-0 z-[9998] flex items-center justify-center bg-black/50 backdrop-blur-sm">
+          <div className="w-full max-w-2xl rounded-xl border border-slate-200 bg-white p-6 shadow-2xl">
+            <div className="mb-4 flex items-center justify-between">
+              <h2 className="text-base font-semibold text-slate-900">New Customer</h2>
+              <button
+                type="button"
+                onClick={() => setShowCreateModal(false)}
+                className="text-sm text-slate-500 hover:text-slate-900"
+              >
+                Close
+              </button>
+            </div>
+            <CustomerForm
+              submitLabel="Create Customer"
+              onSubmit={handleCreate}
+              onCancel={() => setShowCreateModal(false)}
+            />
+          </div>
+        </div>
+      )}
     </div>
   );
 }

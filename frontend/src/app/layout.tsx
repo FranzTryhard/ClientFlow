@@ -5,6 +5,7 @@ import { CommandPalette } from "@/components/CommandPalette";
 import { ConfirmDialogProvider } from "@/components/ConfirmDialog";
 import { HelpModal } from "@/components/HelpModal";
 import { ToasterProvider } from "@/components/Toaster";
+import { Suspense } from "react";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -39,7 +40,9 @@ export default function RootLayout({
       <body className="min-h-full bg-slate-50 font-sans text-slate-900">
         <ConfirmDialogProvider>
           <ToasterProvider>
-            <AppShell>{children}</AppShell>
+            <Suspense fallback={null}>
+<AppShell>{children}</AppShell>
+</Suspense>
             <CommandPalette />
             <HelpModal />
           </ToasterProvider>

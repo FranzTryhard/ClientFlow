@@ -115,7 +115,8 @@ function SidebarNav({
 }
 
 export function AppShell({ children }: { children: React.ReactNode }) {
-  const pathname = usePathname() || "/";
+  const [pathname, setPathname] = useState("/");
+  useEffect(() => { setPathname(window.location.pathname || "/"); }, []);
   const publicRoute = isPublicPath(pathname);
   const [collapsed, setCollapsed] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
