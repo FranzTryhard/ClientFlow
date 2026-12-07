@@ -21,8 +21,7 @@ import {
   PanelLeftCloseIcon,
   PanelLeftOpenIcon,
   PaperclipIcon,
-  PlusIcon,
-  UploadIcon,
+    UploadIcon,
   UsersIcon,
 } from "@/components/ui/Icons";
 
@@ -280,13 +279,6 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             <GlobalSearch className="hidden w-full max-w-md sm:block" />
 
             <div className="ml-auto flex items-center gap-2.5">
-              <Link
-                href="/customers/new"
-                className="inline-flex items-center gap-1.5 rounded-lg bg-blue-600 px-3 py-1.5 text-sm font-medium text-white shadow-xs transition-colors hover:bg-blue-700"
-              >
-                <PlusIcon className="h-4 w-4" />
-                <span className="hidden sm:inline">New Customer</span>
-              </Link>
               <NotificationBell />
               <UserMenu />
             </div>
