@@ -38,7 +38,7 @@ export default function CalendarPage() {
     return () => {
       active = false;
     };
-  }, []);
+  }, [initialized]);
 
   const firstDay = new Date(year, month, 1);
   const startWeekday = firstDay.getDay();
