@@ -30,7 +30,7 @@ export default function CustomerDetailPage({
   return (
     <Suspense
       fallback={
-        <div className="rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 p-8 text-center text-sm text-slate-500 dark:text-slate-400">
+        <div className="rounded-xl border border-slate-200 bg-white p-8 text-center text-sm text-slate-500">
           Loading customer profile...
         </div>
       }

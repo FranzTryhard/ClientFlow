@@ -41,7 +41,7 @@ export default function ImportPage() {
   return (
     <div className="mx-auto max-w-xl space-y-6">
       <h1 className="text-2xl font-semibold tracking-tight">Import customers (CSV)</h1>
-      <p className="text-sm text-slate-500 dark:text-slate-400">
+      <p className="text-sm text-slate-500">
         Columns: name, email, company, phone, status, notes
       </p>
       <form onSubmit={handleSubmit} className="space-y-4">

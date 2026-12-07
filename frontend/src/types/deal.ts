@@ -59,7 +59,7 @@ export const DEAL_STAGES: Array<{
   {
     value: "qualified",
     label: "Qualified",
-    badgeClass: "bg-slate-100 text-slate-700 dark:text-slate-300 ring-slate-500/20",
+    badgeClass: "bg-slate-100 text-slate-700 ring-slate-500/20",
     columnBorderClass: "border-t-slate-400",
   },
   {
