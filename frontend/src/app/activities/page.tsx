@@ -31,13 +31,13 @@ export default function ActivitiesPage() {
     };
   }, [entityType]);
 
-  const iconFor = (action: string) => {
-    if (action.includes("create")) return "➕";
-    if (action.includes("update")) return "✏️";
-    if (action.includes("delete")) return "🗑️";
-    if (action.includes("stage")) return "📊";
-    if (action.includes("status")) return "✅";
-    return "•";
+  const colorFor = (action: string) => {
+    if (action.includes('create')) return 'bg-emerald-100 text-emerald-700';
+    if (action.includes('update')) return 'bg-blue-100 text-blue-700';
+    if (action.includes('delete')) return 'bg-red-100 text-red-700';
+    if (action.includes('stage')) return 'bg-amber-100 text-amber-700';
+    if (action.includes('status')) return 'bg-violet-100 text-violet-700';
+    return 'bg-slate-100 text-slate-700';
   };
 
   return (
@@ -60,9 +60,9 @@ export default function ActivitiesPage() {
       <ul className="space-y-2">
         {items.map((a) => (
           <li key={a.id} className="flex gap-3 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 p-3">
-            <span className="text-lg">{iconFor(a.action)}</span>
+            <span className={"inline-flex items-center rounded-full px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide " + colorFor(a.action)}>{a.action}</span>
             <div className="flex-1">
-              <div className="text-sm font-medium">
+              <div className="text-sm font-semibold text-slate-900">
                 {a.entity_type} #{a.entity_id} — {a.action}
               </div>
               <div className="text-xs text-slate-500 dark:text-slate-400">
