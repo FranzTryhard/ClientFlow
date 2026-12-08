@@ -79,7 +79,16 @@ export interface MockDb {
   };
 }
 
-const TOKEN_SECRET = process.env.JWT_SECRET || "clientflow-dev-secret";
+const globalForSecret = globalThis as unknown as { __clientflowTokenSecret?: string };
+
+function getTokenSecret(): string {
+  const configured = process.env.JWT_SECRET?.trim();
+  if (configured) return configured;
+  if (!globalForSecret.__clientflowTokenSecret) {
+    globalForSecret.__clientflowTokenSecret = crypto.randomBytes(32).toString("hex");
+  }
+  return globalForSecret.__clientflowTokenSecret;
+}
 
 function hashPassword(password: string): string {
   const salt = crypto.randomBytes(16).toString("hex");
@@ -105,7 +114,7 @@ export function createAccessToken(user: User): string {
     }),
   ).toString("base64url");
   const sig = crypto
-    .createHmac("sha256", TOKEN_SECRET)
+    .createHmac("sha256", getTokenSecret())
     .update(payload)
     .digest("base64url");
   return `${payload}.${sig}`;
@@ -122,7 +131,7 @@ export function decodeAccessToken(token: string): {
   if (parts.length !== 2) return null;
   const [payload, sig] = parts;
   const expectedSig = crypto
-    .createHmac("sha256", TOKEN_SECRET)
+    .createHmac("sha256", getTokenSecret())
     .update(payload)
     .digest("base64url");
   if (sig.length !== expectedSig.length) return null;
@@ -676,14 +685,21 @@ export function serializeCustomer(c: StoredCustomer): Customer {
   };
 }
 
-export function buildDashboardSummary(db: MockDb): DashboardSummary {
-  const activeCustomers = db.customers.filter((c) => !c.deleted_at);
+export function buildDashboardSummary(
+  db: MockDb,
+  user?: { id: number; role: "admin" | "member" },
+): DashboardSummary {
+  const canSee = (ownerId: number | null) =>
+    !user || user.role === "admin" || ownerId === null || ownerId === user.id;
+
+  const activeCustomers = db.customers.filter((c) => !c.deleted_at && canSee(c.owner_id));
+  const allowedCustomerIds = new Set(activeCustomers.map((c) => c.id));
   const byStatus: Record<CustomerStatus, number> = { lead: 0, active: 0, inactive: 0 };
   for (const c of activeCustomers) {
     byStatus[c.status] = (byStatus[c.status] ?? 0) + 1;
   }
 
-  const activeDeals = db.deals.filter((d) => !d.deleted_at);
+  const activeDeals = db.deals.filter((d) => !d.deleted_at && canSee(d.owner_id));
   const openStages = new Set<DealStage>(["qualified", "proposal", "negotiation"]);
   const byStage: Record<DealStage, number> = {
     qualified: 0,
@@ -709,7 +725,7 @@ export function buildDashboardSummary(db: MockDb): DashboardSummary {
     }
   }
 
-  const activeTasks = db.tasks.filter((t) => !t.deleted_at);
+  const activeTasks = db.tasks.filter((t) => !t.deleted_at && canSee(t.owner_id));
   const today = new Date().toISOString().slice(0, 10);
   const pendingCount = activeTasks.filter((t) => t.status === "pending").length;
   const doneCount = activeTasks.filter((t) => t.status === "done").length;
@@ -718,6 +734,7 @@ export function buildDashboardSummary(db: MockDb): DashboardSummary {
   ).length;
 
   const recentInteractions = [...db.interactions]
+    .filter((i) => allowedCustomerIds.has(i.customer_id))
     .sort((a, b) => b.occurred_at.localeCompare(a.occurred_at) || b.id - a.id)
     .slice(0, 8)
     .map((i) => {

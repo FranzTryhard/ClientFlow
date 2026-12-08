@@ -483,6 +483,35 @@ export function attachmentDownloadUrl(id: number): string {
   return `${API_BASE_URL}/api/v1/attachments/${id}/download`;
 }
 
+export async function downloadAttachment(id: number, fallbackFilename = "attachment"): Promise<void> {
+  loadAuthToken();
+  const token = getAuthToken();
+  const response = await fetch(attachmentDownloadUrl(id), {
+    headers: token ? { Authorization: `Bearer ${token}` } : {},
+    cache: "no-store",
+  });
+  if (response.status === 401 && typeof window !== "undefined") {
+    setAuthToken(null);
+    window.location.href = "/login";
+    throw new ApiError("Not authenticated", 401);
+  }
+  if (!response.ok) {
+    throw new ApiError(`Download failed with status ${response.status}`, response.status);
+  }
+  const blob = await response.blob();
+  const disposition = response.headers.get("Content-Disposition") ?? "";
+  const match = /filename="([^"]+)"/i.exec(disposition);
+  const filename = match?.[1] || fallbackFilename;
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = filename;
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  URL.revokeObjectURL(url);
+}
+
 export async function deleteAttachment(id: number): Promise<void> {
   return request<void>(`/api/v1/attachments/${id}`, { method: "DELETE" });
 }

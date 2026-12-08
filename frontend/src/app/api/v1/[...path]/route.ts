@@ -67,6 +67,10 @@ async function handleRequest(
   const authHeader = req.headers.get("authorization");
 
   const getCurrentUser = () => registerOrAuthenticateTokenUser(db, authHeader);
+  const canAccessRecord = (
+    user: { id: number; role: "admin" | "member" },
+    ownerId: number | null,
+  ) => user.role === "admin" || ownerId === null || ownerId === user.id;
 
   // ---------------- AUTH ----------------
   if (segments[0] === "auth") {
@@ -89,7 +93,7 @@ async function handleRequest(
         return jsonError("Email already registered", 409);
       }
 
-      const role = db.users.length <= 1 ? "admin" : "member";
+      const role = db.users.length === 0 ? "admin" : "member";
       const user = {
         id: db.nextIds.user++,
         email,
@@ -173,17 +177,16 @@ async function handleRequest(
       const body = (await req.json().catch(() => null)) as { email?: string } | null;
       const email = body?.email?.trim().toLowerCase() ?? "";
       const user = db.users.find((u) => u.email === email);
-      if (!user) {
-        return NextResponse.json({
-          status: "ok",
-          message: "If the email exists, a reset token has been generated.",
-        });
+      if (user) {
+        const token = crypto.randomBytes(24).toString("base64url");
+        user.resetToken = token;
+        user.resetTokenExpires = new Date(Date.now() + 3600 * 1000).toISOString();
+        addActivity(db, "user", user.id, "password_reset_requested", user.email, user.email);
       }
-      const token = crypto.randomBytes(24).toString("base64url");
-      user.resetToken = token;
-      user.resetTokenExpires = new Date(Date.now() + 3600 * 1000).toISOString();
-      addActivity(db, "user", user.id, "password_reset_requested", user.email, user.email);
-      return NextResponse.json({ status: "ok", reset_token: token });
+      return NextResponse.json({
+        status: "ok",
+        message: "If an account matches that email, password reset instructions have been queued.",
+      });
     }
 
     if (sub === "reset-password" && method === "POST") {
@@ -231,26 +234,29 @@ async function handleRequest(
       const body = (await req.json().catch(() => null)) as { email?: string } | null;
       const email = body?.email?.trim().toLowerCase() ?? "";
       const user = db.users.find((u) => u.email === email);
-      if (!user || user.isVerified) {
-        return NextResponse.json({
-          status: "ok",
-          message: "If applicable, a verification email has been sent.",
-        });
+      if (user && !user.isVerified) {
+        const vtoken = crypto.randomBytes(24).toString("base64url");
+        user.verificationToken = vtoken;
+        user.verificationExpires = new Date(Date.now() + 24 * 3600 * 1000).toISOString();
       }
-      const vtoken = crypto.randomBytes(24).toString("base64url");
-      user.verificationToken = vtoken;
-      user.verificationExpires = new Date(Date.now() + 24 * 3600 * 1000).toISOString();
-      return NextResponse.json({ status: "ok", verification_token: vtoken });
+      return NextResponse.json({
+        status: "ok",
+        message: "If applicable, a verification email has been sent.",
+      });
     }
   }
 
   // ---------------- CUSTOMERS & INTERACTIONS ----------------
   if (segments[0] === "customers") {
+    const user = getCurrentUser();
+    if (!user) return jsonError("Not authenticated", 401);
+
     if (segments[1] === "export" && method === "GET") {
       const search = url.searchParams.get("search")?.trim().toLowerCase() ?? "";
       const statusFilter = url.searchParams.get("status");
       const items = db.customers.filter((c) => {
         if (c.deleted_at) return false;
+        if (!canAccessRecord(user, c.owner_id)) return false;
         if (statusFilter && c.status !== statusFilter) return false;
         if (search) {
           return (
@@ -309,7 +315,7 @@ async function handleRequest(
           company: cleanOptional(row.company),
           status: ["lead", "active", "inactive"].includes(statusVal) ? statusVal : "lead",
           notes: cleanOptional(row.notes),
-          owner_id: null,
+          owner_id: user.id,
           created_at: now,
           updated_at: now,
           deleted_at: null,
@@ -318,9 +324,6 @@ async function handleRequest(
       });
       return NextResponse.json({ created, skipped, errors });
     }
-
-    const user = getCurrentUser();
-    if (!user) return jsonError("Not authenticated", 401);
 
     // /api/v1/customers
     if (segments.length === 1) {
@@ -332,6 +335,7 @@ async function handleRequest(
 
         const filtered = db.customers.filter((c) => {
           if (c.deleted_at) return false;
+          if (!canAccessRecord(user, c.owner_id)) return false;
           if (statusFilter && c.status !== statusFilter) return false;
           if (search) {
             return (
@@ -548,8 +552,13 @@ async function handleRequest(
 
   // ---------------- DEALS ----------------
   if (segments[0] === "deals") {
+    const user = getCurrentUser();
+    if (!user) return jsonError("Not authenticated", 401);
+
     if (segments[1] === "export" && method === "GET") {
-      const items = db.deals.filter((d) => !d.deleted_at);
+      const items = db.deals.filter(
+        (d) => !d.deleted_at && canAccessRecord(user, d.owner_id),
+      );
       const rows = [
         ["id", "customer_id", "title", "amount", "stage", "expected_close_date", "notes", "created_at"].join(","),
         ...items.map((d) =>
@@ -575,9 +584,6 @@ async function handleRequest(
         },
       });
     }
-
-    const user = getCurrentUser();
-    if (!user) return jsonError("Not authenticated", 401);
 
     if (segments.length === 1) {
       if (method === "GET") {
@@ -648,6 +654,7 @@ async function handleRequest(
         const customerId = Number(body?.customer_id);
         const cust = db.customers.find((c) => c.id === customerId && !c.deleted_at);
         if (!cust) return jsonError(`Customer ${customerId} not found.`, 404);
+        if (!canAccessRecord(user, cust.owner_id)) return jsonError("Not allowed", 403);
         const title = body?.title?.trim() ?? "";
         if (!title) return jsonError("Title must not be blank.", 422);
         const amountNum = Number(body?.amount ?? 0);
@@ -678,6 +685,7 @@ async function handleRequest(
 
     if (segments.length === 3 && segments[2] === "restore" && method === "POST") {
       if (!deal) return jsonError(`Deal ${dealId} not found.`, 404);
+      if (!canAccessRecord(user, deal.owner_id)) return jsonError("Not allowed", 403);
       deal.deleted_at = null;
       deal.updated_at = new Date().toISOString();
       addActivity(db, "deal", deal.id, "restore", user.email, deal.title);
@@ -822,11 +830,15 @@ async function handleRequest(
         if (!title) return jsonError("Title must not be blank.", 422);
         const customerId = body?.customer_id ?? null;
         const dealId = body?.deal_id ?? null;
-        if (customerId !== null && !db.customers.some((c) => c.id === customerId && !c.deleted_at)) {
-          return jsonError(`Customer ${customerId} not found.`, 404);
+        if (customerId !== null) {
+          const cust = db.customers.find((c) => c.id === customerId && !c.deleted_at);
+          if (!cust) return jsonError(`Customer ${customerId} not found.`, 404);
+          if (!canAccessRecord(user, cust.owner_id)) return jsonError("Not allowed", 403);
         }
-        if (dealId !== null && !db.deals.some((d) => d.id === dealId && !d.deleted_at)) {
-          return jsonError(`Deal ${dealId} not found.`, 404);
+        if (dealId !== null) {
+          const dealRef = db.deals.find((d) => d.id === dealId && !d.deleted_at);
+          if (!dealRef) return jsonError(`Deal ${dealId} not found.`, 404);
+          if (!canAccessRecord(user, dealRef.owner_id)) return jsonError("Not allowed", 403);
         }
         const now = new Date().toISOString();
         const task = {
@@ -853,6 +865,7 @@ async function handleRequest(
 
     if (segments.length === 3 && segments[2] === "restore" && method === "POST") {
       if (!task) return jsonError(`Task ${taskId} not found.`, 404);
+      if (!canAccessRecord(user, task.owner_id)) return jsonError("Not allowed", 403);
       task.deleted_at = null;
       task.updated_at = new Date().toISOString();
       addActivity(db, "task", task.id, "restore", user.email, task.title);
@@ -907,14 +920,20 @@ async function handleRequest(
 
   // ---------------- DASHBOARD ----------------
   if (segments[0] === "dashboard" && segments[1] === "summary" && method === "GET") {
-    return NextResponse.json(buildDashboardSummary(db));
+    const user = getCurrentUser();
+    if (!user) return jsonError("Not authenticated", 401);
+    return NextResponse.json(buildDashboardSummary(db, user));
   }
 
   // ---------------- REPORTS ----------------
   if (segments[0] === "reports" && method === "GET") {
-    const activeDeals = db.deals.filter((d) => !d.deleted_at);
-    const activeTasks = db.tasks.filter((t) => !t.deleted_at);
-    const activeCustomers = db.customers.filter((c) => !c.deleted_at);
+    const user = getCurrentUser();
+    if (!user) return jsonError("Not authenticated", 401);
+    const activeDeals = db.deals.filter((d) => !d.deleted_at && canAccessRecord(user, d.owner_id));
+    const activeTasks = db.tasks.filter((t) => !t.deleted_at && canAccessRecord(user, t.owner_id));
+    const activeCustomers = db.customers.filter(
+      (c) => !c.deleted_at && canAccessRecord(user, c.owner_id),
+    );
 
     if (segments[1] === "pipeline") {
       const grouped = new Map<string, { count: number; total_amount: number }>();
@@ -991,6 +1010,8 @@ async function handleRequest(
 
   // ---------------- SEARCH ----------------
   if (segments[0] === "search" && method === "GET") {
+    const user = getCurrentUser();
+    if (!user) return jsonError("Not authenticated", 401);
     const q = url.searchParams.get("q")?.trim() ?? "";
     const limitRaw = Number(url.searchParams.get("limit") ?? "8");
     const limit = Number.isFinite(limitRaw) ? Math.min(Math.max(1, Math.trunc(limitRaw)), 20) : 8;
@@ -1002,6 +1023,7 @@ async function handleRequest(
       .filter(
         (c) =>
           !c.deleted_at &&
+          canAccessRecord(user, c.owner_id) &&
           (c.name.toLowerCase().includes(lower) ||
             c.email.toLowerCase().includes(lower) ||
             (c.company ?? "").toLowerCase().includes(lower)),
@@ -1011,7 +1033,7 @@ async function handleRequest(
 
     const deals = db.deals
       .filter((d) => {
-        if (d.deleted_at) return false;
+        if (d.deleted_at || !canAccessRecord(user, d.owner_id)) return false;
         const cust = db.customers.find((c) => c.id === d.customer_id);
         return (
           d.title.toLowerCase().includes(lower) ||
@@ -1027,6 +1049,7 @@ async function handleRequest(
       .filter(
         (t) =>
           !t.deleted_at &&
+          canAccessRecord(user, t.owner_id) &&
           (t.title.toLowerCase().includes(lower) ||
             (t.description ?? "").toLowerCase().includes(lower)),
       )
@@ -1038,6 +1061,8 @@ async function handleRequest(
 
   // ---------------- ACTIVITIES ----------------
   if (segments[0] === "activities" && method === "GET") {
+    const user = getCurrentUser();
+    if (!user) return jsonError("Not authenticated", 401);
     const { limit, offset } = parsePagination(url);
     const entityType = url.searchParams.get("entity_type");
     const entityIdParam = url.searchParams.get("entity_id");
@@ -1045,6 +1070,7 @@ async function handleRequest(
       .filter((a) => {
         if (entityType && a.entity_type !== entityType) return false;
         if (entityIdParam && a.entity_id !== Number(entityIdParam)) return false;
+        if (user.role !== "admin" && a.actor && a.actor !== user.email) return false;
         return true;
       })
       .sort((a, b) => b.created_at.localeCompare(a.created_at) || b.id - a.id);
@@ -1060,14 +1086,36 @@ async function handleRequest(
 
   // ---------------- ATTACHMENTS ----------------
   if (segments[0] === "attachments") {
+    const user = getCurrentUser();
+    if (!user) return jsonError("Not authenticated", 401);
+
+    const canAccessEntity = (eType: string, eId: number): boolean => {
+      if (eType === "customer") {
+        const c = db.customers.find((x) => x.id === eId && !x.deleted_at);
+        return Boolean(c && canAccessRecord(user, c.owner_id));
+      }
+      if (eType === "deal") {
+        const d = db.deals.find((x) => x.id === eId && !x.deleted_at);
+        return Boolean(d && canAccessRecord(user, d.owner_id));
+      }
+      if (eType === "task") {
+        const t = db.tasks.find((x) => x.id === eId && !x.deleted_at);
+        return Boolean(t && canAccessRecord(user, t.owner_id));
+      }
+      return user.role === "admin";
+    };
+
     if (segments.length === 1 && method === "GET") {
       const entityType = url.searchParams.get("entity_type") ?? "";
       const entityId = Number(url.searchParams.get("entity_id") ?? "0");
+      if (entityType && entityId > 0 && !canAccessEntity(entityType, entityId)) {
+        return jsonError("Not allowed", 403);
+      }
       const items = db.attachments
         .filter((a) => {
           if (entityType && a.entity_type !== entityType) return false;
           if (entityId > 0 && a.entity_id !== entityId) return false;
-          return true;
+          return canAccessEntity(a.entity_type, a.entity_id);
         })
         .map((a) => ({
           id: a.id,
@@ -1084,23 +1132,27 @@ async function handleRequest(
     if (segments.length === 1 && method === "POST") {
       const entityType = url.searchParams.get("entity_type") ?? "customer";
       const entityId = Number(url.searchParams.get("entity_id") ?? "0");
+      if (!canAccessEntity(entityType, entityId)) {
+        return jsonError("Not allowed", 403);
+      }
       const form = await req.formData();
       const file = form.get("file");
       if (!(file instanceof File)) return jsonError("Missing file", 400);
       const buffer = new Uint8Array(await file.arrayBuffer());
       if (buffer.byteLength > 10 * 1024 * 1024) return jsonError("File too large", 413);
+      const safeName = (file.name || "attachment").replace(/[\r\n"\\/]/g, "_");
       const attachment = {
         id: db.nextIds.attachment++,
         entity_type: entityType,
         entity_id: entityId,
-        filename: file.name || "attachment",
+        filename: safeName,
         content_type: file.type || "application/octet-stream",
         size_bytes: buffer.byteLength,
         created_at: new Date().toISOString(),
         data: buffer,
       };
       db.attachments.unshift(attachment);
-      addActivity(db, entityType, entityId, "attachment_uploaded", null, attachment.filename);
+      addActivity(db, entityType, entityId, "attachment_uploaded", user.email, attachment.filename);
       return NextResponse.json(
         {
           id: attachment.id,
@@ -1119,26 +1171,33 @@ async function handleRequest(
     const idx = db.attachments.findIndex((a) => a.id === attachmentId);
     if (idx === -1) return jsonError("Attachment not found", 404);
     const item = db.attachments[idx];
+    if (!canAccessEntity(item.entity_type, item.entity_id)) {
+      return jsonError("Not allowed", 403);
+    }
 
     if (segments.length === 3 && segments[2] === "download" && method === "GET") {
+      const safeFilename = item.filename.replace(/[\r\n"\\/]/g, "_");
       return new NextResponse(Buffer.from(item.data), {
         status: 200,
         headers: {
           "Content-Type": item.content_type || "application/octet-stream",
-          "Content-Disposition": `attachment; filename="${item.filename}"`,
+          "Content-Disposition": `attachment; filename="${safeFilename}"`,
         },
       });
     }
 
     if (segments.length === 2 && method === "DELETE") {
       db.attachments.splice(idx, 1);
-      addActivity(db, item.entity_type, item.entity_id, "attachment_deleted", null, item.filename);
+      addActivity(db, item.entity_type, item.entity_id, "attachment_deleted", user.email, item.filename);
       return new NextResponse(null, { status: 204 });
     }
   }
 
   // ---------------- SAVED VIEWS ----------------
   if (segments[0] === "views") {
+    const user = getCurrentUser();
+    if (!user) return jsonError("Not authenticated", 401);
+
     if (segments.length === 1 && method === "GET") {
       const entityType = url.searchParams.get("entity_type");
       const items = db.views.filter((v) => !entityType || v.entity_type === entityType);
@@ -1176,11 +1235,17 @@ async function handleRequest(
 
   // ---------------- NOTIFICATIONS ----------------
   if (segments[0] === "notifications" && method === "GET") {
+    const user = getCurrentUser();
+    if (!user) return jsonError("Not authenticated", 401);
     const limitRaw = Number(url.searchParams.get("limit") ?? "20");
     const limit = Number.isFinite(limitRaw) ? Math.min(Math.max(1, Math.trunc(limitRaw)), 50) : 20;
     const today = new Date().toISOString().slice(0, 10);
     const activePending = db.tasks.filter(
-      (t) => !t.deleted_at && t.status === "pending" && t.due_date !== null,
+      (t) =>
+        !t.deleted_at &&
+        canAccessRecord(user, t.owner_id) &&
+        t.status === "pending" &&
+        t.due_date !== null,
     );
     const overdue = activePending
       .filter((t) => (t.due_date as string) < today)
@@ -1204,35 +1269,105 @@ async function handleRequest(
     return NextResponse.json({ count: items.length, items });
   }
 
-  // ---------------- EMAILS (MOCKED) ----------------
-  if (segments[0] === "emails" && segments[1] === "send" && method === "POST") {
-    const to = url.searchParams.get("to") ?? "";
-    const subject = url.searchParams.get("subject") ?? "";
-    const customerIdParam = url.searchParams.get("customer_id");
-    if (!to || !subject) return jsonError("Recipient and subject are required.", 422);
-    if (customerIdParam) {
-      const cid = Number(customerIdParam);
-      const cust = db.customers.find((c) => c.id === cid && !c.deleted_at);
-      if (cust) {
+  // ---------------- EMAILS ----------------
+  if (segments[0] === "emails") {
+    const user = getCurrentUser();
+    if (!user) return jsonError("Not authenticated", 401);
+
+    const resendKey = process.env.RESEND_API_KEY?.trim() ?? "";
+
+    if (segments[1] === "status" && method === "GET") {
+      return NextResponse.json({ configured: Boolean(resendKey) });
+    }
+
+    if (segments[1] === "send" && method === "POST") {
+      const body = (await req.json().catch(() => null)) as {
+        to?: string;
+        subject?: string;
+        body?: string;
+        customer_id?: number | string | null;
+      } | null;
+
+      const to = (body?.to ?? url.searchParams.get("to") ?? "").trim();
+      const subject = (body?.subject ?? url.searchParams.get("subject") ?? "").trim();
+      const bodyText = body?.body ?? url.searchParams.get("body") ?? "";
+      const rawCustomerId = body?.customer_id ?? url.searchParams.get("customer_id");
+
+      if (!to || !to.includes("@") || /[\r\n]/.test(to)) {
+        return jsonError("Valid recipient email is required.", 422);
+      }
+      if (!subject || /[\r\n]/.test(subject)) {
+        return jsonError("Valid subject is required.", 422);
+      }
+
+      let customerRecord: (typeof db.customers)[number] | undefined;
+      if (rawCustomerId !== null && rawCustomerId !== undefined && String(rawCustomerId).trim() !== "") {
+        const cid = Number(rawCustomerId);
+        customerRecord = db.customers.find((c) => c.id === cid && !c.deleted_at);
+        if (!customerRecord) return jsonError(`Customer ${cid} not found.`, 404);
+        if (!canAccessRecord(user, customerRecord.owner_id)) return jsonError("Not allowed", 403);
+      }
+
+      let delivered = false;
+      if (resendKey) {
+        const fromAddress = process.env.EMAIL_FROM?.trim() || "ClientFlow CRM <onboarding@resend.dev>";
+        const providerRes = await fetch("https://api.resend.com/emails", {
+          method: "POST",
+          headers: {
+            Authorization: `Bearer ${resendKey}`,
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({
+            from: fromAddress,
+            to: [to],
+            subject,
+            text: bodyText || subject,
+          }),
+        });
+        if (!providerRes.ok) {
+          return jsonError("Email provider rejected the send request.", 502);
+        }
+        delivered = true;
+      }
+
+      if (customerRecord) {
         const now = new Date().toISOString();
-        const bodyText = url.searchParams.get("body") ?? "";
         db.interactions.push({
           id: db.nextIds.interaction++,
-          customer_id: cid,
+          customer_id: customerRecord.id,
           interaction_type: "email",
           summary: `Email: ${subject}`,
           details: bodyText || null,
           occurred_at: now,
           created_at: now,
         });
-        addActivity(db, "customer", cid, "email_sent", null, subject);
+        addActivity(
+          db,
+          "customer",
+          customerRecord.id,
+          delivered ? "email_sent" : "email_logged",
+          user.email,
+          subject,
+        );
       }
+
+      return NextResponse.json({
+        status: delivered ? "sent" : "logged",
+        delivered,
+        to,
+        message: delivered
+          ? `Email sent to ${to}${customerRecord ? " and logged to customer timeline" : ""}.`
+          : customerRecord
+            ? `Email logged to ${customerRecord.name}'s timeline (no email provider configured for external delivery).`
+            : "No email provider configured; link a customer to log this email on their timeline or use Open in Mail App.",
+      });
     }
-    return NextResponse.json({ status: "sent", to });
   }
 
   // ---------------- IMPORT ----------------
   if (segments[0] === "import" && segments[1] === "customers" && method === "POST") {
+    const user = getCurrentUser();
+    if (!user) return jsonError("Not authenticated", 401);
     const form = await req.formData();
     const file = form.get("file");
     if (!(file instanceof File)) return jsonError("Missing file", 400);
@@ -1260,7 +1395,7 @@ async function handleRequest(
         phone: cleanOptional(row.phone),
         status: ["lead", "active", "inactive"].includes(statusVal) ? statusVal : "active",
         notes: cleanOptional(row.notes),
-        owner_id: null,
+        owner_id: user.id,
         created_at: now,
         updated_at: now,
         deleted_at: null,
@@ -1277,17 +1412,17 @@ async function handleRequest(
 
     if (segments.length === 1 && method === "GET") {
       const deletedCustomers = db.customers
-        .filter((c) => c.deleted_at !== null)
+        .filter((c) => c.deleted_at !== null && canAccessRecord(user, c.owner_id))
         .sort((a, b) => (b.deleted_at ?? "").localeCompare(a.deleted_at ?? ""))
         .map((c) => ({ ...serializeCustomer(c), deleted_at: c.deleted_at }));
 
       const deletedDeals = db.deals
-        .filter((d) => d.deleted_at !== null)
+        .filter((d) => d.deleted_at !== null && canAccessRecord(user, d.owner_id))
         .sort((a, b) => (b.deleted_at ?? "").localeCompare(a.deleted_at ?? ""))
         .map((d) => ({ ...serializeDeal(db, d), deleted_at: d.deleted_at }));
 
       const deletedTasks = db.tasks
-        .filter((t) => t.deleted_at !== null)
+        .filter((t) => t.deleted_at !== null && canAccessRecord(user, t.owner_id))
         .sort((a, b) => (b.deleted_at ?? "").localeCompare(a.deleted_at ?? ""))
         .map((t) => ({ ...serializeTask(db, t), deleted_at: t.deleted_at }));
 
@@ -1304,18 +1439,21 @@ async function handleRequest(
       if (entityType === "customers") {
         const idx = db.customers.findIndex((c) => c.id === entityId && c.deleted_at !== null);
         if (idx === -1) return jsonError("Deleted customer not found", 404);
+        if (!canAccessRecord(user, db.customers[idx].owner_id)) return jsonError("Not allowed", 403);
         db.customers.splice(idx, 1);
         return new NextResponse(null, { status: 204 });
       }
       if (entityType === "deals") {
         const idx = db.deals.findIndex((d) => d.id === entityId && d.deleted_at !== null);
         if (idx === -1) return jsonError("Deleted deal not found", 404);
+        if (!canAccessRecord(user, db.deals[idx].owner_id)) return jsonError("Not allowed", 403);
         db.deals.splice(idx, 1);
         return new NextResponse(null, { status: 204 });
       }
       if (entityType === "tasks") {
         const idx = db.tasks.findIndex((t) => t.id === entityId && t.deleted_at !== null);
         if (idx === -1) return jsonError("Deleted task not found", 404);
+        if (!canAccessRecord(user, db.tasks[idx].owner_id)) return jsonError("Not allowed", 403);
         db.tasks.splice(idx, 1);
         return new NextResponse(null, { status: 204 });
       }

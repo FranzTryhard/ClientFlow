@@ -17,6 +17,7 @@ import type { Customer } from "@/types/customer";
 export default function EmailsPage() {
   const [customers, setCustomers] = useState<Customer[]>([]);
   const [loadingCustomers, setLoadingCustomers] = useState(true);
+  const [emailDeliveryConfigured, setEmailDeliveryConfigured] = useState<boolean | null>(null);
   const [customerId, setCustomerId] = useState("");
   const [to, setTo] = useState("");
   const [subject, setSubject] = useState("");
@@ -30,10 +31,16 @@ export default function EmailsPage() {
     const paramCustomerId = sp.get("customer_id") ?? "";
     let active = true;
 
-    listCustomers({ limit: 100 })
-      .then((res) => {
+    Promise.all([
+      listCustomers({ limit: 100 }),
+      request<{ configured: boolean }>("/api/v1/emails/status").catch(() => ({
+        configured: false,
+      })),
+    ])
+      .then(([res, emailStatus]) => {
         if (!active) return;
         setCustomers(res.items);
+        setEmailDeliveryConfigured(Boolean(emailStatus.configured));
         if (paramCustomerId) {
           const matched = res.items.find(
             (c) => String(c.id) === paramCustomerId,
@@ -45,7 +52,10 @@ export default function EmailsPage() {
         }
       })
       .catch(() => {
-        if (active) setCustomers([]);
+        if (active) {
+          setCustomers([]);
+          setEmailDeliveryConfigured(false);
+        }
       })
       .finally(() => {
         if (active) setLoadingCustomers(false);
@@ -70,31 +80,53 @@ export default function EmailsPage() {
     setError(null);
     setStatus(null);
     try {
-      const query = new URLSearchParams();
-      query.set("to", to.trim());
-      query.set("subject", subject.trim());
-      query.set("body", body);
-      if (customerId) query.set("customer_id", customerId);
-      await request(`/api/v1/emails/send?${query.toString()}`, {
+      const result = await request<{
+        status: string;
+        delivered: boolean;
+        to: string;
+        message?: string;
+      }>("/api/v1/emails/send", {
         method: "POST",
-        successMessage: "Email sent and logged",
+        body: JSON.stringify({
+          to: to.trim(),
+          subject: subject.trim(),
+          body,
+          customer_id: customerId ? Number(customerId) : null,
+        }),
+        successMessage: emailDeliveryConfigured
+          ? "Email sent and logged"
+          : "Email interaction logged",
       });
-      setStatus(`Email queued for ${to.trim()}.`);
+      setStatus(
+        result.message ??
+          (result.delivered
+            ? `Email sent to ${to.trim()}.`
+            : `Email logged for ${to.trim()}.`),
+      );
       setSubject("");
       setBody("");
       window.dispatchEvent(new CustomEvent("cf:interaction-logged"));
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Failed to send email");
+      setError(err instanceof Error ? err.message : "Failed to process email");
     } finally {
       setSending(false);
     }
   }
 
+  const mailtoHref =
+    to.trim() && !/[\r\n]/.test(to)
+      ? `mailto:${encodeURIComponent(to.trim())}?subject=${encodeURIComponent(subject.trim())}&body=${encodeURIComponent(body)}`
+      : undefined;
+
   return (
     <div className="mx-auto max-w-2xl space-y-6">
       <PageHeader
         title="Compose Email"
-        description="Send an email directly and automatically log it to the customer's interaction timeline."
+        description={
+          emailDeliveryConfigured
+            ? "Send an email directly and automatically log it to the customer's interaction timeline."
+            : "Log outgoing email interactions to a customer's timeline or launch your default mail app."
+        }
         actions={
           customerId ? (
             <Link
@@ -106,6 +138,13 @@ export default function EmailsPage() {
           ) : undefined
         }
       />
+
+      {emailDeliveryConfigured === false && (
+        <AlertBanner
+          tone="info"
+          message="External email delivery is not configured yet (set RESEND_API_KEY in server env to enable). Submitting logs the message to the linked customer's timeline, or use Open in Mail App to send from your own client."
+        />
+      )}
 
       <Card className="p-6">
         <form onSubmit={handleSubmit} className="space-y-4">
@@ -195,14 +234,30 @@ export default function EmailsPage() {
             />
           </div>
 
-          <div className="flex items-center justify-end gap-2.5 border-t border-slate-100 pt-4">
+          <div className="flex flex-wrap items-center justify-end gap-2.5 border-t border-slate-100 pt-4">
+            {mailtoHref && (
+              <a
+                href={mailtoHref}
+                className={BUTTON_SECONDARY_CLASS}
+              >
+                Open in Mail App
+              </a>
+            )}
             <button
               type="submit"
               disabled={sending}
               className={BUTTON_PRIMARY_CLASS}
             >
               <MailIcon className="h-4 w-4" />
-              <span>{sending ? "Sending…" : "Send Email"}</span>
+              <span>
+                {sending
+                  ? emailDeliveryConfigured
+                    ? "Sending…"
+                    : "Logging…"
+                  : emailDeliveryConfigured
+                    ? "Send Email"
+                    : "Log Email Interaction"}
+              </span>
             </button>
           </div>
         </form>

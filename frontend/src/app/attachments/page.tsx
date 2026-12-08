@@ -20,8 +20,8 @@ import {
   PageHeader,
 } from "@/components/ui/Primitives";
 import {
-  attachmentDownloadUrl,
   deleteAttachment,
+  downloadAttachment,
   listAttachments,
   listCustomers,
   listDeals,
@@ -121,6 +121,15 @@ function AttachmentsContent() {
       await refresh();
     } catch (err) {
       setError(err instanceof Error ? err.message : "Delete failed");
+    }
+  }
+
+  async function handleDownload(a: Attachment) {
+    setError(null);
+    try {
+      await downloadAttachment(a.id, a.filename);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Download failed");
     }
   }
 
@@ -274,12 +283,13 @@ function AttachmentsContent() {
                     <FileTextIcon className="h-4 w-4" />
                   </div>
                   <div className="min-w-0">
-                    <a
-                      href={attachmentDownloadUrl(a.id)}
-                      className="block truncate text-sm font-semibold text-slate-900 hover:text-blue-600 hover:underline"
+                    <button
+                      type="button"
+                      onClick={() => void handleDownload(a)}
+                      className="block truncate text-left text-sm font-semibold text-slate-900 hover:text-blue-600 hover:underline"
                     >
                       {a.filename}
-                    </a>
+                    </button>
                     <div className="mt-0.5 flex flex-wrap items-center gap-2 text-xs text-slate-500">
                       <Link
                         href={recordHref(a.entity_type, a.entity_id)}
@@ -297,13 +307,14 @@ function AttachmentsContent() {
                   </div>
                 </div>
                 <div className="flex items-center gap-2 self-end sm:self-auto">
-                  <a
-                    href={attachmentDownloadUrl(a.id)}
+                  <button
+                    type="button"
+                    onClick={() => void handleDownload(a)}
                     className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50"
                   >
                     <DownloadIcon className="h-3.5 w-3.5" />
                     <span>Download</span>
-                  </a>
+                  </button>
                   <button
                     type="button"
                     onClick={() => handleDelete(a)}

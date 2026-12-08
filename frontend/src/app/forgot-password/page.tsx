@@ -7,7 +7,7 @@ import { request } from "@/lib/api";
 
 export default function ForgotPasswordPage() {
   const [email, setEmail] = useState("");
-  const [token, setToken] = useState<string | null>(null);
+  const [notice, setNotice] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
 
@@ -15,12 +15,16 @@ export default function ForgotPasswordPage() {
     e.preventDefault();
     setLoading(true);
     setError(null);
+    setNotice(null);
     try {
-      const res = await request<{ status: string; reset_token?: string }>(
+      const res = await request<{ status: string; message?: string }>(
         "/api/v1/auth/forgot-password",
         { method: "POST", body: JSON.stringify({ email }) },
       );
-      setToken(res.reset_token ?? null);
+      setNotice(
+        res.message ??
+          "If an account matches that email, password reset instructions have been queued.",
+      );
     } catch (err) {
       setError(err instanceof Error ? err.message : "Request failed");
     } finally {
@@ -41,11 +45,7 @@ export default function ForgotPasswordPage() {
           required
         />
         {error && <p className="text-sm text-red-600">{error}</p>}
-        {token && (
-          <p className="text-sm text-green-600">
-            Reset token: <code className="rounded bg-slate-100 px-1">{token}</code>
-          </p>
-        )}
+        {notice && <p className="text-sm text-green-600">{notice}</p>}
         <button
           type="submit"
           disabled={loading}
