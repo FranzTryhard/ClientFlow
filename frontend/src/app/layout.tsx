@@ -4,6 +4,7 @@ import { AppShell } from "@/components/AppShell";
 import { CommandPalette } from "@/components/CommandPalette";
 import { ConfirmDialogProvider } from "@/components/ConfirmDialog";
 import { HelpModal } from "@/components/HelpModal";
+import { QuickInteractionModal } from "@/components/QuickInteractionModal";
 import { ToasterProvider } from "@/components/Toaster";
 import { Suspense } from "react";
 import "./globals.css";
@@ -45,6 +46,7 @@ export default function RootLayout({
 </Suspense>
             <CommandPalette />
             <HelpModal />
+            <QuickInteractionModal />
           </ToasterProvider>
         </ConfirmDialogProvider>
       </body>

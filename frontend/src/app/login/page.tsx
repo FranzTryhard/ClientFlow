@@ -81,6 +81,24 @@ export default function LoginPage() {
             Create account
           </Link>
         </div>
+        <div className="mt-5 rounded-lg border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-xs text-slate-600">
+          <div className="flex items-center justify-between gap-2">
+            <span>
+              Demo: <code className="font-mono text-slate-800">admin@clientflow.dev</code> /{" "}
+              <code className="font-mono text-slate-800">password123</code>
+            </span>
+            <button
+              type="button"
+              onClick={() => {
+                setEmail("admin@clientflow.dev");
+                setPassword("password123");
+              }}
+              className="shrink-0 font-medium text-blue-600 hover:underline"
+            >
+              Fill
+            </button>
+          </div>
+        </div>
       </div>
     </div>
   );

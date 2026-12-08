@@ -18,10 +18,12 @@ import {
   LayoutDashboardIcon,
   MailIcon,
   MenuIcon,
+  MessageSquareIcon,
   PanelLeftCloseIcon,
   PanelLeftOpenIcon,
   PaperclipIcon,
-    UploadIcon,
+  PlusIcon,
+  UploadIcon,
   UsersIcon,
 } from "@/components/ui/Icons";
 
@@ -83,17 +85,17 @@ function SidebarNav({
             onClick={onNavigate}
             title={collapsed ? item.label : undefined}
             aria-current={active ? "page" : undefined}
-            className={`flex items-center gap-3 rounded-lg px-3 py-2 text-sm transition-colors ${
-              collapsed ? "justify-center px-2" : ""
+            className={`group flex items-center gap-3 rounded-lg px-3 py-2 text-sm transition-all duration-150 active:scale-[0.98] ${
+              collapsed ? "justify-center px-2" : "hover:translate-x-0.5"
             } ${
               active
-                ? "bg-blue-50 font-medium text-blue-700"
+                ? "bg-blue-50 font-medium text-blue-700 shadow-2xs"
                 : "text-slate-600 hover:bg-slate-100 hover:text-slate-900"
             }`}
           >
             <Icon
-              className={`h-4 w-4 shrink-0 ${
-                active ? "text-blue-600" : "text-slate-400"
+              className={`h-4 w-4 shrink-0 transition-transform duration-150 group-hover:scale-110 ${
+                active ? "text-blue-600" : "text-slate-400 group-hover:text-slate-600"
               }`}
             />
             {!collapsed && <span className="truncate">{item.label}</span>}
@@ -114,9 +116,7 @@ function SidebarNav({
 }
 
 export function AppShell({ children }: { children: React.ReactNode }) {
-  const [pathname] = useState(() =>
-    typeof window !== "undefined" ? window.location.pathname || "/" : "/"
-  );
+  const pathname = usePathname() || "/";
   const publicRoute = isPublicPath(pathname);
   const [collapsed, setCollapsed] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -189,7 +189,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             onClick={() => setCollapsed((c) => !c)}
             aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
             title={collapsed ? "Expand sidebar" : "Collapse sidebar"}
-            className="inline-flex h-8 w-8 items-center justify-center rounded-lg text-slate-500 transition-colors hover:bg-slate-100 hover:text-slate-900"
+            className="cf-press inline-flex h-8 w-8 items-center justify-center rounded-lg text-slate-500 hover:bg-slate-100 hover:text-slate-900"
           >
             {collapsed ? (
               <PanelLeftOpenIcon className="h-4 w-4" />
@@ -226,10 +226,10 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           aria-label="Navigation menu"
         >
           <div
-            className="fixed inset-0 bg-slate-900/40 backdrop-blur-xs"
+            className="animate-cf-fade-in fixed inset-0 bg-slate-900/40 backdrop-blur-xs"
             onClick={() => setMobileOpen(false)}
           />
-          <aside className="relative z-10 flex w-64 max-w-[80vw] flex-col border-r border-slate-200 bg-white shadow-xl">
+          <aside className="animate-cf-slide-left relative z-10 flex w-64 max-w-[80vw] flex-col border-r border-slate-200 bg-white shadow-xl">
             <div className="flex h-14 items-center justify-between border-b border-slate-200 px-4">
               <Link
                 href="/"
@@ -280,6 +280,15 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             <GlobalSearch className="hidden w-full max-w-md sm:block" />
 
             <div className="ml-auto flex items-center gap-2.5">
+              <button
+                type="button"
+                onClick={() => window.dispatchEvent(new Event("cf:open-quick-interaction"))}
+                className="cf-press inline-flex h-9 items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 text-xs font-medium text-slate-700 shadow-2xs hover:-translate-y-0.5 hover:border-blue-300 hover:bg-blue-50/50 hover:text-blue-700 hover:shadow-xs"
+              >
+                <PlusIcon className="h-3.5 w-3.5 text-blue-600" />
+                <MessageSquareIcon className="h-3.5 w-3.5 text-slate-400 sm:hidden" />
+                <span className="hidden sm:inline">Log Interaction</span>
+              </button>
               <NotificationBell />
               <UserMenu />
             </div>

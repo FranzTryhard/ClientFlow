@@ -6,6 +6,8 @@ import { useCallback, useEffect, useState } from "react";
 import { useConfirm } from "@/components/ConfirmDialog";
 import { CustomerForm } from "@/components/CustomerForm";
 import { DealForm } from "@/components/DealForm";
+import { MailIcon, PaperclipIcon } from "@/components/ui/Icons";
+import { RevealOnScroll } from "@/components/ui/Motion";
 import {
   AlertBanner,
   BUTTON_PRIMARY_CLASS,
@@ -112,35 +114,18 @@ export function CustomerDetailView({ customerId }: { customerId: number }) {
   );
 
   useEffect(() => {
-    let active = true;
-    Promise.all([
-      getCustomer(customerId),
-      listInteractions(customerId, { type: typeFilter, limit: 50, offset: 0 }),
-      listDeals({ customerId, limit: 50, offset: 0 }),
-    ])
-      .then(([customerData, interactionsData, dealsData]) => {
-        if (!active) return;
-        setCustomer(customerData);
-        setInteractions(interactionsData.items);
-        setTotalInteractions(interactionsData.total);
-        setDeals(dealsData.items);
-        setError(null);
-      })
-      .catch((err) => {
-        if (!active) return;
-        setError(
-          err instanceof Error
-            ? err.message
-            : "Failed to load customer details.",
-        );
-      })
-      .finally(() => {
-        if (active) setLoading(false);
-      });
-    return () => {
-      active = false;
+    queueMicrotask(() => {
+      void loadData();
+    });
+    const onLogged = (e: Event) => {
+      const cid = (e as CustomEvent<{ customerId?: number }>).detail?.customerId;
+      if (!cid || cid === customerId) {
+        void loadData();
+      }
     };
-  }, [customerId, typeFilter]);
+    window.addEventListener("cf:interaction-logged", onLogged);
+    return () => window.removeEventListener("cf:interaction-logged", onLogged);
+  }, [loadData, customerId]);
 
   async function handleUpdateCustomer(payload: CustomerCreate) {
     const updated = await updateCustomer(customerId, payload);
@@ -170,12 +155,6 @@ export function CustomerDetailView({ customerId }: { customerId: number }) {
   }
 
   async function handleCreateDeal(payload: DealCreate) {
-    const ok = await confirmDialog.confirm({
-      title: "Add deal",
-      message: `Create deal "${payload.title}" for ${formatCurrency(payload.amount)}?`,
-      confirmLabel: "Create",
-    });
-    if (!ok) return;
     await createDeal(payload);
     setShowDealForm(false);
     await loadData();
@@ -212,12 +191,7 @@ export function CustomerDetailView({ customerId }: { customerId: number }) {
     event: React.FormEvent<HTMLFormElement>,
   ) {
     event.preventDefault();
-    const ok = await confirmDialog.confirm({
-      title: "Log interaction",
-      message: `Log this ${interactionType}: "${summary.trim()}"?`,
-      confirmLabel: "Log",
-    });
-    if (!ok) return;
+    if (!summary.trim()) return;
 
     setInteractionError(null);
     setSavingInteraction(true);
@@ -293,10 +267,18 @@ export function CustomerDetailView({ customerId }: { customerId: number }) {
 
         <div className="flex flex-wrap items-center gap-2">
           <Link
+            href={`/emails?customer_id=${customer.id}`}
+            className={BUTTON_SECONDARY_CLASS}
+          >
+            <MailIcon className="h-4 w-4" />
+            <span>Email</span>
+          </Link>
+          <Link
             href={`/attachments?entity_type=customer&entity_id=${customer.id}`}
             className={BUTTON_SECONDARY_CLASS}
           >
-            Attachments
+            <PaperclipIcon className="h-4 w-4" />
+            <span>Attachments</span>
           </Link>
           <button
             type="button"
@@ -308,7 +290,7 @@ export function CustomerDetailView({ customerId }: { customerId: number }) {
           <button
             type="button"
             onClick={() => void handleDeleteCustomer()}
-            className="inline-flex items-center justify-center rounded-lg border border-rose-200 bg-rose-50 px-3.5 py-2 text-sm font-medium text-rose-700 hover:bg-rose-100"
+            className="cf-press inline-flex items-center justify-center rounded-lg border border-rose-200 bg-rose-50 px-3.5 py-2 text-sm font-medium text-rose-700 hover:bg-rose-100"
           >
             Delete Customer
           </button>
@@ -378,6 +360,7 @@ export function CustomerDetailView({ customerId }: { customerId: number }) {
         </Card>
       )}
 
+      <RevealOnScroll delayMs={60}>
       <Card className="p-6">
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-4">
           <div>
@@ -418,7 +401,7 @@ export function CustomerDetailView({ customerId }: { customerId: number }) {
             {deals.map((deal) => (
               <div
                 key={deal.id}
-                className="flex flex-col justify-between rounded-lg border border-slate-200 p-4"
+                className="flex flex-col justify-between rounded-lg border border-slate-200 p-4 transition-all duration-200 hover:-translate-y-0.5 hover:border-blue-200 hover:shadow-sm"
               >
                 <div className="flex items-start justify-between gap-3">
                   <div>
@@ -468,7 +451,9 @@ export function CustomerDetailView({ customerId }: { customerId: number }) {
           </div>
         )}
       </Card>
+      </RevealOnScroll>
 
+      <RevealOnScroll delayMs={110}>
       <div className="grid gap-6 lg:grid-cols-5">
         <Card className="p-6 lg:col-span-2">
           <h2 className="text-base font-semibold text-slate-900">
@@ -609,7 +594,7 @@ export function CustomerDetailView({ customerId }: { customerId: number }) {
               {interactions.map((item) => (
                 <li
                   key={item.id}
-                  className="rounded-lg border border-slate-200 p-4"
+                  className="rounded-lg border border-slate-200 p-4 transition-all duration-150 hover:border-slate-300 hover:bg-slate-50/40 hover:shadow-xs"
                 >
                   <div className="flex items-start justify-between gap-3">
                     <div className="space-y-1">
@@ -650,6 +635,7 @@ export function CustomerDetailView({ customerId }: { customerId: number }) {
           )}
         </Card>
       </div>
+      </RevealOnScroll>
     </div>
   );
 }

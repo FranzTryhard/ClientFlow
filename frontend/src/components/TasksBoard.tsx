@@ -1,8 +1,10 @@
 "use client";
 
+import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import { useConfirm } from "@/components/ConfirmDialog";
 import { SearchIcon } from "@/components/ui/Icons";
+import { RevealOnScroll } from "@/components/ui/Motion";
 import {
   AlertBanner,
   BUTTON_PRIMARY_CLASS,
@@ -15,10 +17,14 @@ import {
 import {
   createTask,
   deleteTask,
+  listCustomers,
+  listDeals,
   listTasks,
   updateTask,
 } from "@/lib/api";
 import { useHydrated } from "@/lib/auth-state";
+import type { Customer } from "@/types/customer";
+import type { Deal } from "@/types/deal";
 import type { Task, TaskCreate, TaskStatus } from "@/types/task";
 
 const STATUS_FILTERS: Array<{ value: "" | TaskStatus; label: string }> = [
@@ -33,6 +39,8 @@ export function TasksBoard() {
   const today = hydrated ? new Date().toISOString().slice(0, 10) : "";
 
   const [tasks, setTasks] = useState<Task[]>([]);
+  const [customers, setCustomers] = useState<Customer[]>([]);
+  const [deals, setDeals] = useState<Deal[]>([]);
   const [filter, setFilter] = useState<"" | TaskStatus>("");
   const [search, setSearch] = useState("");
   const [loading, setLoading] = useState(true);
@@ -41,6 +49,8 @@ export function TasksBoard() {
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
   const [dueDate, setDueDate] = useState("");
+  const [customerId, setCustomerId] = useState<string>("");
+  const [dealId, setDealId] = useState<string>("");
   const [creating, setCreating] = useState(false);
 
   const load = useCallback(async () => {
@@ -59,28 +69,24 @@ export function TasksBoard() {
   }, [filter, search]);
 
   useEffect(() => {
+    queueMicrotask(() => {
+      void load();
+    });
+  }, [load]);
+
+  useEffect(() => {
     let active = true;
-    listTasks({
-      status: filter || undefined,
-      search: search.trim() || undefined,
-    })
-      .then((res) => {
+    Promise.all([listCustomers({ limit: 100 }), listDeals({ limit: 100 })])
+      .then(([c, d]) => {
         if (!active) return;
-        setTasks(res.items);
-        setError(null);
+        setCustomers(c.items);
+        setDeals(d.items);
       })
-      .catch((err) => {
-        if (active) {
-          setError(err instanceof Error ? err.message : "Failed to load tasks");
-        }
-      })
-      .finally(() => {
-        if (active) setLoading(false);
-      });
+      .catch(() => {});
     return () => {
       active = false;
     };
-  }, [filter, search]);
+  }, []);
 
   async function handleCreate(event: React.FormEvent) {
     event.preventDefault();
@@ -92,11 +98,15 @@ export function TasksBoard() {
         title: title.trim(),
         description: description.trim() || null,
         due_date: dueDate || null,
+        customer_id: customerId ? Number(customerId) : null,
+        deal_id: dealId ? Number(dealId) : null,
       };
       await createTask(payload);
       setTitle("");
       setDescription("");
       setDueDate("");
+      setCustomerId("");
+      setDealId("");
       await load();
     } catch (err) {
       setError(err instanceof Error ? err.message : "Failed to create task");
@@ -175,6 +185,35 @@ export function TasksBoard() {
               {creating ? "Adding…" : "Add Task"}
             </button>
           </div>
+          <div className="grid gap-3 sm:grid-cols-2">
+            <select
+              aria-label="Link customer (optional)"
+              value={customerId}
+              onChange={(e) => setCustomerId(e.target.value)}
+              className={INPUT_CLASS}
+            >
+              <option value="">Link customer (optional)</option>
+              {customers.map((c) => (
+                <option key={c.id} value={String(c.id)}>
+                  {c.name}
+                  {c.company ? ` (${c.company})` : ""}
+                </option>
+              ))}
+            </select>
+            <select
+              aria-label="Link deal (optional)"
+              value={dealId}
+              onChange={(e) => setDealId(e.target.value)}
+              className={INPUT_CLASS}
+            >
+              <option value="">Link deal (optional)</option>
+              {deals.map((d) => (
+                <option key={d.id} value={String(d.id)}>
+                  {d.title}
+                </option>
+              ))}
+            </select>
+          </div>
           <div>
             <label htmlFor="task-description" className="sr-only">
               Description
@@ -203,9 +242,9 @@ export function TasksBoard() {
                   role="tab"
                   aria-selected={active}
                   onClick={() => setFilter(option.value)}
-                  className={`rounded-lg px-3 py-1.5 text-sm font-medium transition-colors ${
+                  className={`cf-press rounded-lg px-3 py-1.5 text-sm font-medium ${
                     active
-                      ? "bg-slate-900 text-white"
+                      ? "bg-slate-900 text-white shadow-xs"
                       : "bg-slate-100 text-slate-700 hover:bg-slate-200"
                   }`}
                 >
@@ -230,34 +269,35 @@ export function TasksBoard() {
 
       {error && <AlertBanner message={error} />}
 
-      <Card className="overflow-hidden">
-        {loading ? (
-          <LoadingRows rows={5} />
-        ) : tasks.length === 0 ? (
-          <EmptyState
-            title="No tasks found"
-            description="Add a task above or clear your filters to view completed items."
-          />
-        ) : (
-          <ul className="divide-y divide-slate-100">
-            {tasks.map((task) => {
-              const overdue =
-                task.status === "pending" &&
-                task.due_date !== null &&
-                today !== "" &&
-                task.due_date < today;
-              return (
-                <li
-                  key={task.id}
-                  className="flex items-start gap-3.5 px-5 py-3.5 hover:bg-slate-50/70"
-                >
-                  <input
-                    type="checkbox"
-                    checked={task.status === "done"}
-                    onChange={() => void toggleStatus(task)}
-                    aria-label={`Mark "${task.title}" as ${task.status === "done" ? "pending" : "done"}`}
-                    className="mt-1 h-4 w-4 rounded border-slate-300 text-blue-600 focus:ring-blue-600"
-                  />
+      <RevealOnScroll delayMs={60}>
+        <Card className="overflow-hidden">
+          {loading ? (
+            <LoadingRows rows={5} />
+          ) : tasks.length === 0 ? (
+            <EmptyState
+              title="No tasks found"
+              description="Add a task above or clear your filters to view completed items."
+            />
+          ) : (
+            <ul className="divide-y divide-slate-100">
+              {tasks.map((task) => {
+                const overdue =
+                  task.status === "pending" &&
+                  task.due_date !== null &&
+                  today !== "" &&
+                  task.due_date < today;
+                return (
+                  <li
+                    key={task.id}
+                    className="flex items-start gap-3.5 px-5 py-3.5 transition-colors duration-150 hover:bg-slate-50/80"
+                  >
+                    <input
+                      type="checkbox"
+                      checked={task.status === "done"}
+                      onChange={() => void toggleStatus(task)}
+                      aria-label={`Mark "${task.title}" as ${task.status === "done" ? "pending" : "done"}`}
+                      className="cf-press mt-1 h-4 w-4 cursor-pointer rounded border-slate-300 text-blue-600 focus:ring-blue-600"
+                    />
                   <div className="min-w-0 flex-1">
                     <p
                       className={`text-sm font-medium ${
@@ -286,14 +326,28 @@ export function TasksBoard() {
                           {overdue ? " · Overdue" : ""}
                         </span>
                       )}
-                      {task.customer && <span>· {task.customer.name}</span>}
-                      {task.deal && <span>· {task.deal.title}</span>}
+                      {task.customer && (
+                        <Link
+                          href={`/customers/${task.customer.id}`}
+                          className="font-medium text-blue-600 hover:underline"
+                        >
+                          · {task.customer.name}
+                        </Link>
+                      )}
+                      {task.deal && (
+                        <Link
+                          href="/deals"
+                          className="font-medium text-slate-700 hover:text-blue-600 hover:underline"
+                        >
+                          · {task.deal.title}
+                        </Link>
+                      )}
                     </div>
                   </div>
                   <button
                     type="button"
                     onClick={() => void handleDelete(task)}
-                    className="rounded px-2 py-1 text-xs font-medium text-rose-700 hover:bg-rose-50"
+                    className="cf-press rounded px-2 py-1 text-xs font-medium text-rose-700 hover:bg-rose-50"
                   >
                     Delete
                   </button>
@@ -303,6 +357,7 @@ export function TasksBoard() {
           </ul>
         )}
       </Card>
+      </RevealOnScroll>
     </div>
   );
 }

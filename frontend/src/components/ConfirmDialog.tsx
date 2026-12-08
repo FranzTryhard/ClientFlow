@@ -54,7 +54,7 @@ export function ConfirmDialogProvider({ children }: { children: React.ReactNode 
       {children}
       {options && (
         <div
-          className="fixed inset-0 z-[9998] flex items-center justify-center bg-slate-900/40 p-4 backdrop-blur-xs"
+          className="animate-cf-fade-in fixed inset-0 z-[9998] flex items-center justify-center bg-slate-900/40 p-4 backdrop-blur-xs"
           role="dialog"
           aria-modal="true"
           aria-labelledby="confirm-dialog-title"
@@ -62,7 +62,7 @@ export function ConfirmDialogProvider({ children }: { children: React.ReactNode 
           onClick={() => close(false)}
         >
           <div
-            className="w-full max-w-md rounded-xl border border-slate-200 bg-white p-6 shadow-xl"
+            className="animate-cf-scale-in w-full max-w-md rounded-xl border border-slate-200 bg-white p-6 shadow-xl"
             onClick={(e) => e.stopPropagation()}
           >
             <h3
@@ -81,7 +81,7 @@ export function ConfirmDialogProvider({ children }: { children: React.ReactNode 
               <button
                 type="button"
                 onClick={() => close(false)}
-                className="rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50"
+                className="cf-press rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50"
               >
                 {options.cancelLabel ?? "Cancel"}
               </button>
@@ -89,7 +89,7 @@ export function ConfirmDialogProvider({ children }: { children: React.ReactNode 
                 type="button"
                 autoFocus
                 onClick={() => close(true)}
-                className={`rounded-lg px-4 py-2 text-sm font-medium text-white shadow-xs ${
+                className={`cf-press rounded-lg px-4 py-2 text-sm font-medium text-white shadow-xs ${
                   options.destructive
                     ? "bg-rose-600 hover:bg-rose-700"
                     : "bg-blue-600 hover:bg-blue-700"

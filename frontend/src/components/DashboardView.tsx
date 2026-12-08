@@ -1,7 +1,15 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
+import {
+  BriefcaseIcon,
+  CheckSquareIcon,
+  MessageSquareIcon,
+  PlusIcon,
+  UsersIcon,
+} from "@/components/ui/Icons";
+import { RevealOnScroll } from "@/components/ui/Motion";
 import {
   AlertBanner,
   BUTTON_PRIMARY_CLASS,
@@ -12,9 +20,11 @@ import {
   PageHeader,
   StatCard,
 } from "@/components/ui/Primitives";
-import { getDashboardSummary } from "@/lib/api";
+import { getDashboardSummary, listTasks, updateTask } from "@/lib/api";
+import { useHydrated } from "@/lib/auth-state";
 import type { DashboardSummary } from "@/types/dashboard";
 import { formatCurrency } from "@/types/deal";
+import type { Task } from "@/types/task";
 
 const STAGE_META: Record<
   string,
@@ -55,38 +65,58 @@ const INTERACTION_BADGE: Record<string, string> = {
 };
 
 export function DashboardView() {
+  const hydrated = useHydrated();
+  const today = hydrated ? new Date().toISOString().slice(0, 10) : "";
+
   const [data, setData] = useState<DashboardSummary | null>(null);
+  const [pendingTasks, setPendingTasks] = useState<Task[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
-  useEffect(() => {
-    let active = true;
-    async function load() {
-      try {
-        const res = await getDashboardSummary();
-        if (active) {
-          setData(res);
-          setError(null);
-        }
-      } catch (err) {
-        if (active) {
-          setError(
-            err instanceof Error ? err.message : "Failed to load dashboard",
-          );
-        }
-      } finally {
-        if (active) setLoading(false);
-      }
+  const load = useCallback(async () => {
+    try {
+      const [summary, taskRes] = await Promise.all([
+        getDashboardSummary(),
+        listTasks({ status: "pending", limit: 6 }),
+      ]);
+      setData(summary);
+      setPendingTasks(taskRes.items);
+      setError(null);
+    } catch (err) {
+      setError(
+        err instanceof Error ? err.message : "Failed to load dashboard",
+      );
+    } finally {
+      setLoading(false);
     }
-    void load();
+  }, []);
+
+  useEffect(() => {
+    queueMicrotask(() => {
+      void load();
+    });
     const interval = setInterval(() => {
       void load();
     }, 60000);
-    return () => {
-      active = false;
-      clearInterval(interval);
+    const onInteractionLogged = () => {
+      void load();
     };
-  }, []);
+    window.addEventListener("cf:interaction-logged", onInteractionLogged);
+    return () => {
+      clearInterval(interval);
+      window.removeEventListener("cf:interaction-logged", onInteractionLogged);
+    };
+  }, [load]);
+
+  async function handleCompleteTask(task: Task) {
+    setPendingTasks((prev) => prev.filter((t) => t.id !== task.id));
+    try {
+      await updateTask(task.id, { status: "done" });
+      await load();
+    } catch {
+      await load();
+    }
+  }
 
   if (loading) {
     return (
@@ -133,48 +163,65 @@ export function DashboardView() {
         description="Real-time snapshot across customers, deals, tasks, and activity."
         actions={
           <>
+            <button
+              type="button"
+              onClick={() => window.dispatchEvent(new Event("cf:open-quick-interaction"))}
+              className={BUTTON_SECONDARY_CLASS}
+            >
+              <MessageSquareIcon className="h-4 w-4 text-blue-600" />
+              <span>Log Interaction</span>
+            </button>
             <Link href="/deals" className={BUTTON_SECONDARY_CLASS}>
               View Pipeline
             </Link>
-            <Link href="/tasks" className={BUTTON_SECONDARY_CLASS}>
-              View Tasks
-            </Link>
             <Link href="/customers/new" className={BUTTON_PRIMARY_CLASS}>
-              New Customer
+              <PlusIcon className="h-4 w-4" />
+              <span>New Customer</span>
             </Link>
           </>
         }
       />
 
-      <section className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <StatCard
-          label="Customers"
-          value={data.customers.total}
-          hint={`${data.customers.by_status.active} active · ${data.customers.by_status.lead} leads`}
-        />
-        <StatCard
-          label="Open Pipeline"
-          value={formatCurrency(data.deals.open_value)}
-          hint={`${data.deals.open_count} active deals`}
-        />
-        <StatCard
-          label="Pending Tasks"
-          value={data.tasks.pending}
-          hint={`${data.tasks.done} completed`}
-        />
-        <StatCard
-          label="Overdue Tasks"
-          value={data.tasks.overdue}
-          tone={data.tasks.overdue > 0 ? "danger" : "default"}
-          hint={
-            data.tasks.overdue > 0
-              ? "Needs attention"
-              : "All scheduled tasks on track"
-          }
-        />
-      </section>
+      <RevealOnScroll delayMs={40}>
+        <section className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          <StatCard
+            href="/customers"
+            label="Customers"
+            value={data.customers.total}
+            hint={`${data.customers.by_status.active} active · ${data.customers.by_status.lead} leads`}
+            icon={<UsersIcon className="h-4 w-4" />}
+          />
+          <StatCard
+            href="/deals"
+            label="Open Pipeline"
+            value={formatCurrency(data.deals.open_value)}
+            hint={`${data.deals.open_count} active deals`}
+            icon={<BriefcaseIcon className="h-4 w-4" />}
+          />
+          <StatCard
+            href="/tasks"
+            label="Pending Tasks"
+            value={data.tasks.pending}
+            hint={`${data.tasks.done} completed`}
+            icon={<CheckSquareIcon className="h-4 w-4" />}
+          />
+          <StatCard
+            href="/tasks"
+            label="Overdue Tasks"
+            value={data.tasks.overdue}
+            tone={data.tasks.overdue > 0 ? "danger" : "default"}
+            hint={
+              data.tasks.overdue > 0
+                ? "Needs attention"
+                : "All scheduled tasks on track"
+            }
+            icon={<CheckSquareIcon className="h-4 w-4" />}
+          />
+        </section>
+      </RevealOnScroll>
 
-      <section className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+      <RevealOnScroll delayMs={90}>
+        <section className="grid grid-cols-1 gap-6 lg:grid-cols-2">
         <Card className="p-5">
           <div className="flex items-center justify-between border-b border-slate-100 pb-3">
             <h2 className="text-sm font-semibold text-slate-900">
@@ -196,12 +243,15 @@ export function DashboardView() {
               };
               return (
                 <li key={stage} className="flex items-center gap-3">
-                  <span className="w-24 text-xs font-medium text-slate-600">
+                  <Link
+                    href={`/deals?stage=${stage}`}
+                    className="w-24 text-xs font-medium text-slate-600 hover:text-blue-600"
+                  >
                     {meta.label}
-                  </span>
+                  </Link>
                   <div className="h-2.5 flex-1 overflow-hidden rounded-full bg-slate-100">
                     <div
-                      className={`h-full rounded-full ${meta.bar}`}
+                      className={`animate-cf-grow-x h-full rounded-full transition-all duration-300 ${meta.bar}`}
                       style={{ width: `${(count / maxStageCount) * 100}%` }}
                     />
                   </div>
@@ -243,27 +293,169 @@ export function DashboardView() {
                   badge: "bg-slate-100 text-slate-700 ring-slate-500/20",
                 };
                 return (
-                  <li
-                    key={deal.id}
-                    className="flex items-center justify-between gap-4 px-5 py-3 text-sm"
-                  >
-                    <div className="min-w-0">
-                      <p className="truncate font-medium text-slate-900">
-                        {deal.title}
-                      </p>
-                      <p className="truncate text-xs text-slate-500">
-                        {deal.customer_name ?? "—"}
+                  <li key={deal.id}>
+                    <Link
+                      href={`/deals?stage=${deal.stage}`}
+                      className="flex items-center justify-between gap-4 px-5 py-3 text-sm transition-all duration-150 hover:translate-x-0.5 hover:bg-slate-50/90"
+                    >
+                      <div className="min-w-0">
+                        <p className="truncate font-medium text-slate-900">
+                          {deal.title}
+                        </p>
+                        <p className="truncate text-xs text-slate-500">
+                          {deal.customer_name ?? "—"}
+                        </p>
+                      </div>
+                      <div className="flex shrink-0 items-center gap-3">
+                        <span
+                          className={`inline-flex items-center rounded-full px-2 py-0.5 text-[11px] font-medium capitalize ring-1 ring-inset ${meta.badge}`}
+                        >
+                          {meta.label}
+                        </span>
+                        <span className="text-sm font-semibold text-slate-900 tabular-nums">
+                          {formatCurrency(deal.amount)}
+                        </span>
+                      </div>
+                    </Link>
+                  </li>
+                );
+              })}
+            </ul>
+          )}
+        </Card>
+        </section>
+      </RevealOnScroll>
+
+      <RevealOnScroll delayMs={140}>
+        <section className="grid grid-cols-1 gap-6 lg:grid-cols-5">
+        <Card className="lg:col-span-3">
+          <div className="flex items-center justify-between border-b border-slate-100 px-5 py-3.5">
+            <h2 className="text-sm font-semibold text-slate-900">
+              Recent Customer Activity
+            </h2>
+            <div className="flex items-center gap-3">
+              <button
+                type="button"
+                onClick={() => window.dispatchEvent(new Event("cf:open-quick-interaction"))}
+                className="text-xs font-medium text-blue-600 hover:underline"
+              >
+                + Log interaction
+              </button>
+              <Link
+                href="/activities"
+                className="text-xs font-medium text-slate-500 hover:text-slate-900 hover:underline"
+              >
+                Activity log
+              </Link>
+            </div>
+          </div>
+          {data.recent_activity.length === 0 ? (
+            <EmptyState
+              title="No customer activity yet"
+              description="Notes, calls, emails, and meetings logged on a customer profile will appear here."
+              action={
+                <button
+                  type="button"
+                  onClick={() => window.dispatchEvent(new Event("cf:open-quick-interaction"))}
+                  className={BUTTON_SECONDARY_CLASS}
+                >
+                  Log Interaction
+                </button>
+              }
+            />
+          ) : (
+            <ul className="divide-y divide-slate-100">
+              {data.recent_activity.map((item) => (
+                <li
+                  key={item.id}
+                  className="flex flex-col gap-1 px-5 py-3 text-sm transition-colors hover:bg-slate-50/70 sm:flex-row sm:items-center sm:justify-between"
+                >
+                  <div className="flex items-start gap-3">
+                    <span
+                      className={`mt-0.5 inline-flex shrink-0 items-center rounded-full px-2 py-0.5 text-[11px] font-medium capitalize ring-1 ring-inset ${
+                        INTERACTION_BADGE[item.interaction_type] ??
+                        "bg-slate-100 text-slate-700 ring-slate-500/20"
+                      }`}
+                    >
+                      {item.interaction_type}
+                    </span>
+                    <div>
+                      <p className="font-medium text-slate-900">{item.summary}</p>
+                      <p className="text-xs text-slate-500">
+                        <Link
+                          href={`/customers/${item.customer_id}`}
+                          className="font-medium text-blue-600 hover:underline"
+                        >
+                          {item.customer_name ?? `Customer #${item.customer_id}`}
+                        </Link>
                       </p>
                     </div>
-                    <div className="flex shrink-0 items-center gap-3">
-                      <span
-                        className={`inline-flex items-center rounded-full px-2 py-0.5 text-[11px] font-medium capitalize ring-1 ring-inset ${meta.badge}`}
-                      >
-                        {meta.label}
-                      </span>
-                      <span className="text-sm font-semibold text-slate-900 tabular-nums">
-                        {formatCurrency(deal.amount)}
-                      </span>
+                  </div>
+                  <span className="shrink-0 text-xs text-slate-500 tabular-nums">
+                    {new Date(item.occurred_at).toLocaleString()}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          )}
+        </Card>
+
+        <Card className="lg:col-span-2">
+          <div className="flex items-center justify-between border-b border-slate-100 px-5 py-3.5">
+            <h2 className="text-sm font-semibold text-slate-900">
+              Upcoming Tasks
+            </h2>
+            <Link
+              href="/tasks"
+              className="text-xs font-medium text-blue-600 hover:underline"
+            >
+              Manage tasks
+            </Link>
+          </div>
+          {pendingTasks.length === 0 ? (
+            <EmptyState
+              title="All caught up"
+              description="No pending tasks remaining."
+            />
+          ) : (
+            <ul className="divide-y divide-slate-100">
+              {pendingTasks.map((task) => {
+                const overdue =
+                  task.due_date !== null &&
+                  today !== "" &&
+                  task.due_date < today;
+                return (
+                  <li
+                    key={task.id}
+                    className="flex items-start gap-3 px-5 py-3 transition-colors duration-150 hover:bg-slate-50/70"
+                  >
+                    <input
+                      type="checkbox"
+                      checked={false}
+                      onChange={() => void handleCompleteTask(task)}
+                      aria-label={`Complete task "${task.title}"`}
+                      className="cf-press mt-1 h-4 w-4 cursor-pointer rounded border-slate-300 text-blue-600 focus:ring-blue-600"
+                    />
+                    <div className="min-w-0 flex-1">
+                      <p className="truncate text-sm font-medium text-slate-900">
+                        {task.title}
+                      </p>
+                      <div className="mt-0.5 flex flex-wrap items-center gap-2 text-xs text-slate-500 tabular-nums">
+                        {task.due_date && (
+                          <span className={overdue ? "font-medium text-rose-600" : undefined}>
+                            Due {task.due_date}
+                            {overdue ? " · Overdue" : ""}
+                          </span>
+                        )}
+                        {task.customer && (
+                          <Link
+                            href={`/customers/${task.customer.id}`}
+                            className="text-blue-600 hover:underline"
+                          >
+                            {task.customer.name}
+                          </Link>
+                        )}
+                      </div>
                     </div>
                   </li>
                 );
@@ -272,60 +464,7 @@ export function DashboardView() {
           )}
         </Card>
       </section>
-
-      <Card>
-        <div className="flex items-center justify-between border-b border-slate-100 px-5 py-3.5">
-          <h2 className="text-sm font-semibold text-slate-900">
-            Recent Customer Activity
-          </h2>
-          <Link
-            href="/activities"
-            className="text-xs font-medium text-blue-600 hover:underline"
-          >
-            Activity log
-          </Link>
-        </div>
-        {data.recent_activity.length === 0 ? (
-          <EmptyState
-            title="No customer activity yet"
-            description="Notes, calls, emails, and meetings logged on a customer profile will appear here."
-          />
-        ) : (
-          <ul className="divide-y divide-slate-100">
-            {data.recent_activity.map((item) => (
-              <li
-                key={item.id}
-                className="flex flex-col gap-1 px-5 py-3 text-sm sm:flex-row sm:items-center sm:justify-between"
-              >
-                <div className="flex items-start gap-3">
-                  <span
-                    className={`mt-0.5 inline-flex shrink-0 items-center rounded-full px-2 py-0.5 text-[11px] font-medium capitalize ring-1 ring-inset ${
-                      INTERACTION_BADGE[item.interaction_type] ??
-                      "bg-slate-100 text-slate-700 ring-slate-500/20"
-                    }`}
-                  >
-                    {item.interaction_type}
-                  </span>
-                  <div>
-                    <p className="font-medium text-slate-900">{item.summary}</p>
-                    <p className="text-xs text-slate-500">
-                      <Link
-                        href={`/customers/${item.customer_id}`}
-                        className="font-medium text-blue-600 hover:underline"
-                      >
-                        {item.customer_name ?? `Customer #${item.customer_id}`}
-                      </Link>
-                    </p>
-                  </div>
-                </div>
-                <span className="shrink-0 text-xs text-slate-500 tabular-nums">
-                  {new Date(item.occurred_at).toLocaleString()}
-                </span>
-              </li>
-            ))}
-          </ul>
-        )}
-      </Card>
+      </RevealOnScroll>
     </div>
   );
 }

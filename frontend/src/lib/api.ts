@@ -42,16 +42,27 @@ export function setAuthToken(token: string | null) {
     window.dispatchEvent(new Event("cf:auth"));
   }
 }
-export function loadAuthToken() { authToken = localStorage.getItem("cf_token"); return authToken; }
+export function loadAuthToken() {
+  if (typeof window === "undefined") return null;
+  authToken = localStorage.getItem("cf_token");
+  return authToken;
+}
 export function getAuthToken() { return authToken; }
 
 if (typeof window !== "undefined") {
   loadAuthToken();
 }
 
-const API_BASE_URL = (
-  process.env.NEXT_PUBLIC_API_URL ?? "http://127.0.0.1:8000"
-).replace(/\/$/, "");
+function resolveApiBaseUrl(): string {
+  const configured = (process.env.NEXT_PUBLIC_API_URL ?? "").trim().replace(/\/$/, "");
+  if (!configured) return "";
+  if (/^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/i.test(configured)) {
+    return "";
+  }
+  return configured;
+}
+
+const API_BASE_URL = resolveApiBaseUrl();
 
 export class ApiError extends Error {
   status: number;
@@ -76,7 +87,13 @@ export async function request<T>(path: string, init?: RequestOptions): Promise<T
     cache: "no-store",
   });
 
-  if (response.status === 401 && typeof window !== "undefined") {
+  if (
+    response.status === 401 &&
+    typeof window !== "undefined" &&
+    !path.startsWith("/api/v1/auth/login") &&
+    !path.startsWith("/api/v1/auth/register")
+  ) {
+    setAuthToken(null);
     window.location.href = "/login";
   }
   if (!response.ok) {
@@ -421,11 +438,12 @@ export async function listActivities(params?: {
 }
 
 
-export async function listAttachments(entityType: string, entityId: number): Promise<Attachment[]> {
+export async function listAttachments(entityType?: string, entityId?: number): Promise<Attachment[]> {
   const query = new URLSearchParams();
-  query.set("entity_type", entityType);
-  query.set("entity_id", String(entityId));
-  return request<Attachment[]>(`/api/v1/attachments?${query.toString()}`);
+  if (entityType) query.set("entity_type", entityType);
+  if (entityId && entityId > 0) query.set("entity_id", String(entityId));
+  const suffix = query.toString() ? `?${query.toString()}` : "";
+  return request<Attachment[]>(`/api/v1/attachments${suffix}`);
 }
 
 export async function uploadAttachment(entityType: string, entityId: number, file: File): Promise<Attachment> {

@@ -79,7 +79,7 @@ export function ToasterProvider({ children }: { children: React.ReactNode }) {
           <div
             key={t.id}
             role="status"
-            className={`pointer-events-auto flex items-center justify-between gap-3 rounded-xl border px-4 py-3 text-sm font-medium shadow-lg ${kindStyles(t.kind)}`}
+            className={`animate-cf-slide-right pointer-events-auto flex items-center justify-between gap-3 rounded-xl border px-4 py-3 text-sm font-medium shadow-lg transition-shadow hover:shadow-xl ${kindStyles(t.kind)}`}
           >
             <div className="flex items-center gap-2.5">
               {renderIcon(t.kind)}
