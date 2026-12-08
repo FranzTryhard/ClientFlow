@@ -4,7 +4,12 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { useConfirm } from "@/components/ConfirmDialog";
-import { ChevronDownIcon, HelpCircleIcon, LogOutIcon } from "@/components/ui/Icons";
+import {
+  ChevronDownIcon,
+  HelpCircleIcon,
+  LogOutIcon,
+  SettingsIcon,
+} from "@/components/ui/Icons";
 import { getMe, setAuthToken } from "@/lib/api";
 import { useAuthToken, useHydrated } from "@/lib/auth-state";
 import type { User } from "@/types/user";
@@ -32,13 +37,18 @@ export function UserMenu() {
   useEffect(() => {
     if (!hydrated || !token) return;
     let active = true;
-    getMe()
-      .then((u) => {
-        if (active) setUser(u);
-      })
-      .catch(() => {});
+    const syncUser = () => {
+      getMe()
+        .then((u) => {
+          if (active) setUser(u);
+        })
+        .catch(() => {});
+    };
+    syncUser();
+    window.addEventListener("cf:user-updated", syncUser);
     return () => {
       active = false;
+      window.removeEventListener("cf:user-updated", syncUser);
     };
   }, [hydrated, token]);
 
@@ -115,6 +125,14 @@ export function UserMenu() {
           </div>
 
           <div className="p-1.5">
+            <Link
+              href="/settings"
+              onClick={() => setOpen(false)}
+              className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-sm text-slate-700 hover:bg-slate-50"
+            >
+              <SettingsIcon className="h-4 w-4 text-slate-400" />
+              <span>Account settings</span>
+            </Link>
             <button
               type="button"
               onClick={() => {

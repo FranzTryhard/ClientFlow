@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import { useConfirm } from "@/components/ConfirmDialog";
-import { SearchIcon } from "@/components/ui/Icons";
+import { CheckCircleIcon, SearchIcon } from "@/components/ui/Icons";
 import { RevealOnScroll } from "@/components/ui/Motion";
 import {
   AlertBanner,
@@ -14,6 +14,7 @@ import {
   LoadingRows,
   PageHeader,
 } from "@/components/ui/Primitives";
+import { useToast } from "@/components/Toaster";
 import {
   createTask,
   deleteTask,
@@ -35,6 +36,7 @@ const STATUS_FILTERS: Array<{ value: "" | TaskStatus; label: string }> = [
 
 export function TasksBoard() {
   const confirmDialog = useConfirm();
+  const toast = useToast();
   const hydrated = useHydrated();
   const today = hydrated ? new Date().toISOString().slice(0, 10) : "";
 
@@ -45,6 +47,8 @@ export function TasksBoard() {
   const [search, setSearch] = useState("");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [selectedIds, setSelectedIds] = useState<Set<number>>(new Set());
+  const [bulkBusy, setBulkBusy] = useState(false);
 
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
@@ -125,16 +129,83 @@ export function TasksBoard() {
     }
   }
 
+  function toggleSelect(id: number) {
+    setSelectedIds((prev) => {
+      const next = new Set(prev);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
+    });
+  }
+
+  function toggleSelectAll() {
+    if (tasks.length === 0) return;
+    const allSelected = tasks.every((t) => selectedIds.has(t.id));
+    if (allSelected) {
+      setSelectedIds(new Set());
+    } else {
+      setSelectedIds(new Set(tasks.map((t) => t.id)));
+    }
+  }
+
+  async function handleBulkStatus(status: TaskStatus) {
+    const ids = Array.from(selectedIds);
+    if (ids.length === 0) return;
+    setBulkBusy(true);
+    setError(null);
+    try {
+      await Promise.all(ids.map((id) => updateTask(id, { status })));
+      setSelectedIds(new Set());
+      toast.show(`Marked ${ids.length} task${ids.length === 1 ? "" : "s"} as ${status}`, "success");
+      await load();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Bulk update failed");
+    } finally {
+      setBulkBusy(false);
+    }
+  }
+
+  async function handleBulkDelete() {
+    const ids = Array.from(selectedIds);
+    if (ids.length === 0) return;
+    const ok = await confirmDialog.confirm({
+      title: `Delete ${ids.length} task${ids.length === 1 ? "" : "s"}`,
+      message: `Move ${ids.length} selected task${ids.length === 1 ? "" : "s"} to Trash? You can restore them later from Trash.`,
+      confirmLabel: "Delete Selected",
+      destructive: true,
+    });
+    if (!ok) return;
+
+    setBulkBusy(true);
+    setError(null);
+    try {
+      await Promise.all(ids.map((id) => deleteTask(id)));
+      setSelectedIds(new Set());
+      toast.show(`Moved ${ids.length} task${ids.length === 1 ? "" : "s"} to Trash`, "success");
+      await load();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Bulk delete failed");
+    } finally {
+      setBulkBusy(false);
+    }
+  }
+
   async function handleDelete(task: Task) {
     const ok = await confirmDialog.confirm({
       title: "Delete task",
-      message: `Delete task "${task.title}"?`,
+      message: `Move task "${task.title}" to Trash? You can restore it later from Trash.`,
       confirmLabel: "Delete",
       destructive: true,
     });
     if (!ok) return;
     try {
       await deleteTask(task.id);
+      setSelectedIds((prev) => {
+        if (!prev.has(task.id)) return prev;
+        const next = new Set(prev);
+        next.delete(task.id);
+        return next;
+      });
       await load();
     } catch (err) {
       setError(err instanceof Error ? err.message : "Failed to delete task");
@@ -241,7 +312,10 @@ export function TasksBoard() {
                   type="button"
                   role="tab"
                   aria-selected={active}
-                  onClick={() => setFilter(option.value)}
+                  onClick={() => {
+                    setFilter(option.value);
+                    setSelectedIds(new Set());
+                  }}
                   className={`cf-press rounded-lg px-3 py-1.5 text-sm font-medium ${
                     active
                       ? "bg-slate-900 text-white shadow-xs"
@@ -253,21 +327,81 @@ export function TasksBoard() {
               );
             })}
           </div>
-          <div className="relative w-full sm:w-72">
-            <SearchIcon className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
-            <input
-              type="search"
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              placeholder="Search tasks…"
-              aria-label="Search tasks"
-              className="w-full rounded-lg border border-slate-300 bg-white py-1.5 pl-9 pr-3 text-sm text-slate-900 placeholder:text-slate-400 focus:border-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-600/15"
-            />
+          <div className="flex flex-wrap items-center gap-2.5">
+            {tasks.length > 0 && (
+              <button
+                type="button"
+                onClick={toggleSelectAll}
+                className="cf-press rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-600 hover:bg-slate-50 hover:text-slate-900"
+              >
+                {tasks.every((t) => selectedIds.has(t.id)) ? "Deselect all" : "Select all"}
+              </button>
+            )}
+            <div className="relative w-full sm:w-72">
+              <SearchIcon className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+              <input
+                type="search"
+                value={search}
+                onChange={(e) => {
+                  setSearch(e.target.value);
+                  setSelectedIds(new Set());
+                }}
+                placeholder="Search tasks…"
+                aria-label="Search tasks"
+                className="w-full rounded-lg border border-slate-300 bg-white py-1.5 pl-9 pr-3 text-sm text-slate-900 placeholder:text-slate-400 focus:border-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-600/15"
+              />
+            </div>
           </div>
         </div>
       </Card>
 
       {error && <AlertBanner message={error} />}
+
+      {selectedIds.size > 0 && (
+        <div
+          role="region"
+          aria-label="Bulk task actions"
+          className="animate-cf-scale-in flex flex-wrap items-center justify-between gap-3 rounded-xl border border-blue-200 bg-blue-50/80 px-4 py-3 text-sm"
+        >
+          <span className="font-medium text-blue-900 tabular-nums">
+            {selectedIds.size} selected
+          </span>
+          <div className="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              disabled={bulkBusy}
+              onClick={() => void handleBulkStatus("done")}
+              className="cf-press rounded-lg border border-emerald-200 bg-white px-3 py-1.5 text-xs font-medium text-emerald-700 hover:bg-emerald-50 disabled:opacity-50"
+            >
+              Mark Done
+            </button>
+            <button
+              type="button"
+              disabled={bulkBusy}
+              onClick={() => void handleBulkStatus("pending")}
+              className="cf-press rounded-lg border border-amber-200 bg-white px-3 py-1.5 text-xs font-medium text-amber-700 hover:bg-amber-50 disabled:opacity-50"
+            >
+              Mark Pending
+            </button>
+            <button
+              type="button"
+              disabled={bulkBusy}
+              onClick={() => void handleBulkDelete()}
+              className="cf-press rounded-lg bg-rose-600 px-3 py-1.5 text-xs font-medium text-white shadow-2xs hover:bg-rose-700 disabled:opacity-50"
+            >
+              Delete Selected
+            </button>
+            <button
+              type="button"
+              disabled={bulkBusy}
+              onClick={() => setSelectedIds(new Set())}
+              className="cf-press rounded-lg px-2.5 py-1.5 text-xs font-medium text-slate-600 hover:bg-white hover:text-slate-900 disabled:opacity-50"
+            >
+              Clear
+            </button>
+          </div>
+        </div>
+      )}
 
       <RevealOnScroll delayMs={60}>
         <Card className="overflow-hidden">
@@ -286,18 +420,36 @@ export function TasksBoard() {
                   task.due_date !== null &&
                   today !== "" &&
                   task.due_date < today;
+                const selected = selectedIds.has(task.id);
                 return (
                   <li
                     key={task.id}
-                    className="flex items-start gap-3.5 px-5 py-3.5 transition-colors duration-150 hover:bg-slate-50/80"
+                    className={`flex items-start gap-3 px-5 py-3.5 transition-colors duration-150 ${
+                      selected ? "bg-blue-50/50 hover:bg-blue-50/80" : "hover:bg-slate-50/80"
+                    }`}
                   >
                     <input
                       type="checkbox"
-                      checked={task.status === "done"}
-                      onChange={() => void toggleStatus(task)}
-                      aria-label={`Mark "${task.title}" as ${task.status === "done" ? "pending" : "done"}`}
-                      className="cf-press mt-1 h-4 w-4 cursor-pointer rounded border-slate-300 text-blue-600 focus:ring-blue-600"
+                      checked={selected}
+                      onChange={() => toggleSelect(task.id)}
+                      aria-label={`Select "${task.title}"`}
+                      title="Select task for bulk action"
+                      className="mt-1 h-4 w-4 cursor-pointer rounded border-slate-300 text-blue-600 focus:ring-blue-600"
                     />
+                    <button
+                      type="button"
+                      onClick={() => void toggleStatus(task)}
+                      aria-pressed={task.status === "done"}
+                      aria-label={`Mark "${task.title}" as ${task.status === "done" ? "pending" : "done"}`}
+                      title={task.status === "done" ? "Mark pending" : "Mark done"}
+                      className={`cf-press mt-0.5 inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full transition-colors ${
+                        task.status === "done"
+                          ? "bg-emerald-600 text-white hover:bg-emerald-700"
+                          : "border border-slate-300 bg-white text-transparent hover:border-emerald-500 hover:text-emerald-500"
+                      }`}
+                    >
+                      <CheckCircleIcon className="h-3.5 w-3.5" />
+                    </button>
                   <div className="min-w-0 flex-1">
                     <p
                       className={`text-sm font-medium ${

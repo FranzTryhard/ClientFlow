@@ -29,6 +29,8 @@ const COMMANDS = [
   { label: "Send Email", group: "Workspace", href: "/emails" },
   { label: "Import Customers (CSV)", group: "Workspace", href: "/import" },
   { label: "Attachments", group: "Workspace", href: "/attachments" },
+  { label: "Trash / Restore", group: "Workspace", href: "/trash" },
+  { label: "Account Settings", group: "Workspace", href: "/settings" },
   { label: "Search", group: "Workspace", href: "/search" },
 ];
 

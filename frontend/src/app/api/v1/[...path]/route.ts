@@ -10,6 +10,7 @@ import {
   parseCsvRows,
   registerOrAuthenticateTokenUser,
   sanitizeUser,
+  saveDb,
   serializeCustomer,
   serializeDeal,
   serializeTask,
@@ -135,6 +136,37 @@ async function handleRequest(
       const user = getCurrentUser();
       if (!user) return jsonError("Not authenticated", 401);
       return NextResponse.json(sanitizeUser(user));
+    }
+
+    if (sub === "me" && method === "PATCH") {
+      const user = getCurrentUser();
+      if (!user) return jsonError("Not authenticated", 401);
+      const body = (await req.json().catch(() => null)) as { name?: string } | null;
+      const nextName = body?.name?.trim() ?? "";
+      if (!nextName) return jsonError("Name must not be blank.", 422);
+      user.name = nextName;
+      addActivity(db, "user", user.id, "profile_updated", user.email, nextName);
+      return NextResponse.json(sanitizeUser(user));
+    }
+
+    if (sub === "change-password" && method === "POST") {
+      const user = getCurrentUser();
+      if (!user) return jsonError("Not authenticated", 401);
+      const body = (await req.json().catch(() => null)) as {
+        current_password?: string;
+        new_password?: string;
+      } | null;
+      const currentPw = body?.current_password ?? "";
+      const newPw = body?.new_password ?? "";
+      if (!verifyPassword(currentPw, user.passwordHash)) {
+        return jsonError("Current password is incorrect.", 400);
+      }
+      if (newPw.length < 8) {
+        return jsonError("New password must be at least 8 characters.", 422);
+      }
+      user.passwordHash = hashUserPassword(newPw);
+      addActivity(db, "user", user.id, "password_changed", user.email, user.email);
+      return NextResponse.json({ status: "ok", message: "Password updated." });
     }
 
     if (sub === "forgot-password" && method === "POST") {
@@ -460,6 +492,7 @@ async function handleRequest(
       }
       customer.deleted_at = null;
       customer.updated_at = new Date().toISOString();
+      addActivity(db, "customer", customer.id, "restore", user.email, customer.name);
       return NextResponse.json(serializeCustomer(customer));
     }
 
@@ -647,6 +680,7 @@ async function handleRequest(
       if (!deal) return jsonError(`Deal ${dealId} not found.`, 404);
       deal.deleted_at = null;
       deal.updated_at = new Date().toISOString();
+      addActivity(db, "deal", deal.id, "restore", user.email, deal.title);
       return NextResponse.json(serializeDeal(db, deal));
     }
 
@@ -821,6 +855,7 @@ async function handleRequest(
       if (!task) return jsonError(`Task ${taskId} not found.`, 404);
       task.deleted_at = null;
       task.updated_at = new Date().toISOString();
+      addActivity(db, "task", task.id, "restore", user.email, task.title);
       return NextResponse.json(serializeTask(db, task));
     }
 
@@ -1235,21 +1270,82 @@ async function handleRequest(
     return NextResponse.json({ created, errors });
   }
 
+  // ---------------- TRASH / SOFT-DELETED ----------------
+  if (segments[0] === "trash") {
+    const user = getCurrentUser();
+    if (!user) return jsonError("Not authenticated", 401);
+
+    if (segments.length === 1 && method === "GET") {
+      const deletedCustomers = db.customers
+        .filter((c) => c.deleted_at !== null)
+        .sort((a, b) => (b.deleted_at ?? "").localeCompare(a.deleted_at ?? ""))
+        .map((c) => ({ ...serializeCustomer(c), deleted_at: c.deleted_at }));
+
+      const deletedDeals = db.deals
+        .filter((d) => d.deleted_at !== null)
+        .sort((a, b) => (b.deleted_at ?? "").localeCompare(a.deleted_at ?? ""))
+        .map((d) => ({ ...serializeDeal(db, d), deleted_at: d.deleted_at }));
+
+      const deletedTasks = db.tasks
+        .filter((t) => t.deleted_at !== null)
+        .sort((a, b) => (b.deleted_at ?? "").localeCompare(a.deleted_at ?? ""))
+        .map((t) => ({ ...serializeTask(db, t), deleted_at: t.deleted_at }));
+
+      return NextResponse.json({
+        customers: deletedCustomers,
+        deals: deletedDeals,
+        tasks: deletedTasks,
+      });
+    }
+
+    if (segments.length === 3 && method === "DELETE") {
+      const entityType = segments[1];
+      const entityId = Number(segments[2]);
+      if (entityType === "customers") {
+        const idx = db.customers.findIndex((c) => c.id === entityId && c.deleted_at !== null);
+        if (idx === -1) return jsonError("Deleted customer not found", 404);
+        db.customers.splice(idx, 1);
+        return new NextResponse(null, { status: 204 });
+      }
+      if (entityType === "deals") {
+        const idx = db.deals.findIndex((d) => d.id === entityId && d.deleted_at !== null);
+        if (idx === -1) return jsonError("Deleted deal not found", 404);
+        db.deals.splice(idx, 1);
+        return new NextResponse(null, { status: 204 });
+      }
+      if (entityType === "tasks") {
+        const idx = db.tasks.findIndex((t) => t.id === entityId && t.deleted_at !== null);
+        if (idx === -1) return jsonError("Deleted task not found", 404);
+        db.tasks.splice(idx, 1);
+        return new NextResponse(null, { status: 204 });
+      }
+    }
+  }
+
   return jsonError(`Endpoint /api/v1/${segments.join("/")} not found`, 404);
 }
 
+async function runAndPersist(req: NextRequest, ctx: { params: Promise<{ path: string[] }> }) {
+  const res = await handleRequest(req, ctx);
+  const method = req.method.toUpperCase();
+  if (method !== "GET" && res.status < 400) {
+    saveDb(getDb());
+  }
+  return res;
+}
+
 export async function GET(req: NextRequest, ctx: { params: Promise<{ path: string[] }> }) {
-  return handleRequest(req, ctx);
+  return runAndPersist(req, ctx);
 }
 export async function POST(req: NextRequest, ctx: { params: Promise<{ path: string[] }> }) {
-  return handleRequest(req, ctx);
+  return runAndPersist(req, ctx);
 }
 export async function PATCH(req: NextRequest, ctx: { params: Promise<{ path: string[] }> }) {
-  return handleRequest(req, ctx);
+  return runAndPersist(req, ctx);
 }
 export async function PUT(req: NextRequest, ctx: { params: Promise<{ path: string[] }> }) {
-  return handleRequest(req, ctx);
+  return runAndPersist(req, ctx);
 }
 export async function DELETE(req: NextRequest, ctx: { params: Promise<{ path: string[] }> }) {
-  return handleRequest(req, ctx);
+  return runAndPersist(req, ctx);
 }

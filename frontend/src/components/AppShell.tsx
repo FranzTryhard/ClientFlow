@@ -23,6 +23,8 @@ import {
   PanelLeftOpenIcon,
   PaperclipIcon,
   PlusIcon,
+  SettingsIcon,
+  TrashIcon,
   UploadIcon,
   UsersIcon,
 } from "@/components/ui/Icons";
@@ -49,6 +51,8 @@ const WORKSPACE_NAV: NavItem[] = [
   { href: "/emails", label: "Email", icon: MailIcon },
   { href: "/import", label: "Import CSV", icon: UploadIcon },
   { href: "/attachments", label: "Attachments", icon: PaperclipIcon },
+  { href: "/trash", label: "Trash", icon: TrashIcon },
+  { href: "/settings", label: "Settings", icon: SettingsIcon },
 ];
 
 function isNavActive(pathname: string, item: NavItem): boolean {

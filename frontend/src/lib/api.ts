@@ -421,6 +421,25 @@ export async function getMe(): Promise<User> {
   return request<User>("/api/v1/auth/me");
 }
 
+export async function updateProfile(payload: { name: string }): Promise<User> {
+  return request<User>("/api/v1/auth/me", {
+    method: "PATCH",
+    body: JSON.stringify(payload),
+    successMessage: "Profile updated",
+  });
+}
+
+export async function changePassword(payload: {
+  current_password: string;
+  new_password: string;
+}): Promise<{ status: string; message: string }> {
+  return request<{ status: string; message: string }>("/api/v1/auth/change-password", {
+    method: "POST",
+    body: JSON.stringify(payload),
+    successMessage: "Password updated",
+  });
+}
+
 
 export async function listActivities(params?: {
   entityType?: string;
@@ -490,4 +509,45 @@ export async function createView(payload: {
 
 export async function deleteView(id: number): Promise<void> {
   return request<void>(`/api/v1/views/${id}`, { method: "DELETE" });
+}
+
+export interface TrashResponse {
+  customers: Array<Customer & { deleted_at: string | null }>;
+  deals: Array<Deal & { deleted_at: string | null }>;
+  tasks: Array<Task & { deleted_at: string | null }>;
+}
+
+export async function listTrash(): Promise<TrashResponse> {
+  return request<TrashResponse>("/api/v1/trash");
+}
+
+export async function restoreCustomer(id: number): Promise<Customer> {
+  return request<Customer>(`/api/v1/customers/${id}/restore`, {
+    method: "POST",
+    successMessage: "Customer restored",
+  });
+}
+
+export async function restoreDeal(id: number): Promise<Deal> {
+  return request<Deal>(`/api/v1/deals/${id}/restore`, {
+    method: "POST",
+    successMessage: "Deal restored",
+  });
+}
+
+export async function restoreTask(id: number): Promise<Task> {
+  return request<Task>(`/api/v1/tasks/${id}/restore`, {
+    method: "POST",
+    successMessage: "Task restored",
+  });
+}
+
+export async function purgeTrashItem(
+  entityType: "customers" | "deals" | "tasks",
+  id: number,
+): Promise<void> {
+  return request<void>(`/api/v1/trash/${entityType}/${id}`, {
+    method: "DELETE",
+    successMessage: "Permanently deleted",
+  });
 }

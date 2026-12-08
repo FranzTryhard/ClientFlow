@@ -1,4 +1,7 @@
 import crypto from "node:crypto";
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
 import type { Activity } from "@/types/activity";
 import type { Attachment } from "@/types/attachment";
 import type { Customer, CustomerStatus } from "@/types/customer";
@@ -503,11 +506,68 @@ function createInitialDb(): MockDb {
   };
 }
 
+const DB_FILE = path.join(os.tmpdir(), "clientflow-db.json");
+
+interface PersistedAttachment extends Omit<StoredAttachment, "data"> {
+  dataBase64: string;
+}
+
+interface PersistedMockDb extends Omit<MockDb, "attachments"> {
+  attachments: PersistedAttachment[];
+}
+
+function loadDbFromDisk(): MockDb | null {
+  try {
+    if (!fs.existsSync(DB_FILE)) return null;
+    const raw = fs.readFileSync(DB_FILE, "utf-8");
+    const parsed = JSON.parse(raw) as PersistedMockDb;
+    if (!parsed || !Array.isArray(parsed.customers) || !Array.isArray(parsed.users)) {
+      return null;
+    }
+    return {
+      ...parsed,
+      attachments: (parsed.attachments ?? []).map((a) => ({
+        id: a.id,
+        entity_type: a.entity_type,
+        entity_id: a.entity_id,
+        filename: a.filename,
+        content_type: a.content_type,
+        size_bytes: a.size_bytes,
+        created_at: a.created_at,
+        data: new Uint8Array(Buffer.from(a.dataBase64 || "", "base64")),
+      })),
+    };
+  } catch {
+    return null;
+  }
+}
+
+export function saveDb(db: MockDb): void {
+  try {
+    const serialized: PersistedMockDb = {
+      ...db,
+      attachments: db.attachments.map((a) => ({
+        id: a.id,
+        entity_type: a.entity_type,
+        entity_id: a.entity_id,
+        filename: a.filename,
+        content_type: a.content_type,
+        size_bytes: a.size_bytes,
+        created_at: a.created_at,
+        dataBase64: Buffer.from(a.data).toString("base64"),
+      })),
+    };
+    fs.writeFileSync(DB_FILE, JSON.stringify(serialized), "utf-8");
+  } catch {
+    // Ignore filesystem errors in read-only runtimes
+  }
+}
+
 const globalForDb = globalThis as unknown as { __clientflowMockDb?: MockDb };
 
 export function getDb(): MockDb {
   if (!globalForDb.__clientflowMockDb) {
-    globalForDb.__clientflowMockDb = createInitialDb();
+    globalForDb.__clientflowMockDb = loadDbFromDisk() ?? createInitialDb();
   }
   return globalForDb.__clientflowMockDb;
 }
