@@ -3,6 +3,7 @@ import { NextRequest, NextResponse } from "next/server";
 import {
   addActivity,
   buildDashboardSummary,
+  canAccessRecord,
   createAccessToken,
   getDb,
   hashUserPassword,
@@ -14,6 +15,7 @@ import {
   serializeCustomer,
   serializeDeal,
   serializeTask,
+  serializeView,
   verifyPassword,
 } from "@/lib/mock-db";
 import type { CustomerStatus } from "@/types/customer";
@@ -67,10 +69,6 @@ async function handleRequest(
   const authHeader = req.headers.get("authorization");
 
   const getCurrentUser = () => registerOrAuthenticateTokenUser(db, authHeader);
-  const canAccessRecord = (
-    user: { id: number; role: "admin" | "member" },
-    ownerId: number | null,
-  ) => user.role === "admin" || ownerId === null || ownerId === user.id;
 
   // ---------------- AUTH ----------------
   if (segments[0] === "auth") {
@@ -422,7 +420,7 @@ async function handleRequest(
       if (!customer || customer.deleted_at) {
         return jsonError("Customer not found", 404);
       }
-      if (user.role !== "admin" && customer.owner_id !== null && customer.owner_id !== user.id) {
+      if (!canAccessRecord(user, customer.owner_id)) {
         return jsonError("Not allowed", 403);
       }
 
@@ -491,7 +489,7 @@ async function handleRequest(
 
     if (segments.length === 3 && segments[2] === "restore" && method === "POST") {
       if (!customer) return jsonError(`Customer ${customerId} not found.`, 404);
-      if (user.role !== "admin" && customer.owner_id !== null && customer.owner_id !== user.id) {
+      if (!canAccessRecord(user, customer.owner_id)) {
         return jsonError("Not allowed", 403);
       }
       customer.deleted_at = null;
@@ -504,7 +502,7 @@ async function handleRequest(
       if (!customer || customer.deleted_at) {
         return jsonError(customer ? "Customer not found" : `Customer ${customerId} not found.`, 404);
       }
-      if (user.role !== "admin" && customer.owner_id !== null && customer.owner_id !== user.id) {
+      if (!canAccessRecord(user, customer.owner_id)) {
         return jsonError("Not allowed", 403);
       }
 
@@ -595,7 +593,7 @@ async function handleRequest(
 
         const filtered = db.deals.filter((d) => {
           if (d.deleted_at) return false;
-          if (user.role !== "admin" && d.owner_id !== null && d.owner_id !== user.id) {
+          if (!canAccessRecord(user, d.owner_id)) {
             return false;
           }
           if (customerIdParam && d.customer_id !== Number(customerIdParam)) return false;
@@ -696,7 +694,7 @@ async function handleRequest(
       if (!deal || deal.deleted_at) {
         return jsonError(deal ? "Deal not found" : `Deal ${dealId} not found.`, 404);
       }
-      if (user.role !== "admin" && deal.owner_id !== null && deal.owner_id !== user.id) {
+      if (!canAccessRecord(user, deal.owner_id)) {
         return jsonError("Not allowed", 403);
       }
       if (method === "GET") return NextResponse.json(serializeDeal(db, deal));
@@ -770,7 +768,7 @@ async function handleRequest(
 
         const filtered = db.tasks.filter((t) => {
           if (t.deleted_at) return false;
-          if (user.role !== "admin" && t.owner_id !== null && t.owner_id !== user.id) {
+          if (!canAccessRecord(user, t.owner_id)) {
             return false;
           }
           if (customerIdParam && t.customer_id !== Number(customerIdParam)) return false;
@@ -876,7 +874,7 @@ async function handleRequest(
       if (!task || task.deleted_at) {
         return jsonError(task ? "Task not found" : `Task ${taskId} not found.`, 404);
       }
-      if (user.role !== "admin" && task.owner_id !== null && task.owner_id !== user.id) {
+      if (!canAccessRecord(user, task.owner_id)) {
         return jsonError("Not allowed", 403);
       }
       if (method === "GET") return NextResponse.json(serializeTask(db, task));
@@ -1200,7 +1198,13 @@ async function handleRequest(
 
     if (segments.length === 1 && method === "GET") {
       const entityType = url.searchParams.get("entity_type");
-      const items = db.views.filter((v) => !entityType || v.entity_type === entityType);
+      const items = db.views
+        .filter(
+          (v) =>
+            canAccessRecord(user, v.owner_id ?? null) &&
+            (!entityType || v.entity_type === entityType),
+        )
+        .map(serializeView);
       return NextResponse.json(items);
     }
     if (segments.length === 1 && method === "POST") {
@@ -1218,15 +1222,19 @@ async function handleRequest(
         entity_type: body?.entity_type ?? "customers",
         filters: body?.filters ?? {},
         sort: body?.sort ?? null,
+        owner_id: user.id,
         created_at: new Date().toISOString(),
       };
       db.views.unshift(view);
-      return NextResponse.json(view, { status: 201 });
+      return NextResponse.json(serializeView(view), { status: 201 });
     }
     const viewId = Number(segments[1]);
     const idx = db.views.findIndex((v) => v.id === viewId);
     if (idx === -1) return jsonError("View not found", 404);
-    if (method === "GET") return NextResponse.json(db.views[idx]);
+    if (!canAccessRecord(user, db.views[idx].owner_id ?? null)) {
+      return jsonError("Not allowed", 403);
+    }
+    if (method === "GET") return NextResponse.json(serializeView(db.views[idx]));
     if (method === "DELETE") {
       db.views.splice(idx, 1);
       return new NextResponse(null, { status: 204 });

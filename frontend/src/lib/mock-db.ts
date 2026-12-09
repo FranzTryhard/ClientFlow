@@ -58,6 +58,10 @@ interface StoredAttachment extends Attachment {
   data: Uint8Array;
 }
 
+export interface StoredView extends SavedView {
+  owner_id?: number | null;
+}
+
 export interface MockDb {
   users: StoredUser[];
   customers: StoredCustomer[];
@@ -66,7 +70,7 @@ export interface MockDb {
   tasks: StoredTask[];
   activities: Activity[];
   attachments: StoredAttachment[];
-  views: SavedView[];
+  views: StoredView[];
   nextIds: {
     user: number;
     customer: number;
@@ -79,11 +83,20 @@ export interface MockDb {
   };
 }
 
-const globalForSecret = globalThis as unknown as { __clientflowTokenSecret?: string };
+const globalForSecret = globalThis as unknown as {
+  __clientflowTokenSecret?: string;
+  __clientflowSecretWarned?: boolean;
+};
 
 function getTokenSecret(): string {
   const configured = process.env.JWT_SECRET?.trim();
   if (configured) return configured;
+  if (!globalForSecret.__clientflowSecretWarned) {
+    globalForSecret.__clientflowSecretWarned = true;
+    console.warn(
+      "[ClientFlow] JWT_SECRET is not set; using an ephemeral in-memory signing secret. Configure JWT_SECRET for persistent sessions across restarts.",
+    );
+  }
   if (!globalForSecret.__clientflowTokenSecret) {
     globalForSecret.__clientflowTokenSecret = crypto.randomBytes(32).toString("hex");
   }
@@ -159,7 +172,37 @@ function hoursAgo(hours: number): string {
   return new Date(Date.now() - hours * 3600 * 1000).toISOString();
 }
 
-function createInitialDb(): MockDb {
+export function shouldSeedDemoData(): boolean {
+  const override = process.env.SEED_DEMO_DATA?.trim().toLowerCase();
+  if (override === "true") return true;
+  if (override === "false") return false;
+  return process.env.NODE_ENV !== "production";
+}
+
+export function createInitialDb(): MockDb {
+  if (!shouldSeedDemoData()) {
+    return {
+      users: [],
+      customers: [],
+      interactions: [],
+      deals: [],
+      tasks: [],
+      activities: [],
+      attachments: [],
+      views: [],
+      nextIds: {
+        user: 1,
+        customer: 1,
+        interaction: 1,
+        deal: 1,
+        task: 1,
+        activity: 1,
+        attachment: 1,
+        view: 1,
+      },
+    };
+  }
+
   const now = new Date().toISOString();
 
   const users: StoredUser[] = [
@@ -474,13 +517,14 @@ function createInitialDb(): MockDb {
     },
   ];
 
-  const views: SavedView[] = [
+  const views: StoredView[] = [
     {
       id: 1,
       name: "Active Enterprise Accounts",
       entity_type: "customers",
       filters: { status: "active" },
       sort: "name:asc",
+      owner_id: null,
       created_at: now,
     },
     {
@@ -489,6 +533,7 @@ function createInitialDb(): MockDb {
       entity_type: "deals",
       filters: { stage: "negotiation" },
       sort: "expected_close_date:asc",
+      owner_id: null,
       created_at: now,
     },
   ];
@@ -671,6 +716,25 @@ export function serializeTask(db: MockDb, task: StoredTask): Task {
   };
 }
 
+export function canAccessRecord(
+  user: { id: number; role: "admin" | "member" },
+  ownerId: number | null | undefined,
+): boolean {
+  if (user.role === "admin") return true;
+  return ownerId !== null && ownerId !== undefined && ownerId === user.id;
+}
+
+export function serializeView(v: StoredView): SavedView {
+  return {
+    id: v.id,
+    name: v.name,
+    entity_type: v.entity_type,
+    filters: v.filters,
+    sort: v.sort,
+    created_at: v.created_at,
+  };
+}
+
 export function serializeCustomer(c: StoredCustomer): Customer {
   return {
     id: c.id,
@@ -689,8 +753,7 @@ export function buildDashboardSummary(
   db: MockDb,
   user?: { id: number; role: "admin" | "member" },
 ): DashboardSummary {
-  const canSee = (ownerId: number | null) =>
-    !user || user.role === "admin" || ownerId === null || ownerId === user.id;
+  const canSee = (ownerId: number | null) => !user || canAccessRecord(user, ownerId);
 
   const activeCustomers = db.customers.filter((c) => !c.deleted_at && canSee(c.owner_id));
   const allowedCustomerIds = new Set(activeCustomers.map((c) => c.id));
@@ -798,27 +861,8 @@ export function registerOrAuthenticateTokenUser(
   const decoded = decodeAccessToken(token);
   if (!decoded?.sub) return null;
   const id = Number(decoded.sub);
-  let user = db.users.find((u) => u.id === id);
-  if (!user && decoded.email) {
-    // Recreate session user if container restarted with valid signed token
-    user = {
-      id: id || db.nextIds.user++,
-      email: decoded.email,
-      name: decoded.name || decoded.email.split("@")[0],
-      role: decoded.role || "admin",
-      created_at: new Date().toISOString(),
-      passwordHash: "",
-      resetToken: null,
-      resetTokenExpires: null,
-      isVerified: true,
-      verificationToken: null,
-      verificationExpires: null,
-    };
-    db.users.push(user);
-    if (user.id >= db.nextIds.user) {
-      db.nextIds.user = user.id + 1;
-    }
-  }
+  if (!Number.isInteger(id) || id <= 0) return null;
+  const user = db.users.find((u) => u.id === id);
   return user ?? null;
 }
 
