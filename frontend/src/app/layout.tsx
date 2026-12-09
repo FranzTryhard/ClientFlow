@@ -26,6 +26,9 @@ export const metadata: Metadata = {
   },
   description:
     "Incremental CRM built with Next.js, FastAPI, SQLAlchemy, and PostgreSQL",
+  icons: {
+    icon: "/clientflow-logo.svg",
+  },
 };
 
 export default function RootLayout({

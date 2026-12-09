@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState, type ComponentType, type SVGProps } from "react";
 import { AuthGuard, isPublicPath } from "@/components/AuthGuard";
+import { ClientFlowLogo } from "@/components/ClientFlowLogo";
 import { GlobalSearch } from "@/components/GlobalSearch";
 import { NotificationBell } from "@/components/NotificationBell";
 import { UserMenu } from "@/components/UserMenu";
@@ -143,9 +144,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               href="/login"
               className="flex items-center gap-2 text-base font-semibold tracking-tight text-slate-900"
             >
-              <span className="inline-flex h-7 w-7 items-center justify-center rounded-lg bg-blue-600 text-xs font-bold text-white">
-                CF
-              </span>
+              <ClientFlowLogo size={28} />
               ClientFlow
             </Link>
           </div>
@@ -182,9 +181,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               href="/"
               className="flex items-center gap-2.5 px-1 text-sm font-semibold tracking-tight text-slate-900"
             >
-              <span className="inline-flex h-7 w-7 items-center justify-center rounded-lg bg-blue-600 text-xs font-bold text-white">
-                CF
-              </span>
+              <ClientFlowLogo size={28} />
               <span>ClientFlow</span>
             </Link>
           )}
@@ -240,9 +237,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 onClick={() => setMobileOpen(false)}
                 className="flex items-center gap-2 text-sm font-semibold tracking-tight text-slate-900"
               >
-                <span className="inline-flex h-7 w-7 items-center justify-center rounded-lg bg-blue-600 text-xs font-bold text-white">
-                  CF
-                </span>
+                <ClientFlowLogo size={28} />
                 <span>ClientFlow</span>
               </Link>
               <button

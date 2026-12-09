@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import Link from "next/link";
 
+import { ClientFlowLogo } from "@/components/ClientFlowLogo";
 import { registerApi, setAuthToken } from "@/lib/api";
 
 export default function RegisterPage() {
@@ -33,6 +34,9 @@ export default function RegisterPage() {
     <div className="flex min-h-[70vh] items-center justify-center">
       <div className="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-8 shadow-sm">
         <div className="mb-6 text-center">
+          <div className="mb-3 flex justify-center">
+            <ClientFlowLogo size={44} />
+          </div>
           <h1 className="text-2xl font-semibold tracking-tight">Create account</h1>
           <p className="mt-1 text-sm text-slate-500">
             Get started with ClientFlow CRM
